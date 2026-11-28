@@ -80,6 +80,9 @@ export async function loadPluginSpecs(directory = join(root, "plugins")) {
       for (const key of ["supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"] as const) {
         checkedUrl(listing[key], `${relative(root, file)} anthropicDirectory.${key}`);
       }
+      for (const key of ["documentationUrl", "repository"] as const) {
+        if (listing[key] !== undefined) checkedUrl(listing[key], `${relative(root, file)} anthropicDirectory.${key}`);
+      }
     }
     if (spec.openaiSubmission && "cases" in spec.openaiSubmission) {
       for (const key of ["supportURL", "privacyPolicyURL", "termsOfServiceURL"] as const) {
@@ -187,7 +190,9 @@ export async function renderPlugin(spec: PluginSpec, source: string, options: Bu
     const claude = provider === "anthropic" || (provider === "test" && options.testVendor === "anthropic");
     if (claude) {
       outputs.set(".claude-plugin/plugin.json", json({
-        name: manifest.name, version: manifest.version, description: manifest.description,
+        // Without displayName the Claude directory derives a listing name from the slug.
+        name: manifest.name, displayName: spec.displayName, version: manifest.version,
+        description: manifest.description,
         homepage: spec.homepage, author: manifest.author, ...spec.anthropicDirectory,
       }));
     }

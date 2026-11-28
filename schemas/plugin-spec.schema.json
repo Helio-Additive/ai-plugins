@@ -97,7 +97,22 @@
         },
         "supportUrl": { "$ref": "#/definitions/directoryUrl" },
         "privacyPolicyUrl": { "$ref": "#/definitions/directoryUrl" },
-        "termsOfServiceUrl": { "$ref": "#/definitions/directoryUrl" }
+        "termsOfServiceUrl": { "$ref": "#/definitions/directoryUrl" },
+        "documentationUrl": {
+          "description": "Usage documentation shown on the listing. Without it the directory picks the first link it finds in the README.",
+          "$ref": "#/definitions/directoryUrl"
+        },
+        "repository": {
+          "description": "Source repository shown on the listing.",
+          "$ref": "#/definitions/directoryUrl"
+        },
+        "keywords": {
+          "description": "Search keywords shown on the listing.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 32 }
+        }
       }
     },
     "openaiSubmission": {

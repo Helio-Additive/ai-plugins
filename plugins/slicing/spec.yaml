@@ -43,6 +43,15 @@ anthropicDirectory:
   supportUrl: https://www.helioadditive.com/contact
   privacyPolicyUrl: https://www.helioadditive.com/en-us/policies/privacy
   termsOfServiceUrl: https://www.helioadditive.com/en-us/policies/terms
+  documentationUrl: https://github.com/Helio-Additive/ai-plugins/blob/main/README.md
+  repository: https://github.com/Helio-Additive/ai-plugins
+  keywords:
+    - 3d-printing
+    - slicer
+    - slicing
+    - gcode
+    - 3mf
+    - stl
 openaiSubmission:
   introduction: Bring your 3D printing workflow into ChatGPT with Helio Additive.
   developerName: Helio Additive
