@@ -1,0 +1,67 @@
+# Helio Dragon
+
+Check and improve the thermal behaviour of a 3D print from a conversation. The
+plugin adds skills that guide Claude through Helio Additive's Dragon service:
+preparing a plan for a sliced G-code file, starting a run once you confirm it,
+following its progress and retrieving the results.
+
+- **Assess** simulates how the print heats and cools and returns a thermal
+  assessment of the G-code.
+- **Enhance** returns optimized G-code for a supported printer and material.
+
+You need a Helio Additive account. You sign in with it when the plugin's
+connector is first used. Which options are available depends on your Helio
+plan, and starting a run can use your account's allowance, so Claude shows the
+plan and waits for your confirmation before it starts one.
+
+Dragon works on G-code that is already sliced. It does not slice models,
+control a printer or certify a part.
+
+## What you can ask
+
+- "Show me the printers and materials Dragon supports."
+- "Prepare a Dragon assessment of this G-code for my printer and PLA, and show
+  me the plan before starting."
+- "Which optimization priorities can I use with this material?"
+- "Start the assessment I just confirmed."
+- "Check my Dragon run and download the result."
+
+## What this plugin sends and where
+
+The plugin contains skills and one connector. It has no hooks and no bundled
+programs, and it installs nothing.
+
+- **Helio Dragon connector** (`https://mcp.helioadditive.com/anthropic/dragon`).
+  Tool calls carry what the request needs: the printer and material you
+  choose, the G-code file's name and checksum, run options such as layer
+  range and speed or flow limits, and plan or run IDs. You authorise it by
+  signing in to your Helio account.
+- **Helio file storage.** When you ask Dragon to work on a G-code file, the
+  file you name is uploaded over HTTPS to a short-lived link that the
+  connector issues. The link points at Helio's own storage on Amazon S3. No
+  account credentials are sent with the upload.
+- **Downloads.** Results (G-code with thermal data, or optimized G-code) are
+  downloaded over HTTPS from short-lived links that the connector returns,
+  and saved to a new local file. Existing files are not overwritten, and your
+  original G-code is left untouched.
+
+Uploads are a plain HTTPS PUT, made with whatever tool Claude has available,
+such as `curl`. Before an upload, a SHA-256 checksum of the G-code is computed
+on your machine. Downloads use a short Python script that relies only on the
+standard library; if a download fails, it removes only the partial file it
+created.
+
+The plugin sends nothing to any other service. Helio's handling of uploaded
+files and account data is described in the
+[privacy policy](https://www.helioadditive.com/en-us/policies/privacy).
+
+## Source and licences
+
+Dragon is often used after slicing with Helio's slicing service, whose engines
+are open source. Source code, licences and acknowledgements are at
+[Helio slicer-cli](https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md).
+This plugin is provided under the Helio AI Plugins License in `LICENSE`.
+
+## Support
+
+[helioadditive.com/contact](https://www.helioadditive.com/contact)
