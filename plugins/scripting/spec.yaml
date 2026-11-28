@@ -13,5 +13,12 @@ anthropicDirectory:
   supportUrl: https://www.helioadditive.com/contact
   privacyPolicyUrl: https://www.helioadditive.com/en-us/policies/privacy
   termsOfServiceUrl: https://www.helioadditive.com/en-us/policies/terms
+  documentationUrl: https://github.com/Helio-Additive/ai-plugins/blob/main/README.md
+  repository: https://github.com/Helio-Additive/ai-plugins
+  keywords:
+    - 3d-printing
+    - graphql
+    - api
+    - scripting
 openaiSubmission:
   releaseNotes: Initial public release of Helio Scripting. Explore the Helio GraphQL API, look up queries, mutations, and field types, and build typed clients and scripts using templates for ten programming languages.

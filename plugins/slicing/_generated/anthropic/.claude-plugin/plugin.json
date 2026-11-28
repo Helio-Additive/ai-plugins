@@ -4,9 +4,20 @@
     "url": "https://www.helioadditive.com"
   },
   "description": "Create, monitor, and retrieve Helio Additive slicing jobs. Powered by Helio slicer-cli with Bambu Studio, OrcaSlicer and Snapmaker Orca engines. Source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
+  "displayName": "Helio Slicing",
+  "documentationUrl": "https://github.com/Helio-Additive/ai-plugins/blob/main/README.md",
   "homepage": "https://www.helioadditive.com",
+  "keywords": [
+    "3d-printing",
+    "slicer",
+    "slicing",
+    "gcode",
+    "3mf",
+    "stl"
+  ],
   "name": "helioadditive-slicing",
   "privacyPolicyUrl": "https://www.helioadditive.com/en-us/policies/privacy",
+  "repository": "https://github.com/Helio-Additive/ai-plugins",
   "supportUrl": "https://www.helioadditive.com/contact",
   "termsOfServiceUrl": "https://www.helioadditive.com/en-us/policies/terms",
   "version": "0.1.1"

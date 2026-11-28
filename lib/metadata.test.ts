@@ -55,7 +55,12 @@ describe("public plugin metadata", () => {
               supportUrl: "https://www.helioadditive.com/contact",
               privacyPolicyUrl: "https://www.helioadditive.com/en-us/policies/privacy",
               termsOfServiceUrl: "https://www.helioadditive.com/en-us/policies/terms",
+              documentationUrl: "https://github.com/Helio-Additive/ai-plugins/blob/main/README.md",
+              repository: "https://github.com/Helio-Additive/ai-plugins",
+              keywords: spec.anthropicDirectory!.keywords,
             });
+            expect(JSON.parse(String(content)).displayName).toBe(spec.displayName);
+            expect(spec.anthropicDirectory!.keywords!.length).toBeGreaterThan(0);
           } else {
             expect(content).toEqual(before.get(path)!);
           }

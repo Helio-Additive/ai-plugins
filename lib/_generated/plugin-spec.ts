@@ -49,6 +49,20 @@ export interface PluginSpec {
     supportUrl: DirectoryUrl;
     privacyPolicyUrl: DirectoryUrl;
     termsOfServiceUrl: DirectoryUrl;
+    /**
+     * Usage documentation shown on the listing. Without it the directory picks the first link it finds in the README.
+     */
+    documentationUrl?: string;
+    /**
+     * Source repository shown on the listing.
+     */
+    repository?: string;
+    /**
+     * Search keywords shown on the listing.
+     *
+     * @minItems 1
+     */
+    keywords?: [string, ...string[]];
   };
   openaiSubmission?:
     | McpSubmission
