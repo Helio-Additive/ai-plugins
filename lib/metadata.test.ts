@@ -139,6 +139,24 @@ describe("public plugin metadata", () => {
     });
   }
 
+  test("a plugin README ships only in Claude bundles and discloses where files go", async () => {
+    const { spec, source } = plugins.find(({ spec }) => spec.name === "helioadditive-slicing")!;
+    const readme = await readFile(join(source, "README.md"), "utf8");
+    // Claude's directory requires at least 40 words outside code blocks.
+    expect(readme.replace(/```[\s\S]*?```/g, "").split(/\s+/).filter(Boolean).length).toBeGreaterThan(40);
+    expect(readme).toContain(spec.mcp!.anthropic!.url);
+    expect(readme).toContain("What this plugin sends and where");
+    const bundles = await renderPlugin(spec, source, { testUrl: "http://localhost:8080", testVendor: "anthropic" });
+    for (const [provider, outputs] of bundles) {
+      expect(outputs.get("README.md")).toBe(provider === "anthropic" || provider === "test" ? readme : undefined);
+    }
+    const other = await renderPlugin(spec, source, { testUrl: "http://localhost:8080", testVendor: "openai" });
+    expect(other.get("test")!.has("README.md")).toBe(false);
+    // A plugin without a README still builds.
+    const bare = await renderPlugin(spec, metadataSource, { testUrl: "http://localhost:8080", testVendor: "anthropic" });
+    expect(bare.get("anthropic")!.has("README.md")).toBe(false);
+  });
+
   test("every bundle carries the repository licence, with no SPDX identifier in its manifest", async () => {
     const licence = await readFile(join(root, "LICENSE"), "utf8");
     expect(licence).toStartWith("Helio AI Plugins License\n");

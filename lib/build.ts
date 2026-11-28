@@ -189,6 +189,13 @@ export async function renderPlugin(spec: PluginSpec, source: string, options: Bu
     const outputs = new Map(shared);
     const claude = provider === "anthropic" || (provider === "test" && options.testVendor === "anthropic");
     if (claude) {
+      // Claude's directory shows the bundle README as the listing page and expects it to say
+      // what the plugin sends and fetches. Other hosts' bundles stay as submitted.
+      const readme = await readFile(join(source, "README.md"), "utf8").catch((cause: NodeJS.ErrnoException) => {
+        if (cause.code === "ENOENT") return undefined;
+        throw cause;
+      });
+      if (readme !== undefined) outputs.set("README.md", readme);
       outputs.set(".claude-plugin/plugin.json", json({
         // Without displayName the Claude directory derives a listing name from the slug.
         name: manifest.name, displayName: spec.displayName, version: manifest.version,
