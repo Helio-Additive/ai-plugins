@@ -45,13 +45,21 @@ programs, and it installs nothing.
   and saved to a new local file. Existing files are not overwritten, and your
   original G-code is left untouched.
 
+- **Helio Slicing, only if you have it connected.** When an Enhance result
+  comes back without a print-time comparison and the Helio Slicing connector
+  (`https://mcp.helioadditive.com/anthropic/slicing`) is also connected,
+  Claude can use its G-code timing tool to compare the two files. That uploads
+  your original G-code and the enhanced G-code to the same Helio storage,
+  through the Slicing connector. Without Helio Slicing connected this step is
+  skipped.
+
 Uploads are a plain HTTPS PUT, made with whatever tool Claude has available,
 such as `curl`. Before an upload, a SHA-256 checksum of the G-code is computed
 on your machine. Downloads use a short Python script that relies only on the
 standard library; if a download fails, it removes only the partial file it
 created.
 
-The plugin sends nothing to any other service. Helio's handling of uploaded
+The plugin sends nothing to any service outside Helio. Helio's handling of uploaded
 files and account data is described in the
 [privacy policy](https://www.helioadditive.com/en-us/policies/privacy).
 
