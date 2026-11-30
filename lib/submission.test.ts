@@ -47,3 +47,17 @@ test.each(["slicing", "dragon", "scripting"])("%s publishes its source release n
   expect(validateManifest(manifest)).toBe(true);
   expect(manifest.extensions["com.openai"].publication.release_notes).toBe(notes);
 });
+
+test.each(["openai", "codex", "anthropic", "kimi-global", "kimi-china"])(
+  "Dragon reports available timing and finishes independently on %s", async (host) => {
+    const directory = join(root, "plugins/dragon/_generated", host, "skills");
+    const status = await Bun.file(join(directory, "check-dragon-run/SKILL.md")).text();
+    expect(status).toContain("printTimeComparison.status");
+    expect(status).toContain("deltaSeconds");
+    expect(status).toContain("report that the comparison is unavailable and deliver the remaining results");
+    for await (const path of new Bun.Glob("*/SKILL.md").scan(directory)) {
+      const skill = await Bun.file(join(directory, path)).text();
+      expect(skill).not.toMatch(/\bgcode-timing\b|\b(?:create|get)_gcode_timing\b|Slicing (?:tools|connection|connector)/i);
+    }
+  },
+);
