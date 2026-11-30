@@ -1,10 +1,14 @@
 # Helio Slicing
 
 Slice 3D models for printing from a conversation. The plugin adds skills that
-guide Claude through Helio Additive's slicing service: finding printer,
+guide your AI assistant through Helio Additive's slicing service: finding printer,
 filament and process profiles, checking settings, creating slicing jobs,
 following their progress and retrieving the print-ready files. Slicing runs on
 Helio's servers with the Bambu Studio, OrcaSlicer and Snapmaker Orca engines.
+
+The plugin works in Claude, ChatGPT, Codex and Kimi Code. This page is also its
+listing page in Claude's plugin directory. To install it, see
+[Install](https://github.com/Helio-Additive/ai-plugins#install).
 
 You need a Helio Additive account. You sign in with it when the plugin's
 connector is first used.
@@ -23,10 +27,14 @@ connector is first used.
 The plugin contains skills and one connector. It has no hooks and no bundled
 programs, and it installs nothing.
 
-- **Helio Slicing connector** (`https://mcp.helioadditive.com/anthropic/slicing`).
-  Tool calls carry what the request needs: file names and IDs, the printer,
-  filament and process profiles you choose, slicer settings, and slice IDs.
-  You authorise it by signing in to your Helio account.
+- **Helio Slicing connector.** Tool calls carry what the request needs: file
+  names and IDs, the printer, filament and process profiles you choose, slicer
+  settings, and slice IDs. You authorise it by signing in to your Helio
+  account. Its address depends on the app:
+  - Claude: `https://mcp.helioadditive.com/anthropic/slicing`
+  - ChatGPT and Codex: `https://slicing.mcp.helioadditive.com/openai`
+  - Kimi Code: `https://mcp.helioadditive.com/kimi/slicing`, or
+    `https://mcp2.helioam.cn/kimi/slicing` in mainland China
 - **Helio file storage.** When you ask to slice or inspect a file, the model
   or G-code file you name is uploaded over HTTPS to a short-lived link that
   the connector issues. The link points at Helio's own storage on Amazon S3.
@@ -35,7 +43,7 @@ programs, and it installs nothing.
   are downloaded over HTTPS from short-lived links that the connector
   returns, and saved to a new local file. Existing files are not overwritten.
 
-To move files, the skills ask Claude to run `curl` or a short Python script
+To move files, the skills ask the assistant to run `curl` or a short Python script
 that uses only the standard library. For a print-time comparison that script
 also computes a SHA-256 checksum of the G-code on your machine, and removes
 only the temporary folder it created.
