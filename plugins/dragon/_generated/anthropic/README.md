@@ -54,13 +54,8 @@ programs, and it installs nothing.
   and saved to a new local file. Existing files are not overwritten, and your
   original G-code is left untouched.
 
-- **Helio Slicing, only if you have it connected.** When an Enhance result
-  comes back without a print-time comparison and the Helio Slicing connector
-  is also connected, the assistant can use its G-code timing tool to compare
-  the two files. That uploads
-  your original G-code and the enhanced G-code to the same Helio storage,
-  through the Slicing connector. Without Helio Slicing connected this step is
-  skipped.
+Dragon reports a print-time comparison when its Enhance result includes one.
+If timing is unavailable, you still receive the other results and available files.
 
 Uploads are a plain HTTPS PUT, made with whatever tool the assistant has available,
 such as `curl`. Before an upload, a SHA-256 checksum of the G-code is computed
