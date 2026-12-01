@@ -69,7 +69,7 @@ in to your Helio account. It offers seven tools.
 | `prepare_dragon_run` | Registers the uploaded G-code in your Helio account and builds a plan. It never starts a run. |
 | `start_dragon_run` | Starts the prepared assessment or enhancement. This can use your account's allowance. |
 | `get_dragon_run` | Reads a run's status, settings, diagnostics and results, and links to its output files. |
-| `stop_dragon_run` | Cancels a run that is in progress. The assistant uses it only when you ask to stop a run. |
+| `stop_dragon_run` | Asks Dragon to cancel a run in progress. The run's status shows whether it stopped. The assistant uses it only when you ask to stop a run. |
 
 None of these tools deletes a file, changes your account settings, makes a
 payment or contacts a printer.
