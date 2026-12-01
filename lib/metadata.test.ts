@@ -163,6 +163,39 @@ describe("public plugin metadata", () => {
     expect(bare.get("anthropic")!.has("README.md")).toBe(false);
   });
 
+  test("the Dragon README describes every connector tool its skills call and when a run starts", async () => {
+    const { source } = plugins.find(p => p.spec.name === "helioadditive-dragon")!;
+    const readme = await readFile(join(source, "README.md"), "utf8");
+    const outputs = (await renderPlugin(plugins.find(p => p.spec.name === "helioadditive-dragon")!.spec, source)).get("anthropic")!;
+    // Claude's directory compares the listing with what the tools do, so a tool a skill
+    // calls must be described in the README.
+    const called = new Set<string>();
+    for (const [path, content] of outputs) {
+      if (!path.startsWith("skills/")) continue;
+      for (const [, tool] of String(content).matchAll(/`((?:[a-z]+_)?dragon_[a-z_]+|get_presigned_url)`/g)) called.add(tool!);
+    }
+    expect([...called].sort()).toEqual([
+      "dragon_catalog", "dragon_optimization_options", "get_dragon_run", "get_presigned_url",
+      "prepare_dragon_run", "start_dragon_run", "stop_dragon_run",
+    ]);
+    for (const tool of called) expect(readme).toContain(`| \`${tool}\` |`);
+    // The start skill treats a request to run as the go-ahead, so the README must not
+    // promise a second confirmation.
+    expect(readme).toContain("## When a run starts");
+    expect(readme).not.toMatch(/waits for your confirmation/i);
+  });
+
+  test("only Claude bundles carry the listing icon beside the manifest", async () => {
+    for (const { spec, source } of plugins) {
+      const bundles = await renderPlugin(spec, source, { testUrl: "http://localhost:8080", testVendor: "anthropic" });
+      for (const [provider, outputs] of bundles) {
+        const claude = provider === "anthropic" || provider === "test";
+        expect(outputs.has(".claude-plugin/icon.png")).toBe(claude);
+        if (claude) expect(outputs.get(".claude-plugin/icon.png")).toEqual(outputs.get("assets/icon.png")!);
+      }
+    }
+  });
+
   test("every bundle carries the repository licence, with no SPDX identifier in its manifest", async () => {
     const licence = await readFile(join(root, "LICENSE"), "utf8");
     expect(licence).toStartWith("Helio AI Plugins License\n");
