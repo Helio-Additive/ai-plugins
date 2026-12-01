@@ -1,9 +1,9 @@
 # Helio Dragon
 
 Check and improve the thermal behaviour of a 3D print from a conversation. The
-plugin adds skills that guide Claude through Helio Additive's Dragon service:
-preparing a plan for a sliced G-code file, starting a run when you ask for one,
-following its progress and retrieving the results.
+plugin adds skills that guide your AI assistant through Helio Additive's Dragon
+service: preparing a plan for a sliced G-code file, starting a run when you ask
+for one, following its progress and retrieving the results.
 
 - **Assess** simulates how the print heats and cools and returns a thermal
   assessment of the G-code.
@@ -15,6 +15,10 @@ plan.
 
 Dragon works on G-code that is already sliced. It does not slice models,
 control a printer or certify a part.
+
+This page is the plugin's listing in Claude's plugin directory. The same
+skills are also built for ChatGPT, Codex and Kimi Code; for those apps, see
+the [repository README](https://github.com/Helio-Additive/ai-plugins#readme).
 
 ## What you can ask
 
@@ -28,32 +32,32 @@ control a printer or certify a part.
 
 ## When a run starts
 
-Starting a run can use your Helio account's allowance. Claude starts a run
-only when you have asked for one.
+Starting a run can use your Helio account's allowance. The assistant starts a
+run only when you have asked for one.
 
-- If you ask only to prepare a run or to see the plan, Claude stops at the
-  plan and starts nothing.
+- If you ask only to prepare a run or to see the plan, the assistant stops at
+  the plan and starts nothing.
 - If you ask for an assessment or an enhancement to be run, that request is
-  the go-ahead. Claude prepares the plan and then starts it, without asking a
-  second time.
+  the go-ahead. The assistant prepares the plan and then starts it, without
+  asking a second time.
 - Some plans need your confirmation: one that uses a reference printer or
   material in place of the one you named, or one sliced with combined infill
-  layers. Claude explains the reason, and the Dragon service refuses to start
-  such a plan until you have confirmed it.
+  layers. The assistant explains the reason, and the Dragon service refuses to
+  start such a plan until you have confirmed it.
 
-Your Claude app may also ask you to approve a tool call before it is made,
-depending on your settings.
+Your app may also ask you to approve a tool call before it is made, depending
+on your settings.
 
 ## What this plugin sends and where
 
 The plugin contains skills and one connector. It has no hooks and no
 executable files, and it installs nothing. One skill includes a short Python
-script, written out in full in the skill, that Claude runs to download a
-result.
+script, written out in full in the skill, that the assistant runs to download
+a result.
 
 ### The connector and what its tools do
 
-The Helio Dragon connector is at
+In Claude, the Helio Dragon connector is at
 `https://mcp.helioadditive.com/anthropic/dragon`. You authorise it by signing
 in to your Helio account. It offers seven tools.
 
@@ -65,7 +69,7 @@ in to your Helio account. It offers seven tools.
 | `prepare_dragon_run` | Registers the uploaded G-code in your Helio account and builds a plan. It never starts a run. |
 | `start_dragon_run` | Starts the prepared assessment or enhancement. This can use your account's allowance. |
 | `get_dragon_run` | Reads a run's status, settings, diagnostics and results, and links to its output files. |
-| `stop_dragon_run` | Cancels a run that is in progress. Claude uses it only when you ask to stop a run. |
+| `stop_dragon_run` | Cancels a run that is in progress. The assistant uses it only when you ask to stop a run. |
 
 None of these tools deletes a file, changes your account settings, makes a
 payment or contacts a printer.
@@ -88,7 +92,7 @@ payment or contacts a printer.
   whole file you name is uploaded over HTTPS to the short-lived link that the
   connector issues. The link points at Helio's own storage on Amazon S3. No
   account credentials are sent with the upload. The upload is a plain HTTPS
-  PUT, made with whatever tool Claude has available, such as `curl`.
+  PUT, made with whatever tool the assistant has available, such as `curl`.
 - **Kept by Helio.** The uploaded G-code, the plan and the run are kept under
   your Helio account, so that a run can be followed and is not started twice.
 
