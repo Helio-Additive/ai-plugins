@@ -196,6 +196,9 @@ export async function renderPlugin(spec: PluginSpec, source: string, options: Bu
         throw cause;
       });
       if (readme !== undefined) outputs.set("README.md", readme);
+      // Claude's directory looks for the listing icon beside the manifest.
+      const icon = shared.get("assets/icon.png");
+      if (icon !== undefined) outputs.set(".claude-plugin/icon.png", icon);
       outputs.set(".claude-plugin/plugin.json", json({
         // Without displayName the Claude directory derives a listing name from the slug.
         name: manifest.name, displayName: spec.displayName, version: manifest.version,

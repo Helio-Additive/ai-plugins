@@ -185,6 +185,17 @@ describe("public plugin metadata", () => {
     expect(readme).not.toMatch(/waits for your confirmation/i);
   });
 
+  test("only Claude bundles carry the listing icon beside the manifest", async () => {
+    for (const { spec, source } of plugins) {
+      const bundles = await renderPlugin(spec, source, { testUrl: "http://localhost:8080", testVendor: "anthropic" });
+      for (const [provider, outputs] of bundles) {
+        const claude = provider === "anthropic" || provider === "test";
+        expect(outputs.has(".claude-plugin/icon.png")).toBe(claude);
+        if (claude) expect(outputs.get(".claude-plugin/icon.png")).toEqual(outputs.get("assets/icon.png")!);
+      }
+    }
+  });
+
   test("every bundle carries the repository licence, with no SPDX identifier in its manifest", async () => {
     const licence = await readFile(join(root, "LICENSE"), "utf8");
     expect(licence).toStartWith("Helio AI Plugins License\n");
