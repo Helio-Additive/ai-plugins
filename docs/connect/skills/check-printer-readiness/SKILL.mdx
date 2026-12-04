@@ -12,8 +12,8 @@ description: Check the state, capabilities, and reported status age of a selecte
    - Pairing instructions in `status.message` — ask the user to pair in Connect, then check again.
    - `PREPARING`, `PRINTING`, `PAUSED`, or an active job — report that the printer is occupied. Let the job finish or ask the user to choose another printer.
    - `OFFLINE` or an unreachable connection — ask the user to check the printer or Connect client's network connection.
-   - Missing `print` capability — explain that Connect has not reported print support for this target and offer to check another printer.
    - `ERROR`, `UNKNOWN`, or `FINISHED` — surface any useful status message and look for a fresh `IDLE` report before treating the printer as ready.
+   - Recent `IDLE` without the `print` capability — explain that Connect has yet to report print support for this target and offer to check another printer.
    - Recent `IDLE`, reachable, `print` capability present, and no active job or pairing instruction — report that the printer appears ready at the time of the reading. Artifact compatibility still needs a separate check.
 
 This skill ends with a status report.

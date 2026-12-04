@@ -1,4 +1,4 @@
-# Draft Connect skills
+# Draft Connect Skills
 
 These drafts use the merged [Connect MCP contract](https://github.com/Helio-Additive/mcp-connect/pull/14). Keeping them here lets us review the instructions before packaging a Connect plugin.
 
@@ -6,6 +6,8 @@ These drafts use the merged [Connect MCP contract](https://github.com/Helio-Addi
 - [Check printer readiness](skills/check-printer-readiness/SKILL.mdx) checks reported state, capability, and status freshness for that target.
 
 The local MCP path currently exposes `list_printers`. Hosted sessions can offer additional tools. The drafts use the tool list from the active session so the same instructions can work through either path.
+
+On December 4, two clean starts on `connect/main` at `d8fac66` discovered an X2D through local MCP without a configured IP or access code. Both listed it as `UNKNOWN` with a pairing message. [X2D discovery evidence](https://github.com/Helio-Additive/connect/issues/38)
 
 | Review scenario | Expected result |
 | --- | --- |
@@ -15,7 +17,7 @@ The local MCP path currently exposes `list_printers`. Hosted sessions can offer 
 | Local MCP only exposes inventory tools | Re-list by exact ID and report the observed state. |
 | A printer reports `PAUSED` or has an active job | Keep the current job and report that the printer is occupied. |
 
-## Print skill follow-up
+## Print Skill Follow-Up
 
 Track this work in [ai-plugins#38](https://github.com/Helio-Additive/ai-plugins/issues/38).
 
@@ -23,4 +25,4 @@ Verify which routes expose and authorize `send_print_job`. Recheck the selected 
 
 Keep the returned job ID and follow the reported job state. Define how the skill can identify a submission after a timeout without an ID. Check existing job and printer state before retrying. If acceptance is still ambiguous, stop and report it so the user can avoid a duplicate print.
 
-Before publishing, test the selection and readiness scenarios on local and hosted MCP. Verify a complete slice → enhance → print run on Bambu and Snapmaker U1 before claiming support for both.
+Before publishing, test the selection and readiness scenarios on local and hosted MCP. Verify the full workflow from slicing and enhancement through printing on Bambu and Snapmaker U1 before claiming support for both.
