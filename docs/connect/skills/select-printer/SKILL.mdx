@@ -1,0 +1,13 @@
+---
+name: select-printer
+description: Find printers through Helio Connect and help the user choose a target for a print workflow.
+---
+
+# Select a printer
+
+1. Call `list_printers` with no filters. This keeps offline and unpaired printers visible. If you already know the requested Connect client, narrow the query with its returned `connectionId`.
+2. Match the user's printer by its returned `id`, name, model, or connection. Use the exact `id` in subsequent calls. A model name can match several printers. If the choice is unclear, show the matching names, models, and connections and ask the user to choose.
+3. If nothing matches, check whether the assistant exposes `scan_printers` and whether you have the intended `connectionId`. If both are available and the user wants to find a printer on that connection, scan it once and list again. Otherwise, point the user to Connect setup and offer to recheck after they add or pair the printer.
+4. Pass the selected ID to the readiness check. For a print workflow, surface a missing `print` capability or a model mismatch before proceeding. Leave the target open if the user still needs to choose.
+
+Only show the details needed to identify the printer. Ask the user to enter LAN credentials in Connect.

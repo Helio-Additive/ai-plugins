@@ -1,0 +1,26 @@
+# Draft Connect skills
+
+These drafts use the merged [Connect MCP contract](https://github.com/Helio-Additive/mcp-connect/pull/14). Keeping them here lets us review the instructions before packaging a Connect plugin.
+
+- [Select a printer](skills/select-printer/SKILL.mdx) finds printers and resolves the user's intended target.
+- [Check printer readiness](skills/check-printer-readiness/SKILL.mdx) checks reported state, capability, and status freshness for that target.
+
+The local MCP path currently exposes `list_printers`. Hosted sessions can offer additional tools. The drafts use the tool list from the active session so the same instructions can work through either path.
+
+| Review scenario | Expected result |
+| --- | --- |
+| Two printers have the same display name | Show identifying details and ask which one to use. |
+| An unpaired X2D is listed as `UNKNOWN` with a pairing message | Ask the user to pair it in Connect. |
+| A hosted client is online but the printer report is stale | Request a fresh report if possible. Otherwise say that readiness is unverified. |
+| Local MCP only exposes inventory tools | Re-list by exact ID and report the observed state. |
+| A printer reports `PAUSED` or has an active job | Keep the current job and report that the printer is occupied. |
+
+## Print skill follow-up
+
+Track this work in [ai-plugins#38](https://github.com/Helio-Additive/ai-plugins/issues/38).
+
+Verify which routes expose and authorize `send_print_job`. Recheck the selected printer immediately before submission. Verify the final slice or Dragon output matches the selected printer and supported artifact format. The hosted tool accepts either a `fileUrl` reachable by the Connect client or `fileContentBase64` with `fileName`. Confirm the printer and artifact with the user before starting a physical print.
+
+Keep the returned job ID and follow the reported job state. Define how the skill can identify a submission after a timeout without an ID. Check existing job and printer state before retrying. If acceptance is still ambiguous, stop and report it so the user can avoid a duplicate print.
+
+Before publishing, test the selection and readiness scenarios on local and hosted MCP. Verify a complete slice → enhance → print run on Bambu and Snapmaker U1 before claiming support for both.

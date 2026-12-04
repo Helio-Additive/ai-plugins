@@ -1,0 +1,19 @@
+---
+name: check-printer-readiness
+description: Check the state, capabilities, and reported status age of a selected Helio Connect printer before a print workflow.
+---
+
+# Check printer readiness
+
+1. Fetch the chosen printer using `get_printer_status` with its exact `printerId` if that tool is advertised. Otherwise, call `list_printers` and find the same `id`. If the printer is missing, report that its status is unavailable and ask the user to verify it in Connect.
+2. Read `capabilities`, `status.state`, `status.updatedAt`, `status.message`, and `activeJob`. Treat `online` as a reachability hint. Hosted Connect uses it for the owning client, and local Connect can report it as true for an unpaired printer.
+3. If the status is stale or its freshness is uncertain, call `refresh_printer` once with the same ID when advertised and the owning connection is reachable. Otherwise, re-list once. If the report stays stale or the timestamp cannot be interpreted, say that readiness could not be verified.
+4. Report the current result and the next action:
+   - Pairing instructions in `status.message` — ask the user to pair in Connect, then check again.
+   - `PREPARING`, `PRINTING`, `PAUSED`, or an active job — report that the printer is occupied. Let the job finish or ask the user to choose another printer.
+   - `OFFLINE` or an unreachable connection — ask the user to check the printer or Connect client's network connection.
+   - Missing `print` capability — explain that Connect has not reported print support for this target and offer to check another printer.
+   - `ERROR`, `UNKNOWN`, or `FINISHED` — surface any useful status message and look for a fresh `IDLE` report before treating the printer as ready.
+   - Recent `IDLE`, reachable, `print` capability present, and no active job or pairing instruction — report that the printer appears ready at the time of the reading. Artifact compatibility still needs a separate check.
+
+This skill ends with a status report.
