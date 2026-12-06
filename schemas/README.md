@@ -66,9 +66,13 @@ Registered OAuth client IDs, resource routes, and scopes are retained. Portable
 OAuth callbacks are selected by the host rather than a packaged `callbackUrl`.
 Host login still requires live verification against the registered callbacks.
 
-For Claude's native installer, the Anthropic bundle retains compatibility
+For Claude's native installer, the Anthropic bundle carries
 `.claude-plugin/plugin.json` and `.mcp.json` files projected from the same portable
-identity and connection data, without parallel handwritten document types.
+identity and connection data, without parallel handwritten document types. It
+omits the root `plugin.json` and the `assets/` images that manifest names:
+Claude reads only `.claude-plugin/`, and Claude's directory refuses images a
+plugin doesn't need. Its only image is the listing icon at
+`.claude-plugin/icon.png`.
 
 Types enforce structural constraints at compile time. JSON Schema constraints
 such as string patterns and lengths, filesystem containment, URL semantics, and

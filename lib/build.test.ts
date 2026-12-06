@@ -59,7 +59,10 @@ for (const { spec, source } of plugins) {
         expect(expectedPath).toBeDefined();
         const testBundle = new Map(bundles.get("test")!);
         const legacy = vendor === "openai";
-        expect(testBundle.has("plugin.json")).toBe(!legacy);
+        // Neither test bundle carries the portable manifest: Codex reads .codex-plugin/ and
+        // Claude reads .claude-plugin/.
+        expect(testBundle.has("plugin.json")).toBe(false);
+        expect(testBundle.has(legacy ? ".codex-plugin/plugin.json" : ".claude-plugin/plugin.json")).toBe(true);
         if (legacy) {
           const manifest = JSON.parse(testBundle.get(".codex-plugin/plugin.json") as string);
           expect(manifest.name).toBe(spec.name);
@@ -108,7 +111,8 @@ for (const { spec, source } of plugins) {
         await buildPlugin(spec, directory, readBuildOptions({ GENERATE_TEST: "true", MCP_TEST_VENDOR: "anthropic", MCP_TEST_URL: "https://mcp3.helioadditive.com" }));
         expect(await access(join(directory, "_generated/test/.codex-plugin")).then(() => true, () => false)).toBe(false);
         expect(await access(join(directory, "_generated/test/.mcp.json")).then(() => true, () => false)).toBe(true);
-        expect(await access(join(directory, "_generated/test/plugin.json")).then(() => true, () => false)).toBe(true);
+        expect(await access(join(directory, "_generated/test/.claude-plugin/plugin.json")).then(() => true, () => false)).toBe(true);
+        expect(await access(join(directory, "_generated/test/plugin.json")).then(() => true, () => false)).toBe(false);
         await buildPlugin(spec, directory);
         expect(await access(join(directory, "_generated/test")).then(() => true, () => false)).toBe(false);
         mcp.mcpServers[spec.name].url = connectionSpec.openai.url;

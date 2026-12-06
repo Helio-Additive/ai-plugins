@@ -185,13 +185,19 @@ describe("public plugin metadata", () => {
     expect(readme).not.toMatch(/waits for your confirmation/i);
   });
 
-  test("only Claude bundles carry the listing icon beside the manifest", async () => {
+  test("Claude bundles carry the listing icon as their only image, and no portable manifest", async () => {
+    // The shared icon falls back to the logo when the repository has no separate icon.
+    const icon = await readFile(join(root, "assets/icon.png")).catch(() => readFile(join(root, "assets/logo.png")));
     for (const { spec, source } of plugins) {
       const bundles = await renderPlugin(spec, source, { testUrl: "http://localhost:8080", testVendor: "anthropic" });
       for (const [provider, outputs] of bundles) {
         const claude = provider === "anthropic" || provider === "test";
         expect(outputs.has(".claude-plugin/icon.png")).toBe(claude);
-        if (claude) expect(outputs.get(".claude-plugin/icon.png")).toEqual(outputs.get("assets/icon.png")!);
+        if (!claude) continue;
+        // Claude's directory refuses images a plugin doesn't need, and reads only .claude-plugin/.
+        expect(outputs.get(".claude-plugin/icon.png")).toEqual(icon);
+        expect([...outputs.keys()].filter(path => /\.(png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf)$/i.test(path))).toEqual([".claude-plugin/icon.png"]);
+        expect(outputs.has("plugin.json")).toBe(false);
       }
     }
   });
