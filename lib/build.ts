@@ -317,6 +317,13 @@ export async function renderPlugin(spec: PluginSpec, source: string, options: Bu
     }
     packages.set(provider, outputs);
   }
+  for (const [provider, outputs] of packages) {
+    if (provider !== "anthropic" && !(provider === "test" && options.testVendor === "anthropic")) continue;
+    // Claude reads only .claude-plugin/, and its directory refuses images a plugin doesn't
+    // need. Keep the listing icon; drop the portable manifest and the images it names.
+    outputs.delete("plugin.json");
+    for (const path of [...outputs.keys()]) if (path.startsWith("assets/")) outputs.delete(path);
+  }
   return packages;
 }
 
