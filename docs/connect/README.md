@@ -23,6 +23,8 @@ Track this work in [ai-plugins#38](https://github.com/Helio-Additive/ai-plugins/
 
 Verify which routes expose and authorize `send_print_job`. Recheck the selected printer immediately before submission. Verify the final slice or Dragon output matches the selected printer and supported artifact format. The hosted tool accepts either a `fileUrl` reachable by the Connect client or `fileContentBase64` with `fileName`. Confirm the printer and artifact with the user before starting a physical print.
 
-Keep the returned job ID and follow the reported job state. Define how the skill can identify a submission after a timeout without an ID. Check existing job and printer state before retrying. If acceptance is still ambiguous, stop and report it so the user can avoid a duplicate print.
+For Stage 1, use the setup the user confirmed for that artifact. Check reachability before sending and confirm that the intended job started afterward. Save the returned job ID and follow its state. A transfer acknowledgment means the relay accepted the job. Confirm the start using the printer's report for the same job.
+
+If the reply is lost, recover the original submission using the supported job or submission ID. If the route cannot identify it reliably, report that the printer may already have started and ask the user to check before submitting again. Keep automated retry out of the workflow until the route proves that repeating the same submission starts one print.
 
 Before publishing, test the selection and readiness scenarios on local and hosted MCP. Verify the full workflow from slicing and enhancement through printing on Bambu and Snapmaker U1 before claiming support for both.
