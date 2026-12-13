@@ -15,7 +15,7 @@ Use this skill to turn print requirements into settings for a BambuStudio (`BAMB
 
 ## Inspect supported settings
 
-Call `get_slicer_settings` with `{"type":"BAMBU"}`, `{"type":"ORCA"}`, or `{"type":"SNAPMAKER"}` matching the chosen engine. Snapmaker Orca is a separate engine with its own settings schema, not an alias for ordinary Orca. It returns a decoded JSON Schema describing supported options; it does not retrieve a job's settings or the fully resolved preset configuration. The whole schema is about 150 KB: pass `keys` with the setting names you need, or `search` with a concept such as `"wall"`, to get only those settings with their types, ranges and descriptions.
+Call `get_slicer_settings` with `{"type":"BAMBU"}`, `{"type":"ORCA"}`, or `{"type":"SNAPMAKER"}` matching the chosen engine. Snapmaker Orca is a separate engine with its own settings schema, not an alias for ordinary Orca. It returns a decoded JSON Schema describing supported options; it does not retrieve a job's settings or the fully resolved preset configuration. The whole schema is 150 to 200 KB: pass `keys` with the setting names you need, or `search` with a concept such as `"wall"`, to get only those settings with their types and ranges. A search that matches many settings leaves out their descriptions; ask for the chosen settings with `keys` to read theirs.
 
 Inspect only the relevant properties and referenced definitions. Use their descriptions, units, types, enums, ranges, and dependencies where supplied. Follow the schema's exact representations, including strings or arrays where required; do not assume a numeric-looking setting takes a number.
 
