@@ -11,7 +11,7 @@ For custom print settings, use `configure-helio-slice-settings` to inspect the e
 
 1. Inspect the tool input schema before collecting or submitting values. Do not guess required fields, model locations, printer profiles, materials, or slicing settings.
 2. If required inputs are missing, ask one concise question that lists only the missing inputs. Preserve any values the user already supplied.
-3. Reuse a `fileId` returned by a prior probe or slice whenever available. If the user refers to a previous upload by name, use `list_uploaded_files` and `get_uploaded_file` to find it; ask the user to disambiguate duplicate names. Otherwise supply `inputType`, `inputKey`, and any upload version. Do not upload the same file again for another plate, engine, preset, or settings combination.
+3. Reuse a `fileId` returned by a prior probe or slice whenever available. If the user refers to a previous upload by name, use `list_uploaded_files` and `get_uploaded_file` to find it; ask the user to disambiguate duplicate names. Otherwise, for a file on the user's disk, follow "Upload a local file" below and supply the returned key as `inputKey` with its `inputType` and any upload version. Do not upload the same file again for another plate, engine, preset, or settings combination.
 4. Probing explicitly is optional: `create_slice` automatically waits for the file's one engine-independent probe before slicing. To inspect metadata first, use `create_input_probe` and poll `get_input_probe`; use the typed integer `plates`, then fetch native metadata JSON from `infoDownloadUrl` to identify the source application and embedded profiles. `infoKey` identifies that S3 document; metadata is not embedded in the response. Poll again for a fresh URL if it expires. Probes take no slicing engine or machine preset.
 5. Plate `0` or an omitted plate means **all plates**; a positive plate means that one-based plate only. Preserve the user's selection. Each selected plate runs independently against the same retained file.
 6. **The user's printer hardware.** When the `create_slice` schema has `nozzles`, use it to state what the user's printer has: its AMS units and the nozzle they feed, the flow type and diameter of each nozzle, a nozzle rack, a filament switcher. State only what the user told you or the project file holds. For a printer with two nozzles, a nozzle rack, an AMS or a filament switcher, ask the user for a hardware fact the job depends on and you do not have; never guess hardware. A value left out comes from the project file or the printer preset. Leave the filament grouping (`filamentMapMode`, `filamentMap`, `filamentNozzleMap`) unset so the engine groups the filaments itself, unless the user asks for a specific assignment. If the schema has no `nozzles`, the service does not take these yet: do not send them or move them into `settings`.
@@ -25,3 +25,23 @@ For custom print settings, use `configure-helio-slice-settings` to inspect the e
 11. Offer to check the slice status or download its output files when complete. Follow the `get-helio-slice-output` skill when the user asks for the files.
 
 If the service rejects the request, report its error in plain language and identify the user-correctable input when one is given. Do not silently retry a creation request.
+
+## Upload a local file
+
+A model or project file on the user's disk reaches the service in three moves: `get_presigned_url` returns an upload link, the host sends the file's bytes to that link with HTTP PUT, and `create_slice` (or `create_input_probe`) registers the upload. The bytes never pass through a tool call. Upload only the file the user named for this request.
+
+1. Call `get_presigned_url` with `file_name` set to the file's name including its extension; the tool refuses a name without one. The result holds `url`, `key` and `mimeType` (inside a `getPresignedUrl` object when the result is wrapped). The key has the form `tmp/<opaque-id>.<extension>` and keeps the extension of the name you sent.
+2. Send the file with HTTP PUT to `url`, streamed from disk, with the `Content-Type` header set to exactly the returned `mimeType`. The link is signed for that header: any other value, or no `Content-Type` at all, is refused with an HTTP 403 response. Keep the whole URL, including its query string, and add no authorization header; the example below shows the request. Require a successful exit status and HTTP response before continuing. The link is valid for one hour; if it has expired, call `get_presigned_url` again and upload to the new link. The response's `x-amz-version-id` header, when present, is the upload version (`inputVersionId`); sending it is optional.
+3. Pass the returned `key` unchanged as `input.inputKey` and the file's format as `input.inputType`, using the values the tool schema lists (a `.3mf` file is `THREE_MF`). The key's extension has to agree with `inputType`, and registering a key whose upload did not succeed fails with an error about fetching the input.
+4. The response returns a `fileId`. Use that `fileId`, not the upload key, for every later probe and slice of the same file.
+
+For example, for step 2, with `upload_url`, `mime_type` and `input_path` set to the returned link, the returned `mimeType` and the local file:
+
+```sh
+curl --fail --silent --show-error --header "Content-Type: $mime_type" --upload-file "$input_path" -- "$upload_url"
+
+```
+
+If this host cannot send the file itself, because it has no shell or HTTP client or no outbound network access, the file can still be uploaded from the machine that holds it. Give the user the upload command to run there, explain that the file has not been uploaded yet, and continue with the returned `key` once the user confirms the command succeeded. Do not report that uploading is unsupported, paste file contents into a tool call, or open the link in a browser.
+
+Treat the upload link as time-limited access. Do not expose it to anyone other than the user or persist it in a repository, document, or external service.
