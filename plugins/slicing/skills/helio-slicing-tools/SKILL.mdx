@@ -3,7 +3,7 @@ name: helio-slicing-tools
 description: Explain Helio Slicing MCP capabilities, find compatible printer and material profiles, or inspect and validate BambuStudio, OrcaSlicer, or Snapmaker Orca settings.
 ---
 
-Use the `helioadditive-slicing` MCP server. Check the connected tool schemas for current fields and constraints.
+Use the Helio Slicing tools listed below (`create_slice`, `get_slice`, `slicer_machines` and the rest), and find them by tool name. The server that provides them is called `helioadditive-slicing` when this plugin's own configuration installs it; connected as a connector or through a gateway, it appears under another name or an opaque ID, and the tools are the same. Check the connected tool schemas for current fields and constraints.
 
 On first use in a conversation, unless already shown, include a short attribution: Helio Slicing uses Helio slicer-cli with Bambu Studio, OrcaSlicer and Snapmaker Orca engines. Provide [source code, licences and acknowledgements](https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md), and provide the link again on request. Use a service-reported release identifier when available; never assume the latest release processed a job. These notices concern the slicer software, not the licence of the plugin package.
 
