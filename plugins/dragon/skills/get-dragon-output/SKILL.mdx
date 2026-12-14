@@ -56,8 +56,10 @@ def transfer(output):
         while block := response.read(1024 * 1024):
             total += len(block)
             output.write(block)
-        if expected_length is not None and total != expected_length:
-            raise RuntimeError("artifact ended before its declared Content-Length")
+        if expected_length is not None and total < expected_length:
+            raise EOFError("artifact ended before its declared Content-Length")
+        if expected_length is not None and total > expected_length:
+            raise RuntimeError("artifact exceeded its declared Content-Length")
         if total == 0:
             raise RuntimeError("empty download")
 
@@ -74,6 +76,7 @@ def private_file():
 
 with private_file() as partial:
     for attempt in range(7):
+        delay = (attempt + 1) * 5
         try:
             with os.fdopen(os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
                 transfer(output)
@@ -81,14 +84,16 @@ with private_file() as partial:
         except urllib.error.HTTPError as error:
             if error.code not in (408, 429) and error.code < 500:
                 raise RuntimeError("artifact download failed") from None
-        except (ConnectionError, TimeoutError, urllib.error.URLError, http.client.IncompleteRead):
+        except (EOFError, http.client.IncompleteRead):
+            delay = (attempt + 1) * 0.1
+        except (ConnectionError, TimeoutError, urllib.error.URLError):
             pass
         except Exception:
             raise RuntimeError("artifact download failed") from None
         if attempt == 6:
             raise RuntimeError("artifact download failed")
         partial.unlink()
-        time.sleep(min(2 ** attempt, 30))
+        time.sleep(delay)
     for number in range(0, 1_000_000):
         name = source_name.name if number == 0 else f"{stem} {number}{suffix}"
         output_path = directory / name
