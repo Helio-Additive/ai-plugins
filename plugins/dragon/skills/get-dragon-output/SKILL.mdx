@@ -5,9 +5,9 @@ description: Download a completed Helio Dragon artifact safely without opening o
 
 Use this skill when the user explicitly asks to download an artifact from a completed Dragon run.
 
-1. Call `get_dragon_run` first unless a fresh completed result is already in the conversation. Select only a ready service-provided artifact URL: thermal-index G-code for Assess or optimized G-code with thermal indexes for Enhance.
+1. Call `get_dragon_run` first unless a fresh completed result is already in the conversation. Check the requested role and its own availability. For Assess, the print file is the unchanged original upload identified by `printFile.gcodeId`. Use the caller's original, never a replacement. For Enhance, download `optimizedGcodeUrl` for printing. For preview only, use `thermalIndexGcodeUrl` for Assess or `optimizedGcodeWithThermalIndexesUrl` for Enhance. Never send a preview to a printer. If the role is unclear, ask which file the user wants.
 2. If no ready URL exists, report that the artifact is unavailable. Do not construct a URL or expose privileged artifacts.
-3. Stream the URL directly to a new local file. Never open, preview, or fetch G-code through a browser or load its contents into memory or chat.
+3. Give each download a distinct print or preview filename. Stream to a private temporary file, then publish atomically without replacing existing files. Retry transient failures up to seven total attempts with a 180-second inactivity timeout. Never open, preview, or fetch G-code through a browser or load its contents into memory or chat.
 4. Pass the complete HTTPS time-limited URL over standard input, never as a process argument. Do not add authorization headers, expose it, or persist it. Never overwrite an existing file: reserve a collision-free private file with exclusive creation, then write through that same open file descriptor for the entire transfer. Do not reserve a path, close it, and then use `curl --output` (or another downloader) to reopen that path.
 
 Use this reusable helper after setting `download_url`, `destination`, and a safe metadata-derived `filename`. It preserves the extension and uses macOS-style duplicate names (`output.gcode`, `output 1.gcode`, and so on); substitute the destination OS convention where it is known. It reports HTTP failures, streams rather than buffering the artifact, and removes only its own partial file on failure.
@@ -16,6 +16,11 @@ Use this reusable helper after setting `download_url`, `destination`, and a safe
 printf '%s' "$download_url" | python3 -c '
 import os
 import sys
+import secrets
+from contextlib import contextmanager
+import time
+import http.client
+import urllib.error
 import urllib.request
 import urllib.parse
 from pathlib import Path
@@ -36,21 +41,9 @@ source_name = Path(filename)
 suffix = source_name.suffix
 stem = source_name.name[:-len(suffix)] if suffix else source_name.name
 
-for number in range(0, 1_000_000):
-    name = source_name.name if number == 0 else f"{stem} {number}{suffix}"
-    output_path = directory / name
-    try:
-        descriptor = os.open(output_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        output = os.fdopen(descriptor, "wb")
-        break
-    except FileExistsError:
-        continue
-else:
-    raise RuntimeError("could not reserve an output filename")
-
-try:
+def transfer(output):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), HTTPSOnlyRedirect())
-    with output, opener.open(download_url, timeout=30) as response:
+    with opener.open(download_url, timeout=180) as response:
         raw_length = response.headers.get("Content-Length")
         if raw_length is None:
             expected_length = None
@@ -65,11 +58,47 @@ try:
             output.write(block)
         if expected_length is not None and total != expected_length:
             raise RuntimeError("artifact ended before its declared Content-Length")
-    if output_path.stat().st_size == 0:
-        raise RuntimeError("downloaded artifact was empty")
-except Exception:
-    output_path.unlink(missing_ok=True)
-    raise RuntimeError("artifact download failed") from None
+        if total == 0:
+            raise RuntimeError("empty download")
+
+@contextmanager
+def private_file():
+    folder = directory / (".dragon-" + secrets.token_hex(16))
+    folder.mkdir(mode=0o700)
+    partial = folder / "partial"
+    try:
+        yield partial
+    finally:
+        partial.unlink(missing_ok=True)
+        folder.rmdir()
+
+with private_file() as partial:
+    for attempt in range(7):
+        try:
+            with os.fdopen(os.open(partial, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
+                transfer(output)
+            break
+        except urllib.error.HTTPError as error:
+            if error.code not in (408, 429) and error.code < 500:
+                raise RuntimeError("artifact download failed") from None
+        except (ConnectionError, TimeoutError, urllib.error.URLError, http.client.IncompleteRead):
+            pass
+        except Exception:
+            raise RuntimeError("artifact download failed") from None
+        if attempt == 6:
+            raise RuntimeError("artifact download failed")
+        partial.unlink()
+        time.sleep(min(2 ** attempt, 30))
+    for number in range(0, 1_000_000):
+        name = source_name.name if number == 0 else f"{stem} {number}{suffix}"
+        output_path = directory / name
+        try:
+            os.link(partial, output_path)
+            break
+        except FileExistsError:
+            continue
+    else:
+        raise RuntimeError("could not reserve an output filename")
 
 print(output_path)
 ' "$destination" "$filename"
