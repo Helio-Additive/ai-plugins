@@ -21,4 +21,4 @@ Before calling prepare, check which fields the connected server supports.
 7. For `NEEDS_CONFIRMATION`, explain each substitution or warning and obtain its required acknowledgment. Do not describe a reference printer/material as the user's actual selection.
 8. For `BLOCKED` or `NEEDS_INPUT`, report the reason and smallest user-correctable next step. Do not attempt a degraded standard run. A prepare-only request stops with the plan; when the user already requested execution and the plan is ready, continue through the start skill without requesting redundant permission.
 
-For Enhance, do not silently change planner-selected layer bounds or limit modes. For Assess, do not expose privileged result capabilities. Return the plan identity and resolved summary so a later explicit start can use exactly that plan.
+For Enhance, do not silently change planner-selected layer bounds or limit modes. For either operation, keep export requests separate from preparation. A successful plan does not establish permission to download restricted engineering files. Return the plan identity and resolved summary so a later explicit start can use exactly that plan.

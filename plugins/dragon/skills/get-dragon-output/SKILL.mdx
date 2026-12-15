@@ -5,9 +5,16 @@ description: Download a completed Helio Dragon artifact safely without opening o
 
 Use this skill when the user explicitly asks to download an artifact from a completed Dragon run.
 
-1. Call `get_dragon_run` first unless a fresh completed result is already in the conversation. Check the requested role and its own availability. For Assess, the print file is the unchanged original upload identified by `printFile.gcodeId`. Use the caller's original, never a replacement. For Enhance, download `optimizedGcodeUrl` for printing. For preview only, use `thermalIndexGcodeUrl` for Assess or `optimizedGcodeWithThermalIndexesUrl` for Enhance. Never send a preview to a printer. If the role is unclear, ask which file the user wants.
-2. If no ready URL exists, report that the artifact is unavailable. Do not construct a URL or expose privileged artifacts.
-3. Give each download a distinct print or preview filename. Stream to a private temporary file, then publish atomically without replacing existing files. Retry transient failures up to seven total attempts with a 180-second inactivity timeout. Never open, preview, or fetch G-code through a browser or load its contents into memory or chat.
+Helio enables restricted engineering exports per account, including for selected enterprise users. Use only the connected Dragon tools with the signed-in account. Request only the specified files, original or optimized variant, and layers. Ask for any missing selection needed to identify the requested data. Never fetch engineering files during routine status checks.
+
+- If no connected tool supports the export, explain that this connection cannot retrieve it. Account permissions are unknown.
+- If Dragon denies access, report the reason it gives and stop that request. If the export is disabled for this account, explain that Helio must enable it. Never seek other credentials or use a different API to bypass the decision.
+- If Dragon reports missing or pending data, report that status. A missing link alone does not establish why a file is unavailable.
+- For an authorized export, use only the ready link Dragon returns for the requested file. Continue at step 3 and keep engineering files separate from printable G-code.
+
+1. For print or preview files, call `get_dragon_run` first unless a fresh completed result is already in the conversation. Check the requested role and its own availability. For Assess, the print file is the unchanged original upload identified by `printFile.gcodeId`. Use the caller's original, never a replacement. For Enhance, download `optimizedGcodeUrl` for printing. For preview only, use `thermalIndexGcodeUrl` for Assess or `optimizedGcodeWithThermalIndexesUrl` for Enhance. Never send a preview to a printer. If the role is unclear, ask which file the user wants.
+2. If no ready URL exists, report that the artifact is unavailable. Never construct a download URL.
+3. Give each download a distinct filename identifying its role, variant, and layer where applicable. Preserve the file extension. Stream to a private temporary file, then publish atomically without replacing existing files. Retry transient failures up to seven total attempts with a 180-second inactivity timeout. Never open, preview, or fetch G-code through a browser or load its contents into memory or chat.
 4. Pass the complete HTTPS time-limited URL over standard input, never as a process argument. Do not add authorization headers, expose it, or persist it. Never overwrite an existing file: reserve a collision-free private file with exclusive creation, then write through that same open file descriptor for the entire transfer. Do not reserve a path, close it, and then use `curl --output` (or another downloader) to reopen that path.
 
 Use this reusable helper after setting `download_url`, `destination`, and a safe metadata-derived `filename`. It preserves the extension and uses macOS-style duplicate names (`output.gcode`, `output 1.gcode`, and so on); substitute the destination OS convention where it is known. It reports HTTP failures, streams rather than buffering the artifact, and removes only its own partial file on failure.
@@ -109,6 +116,6 @@ print(output_path)
 ' "$destination" "$filename"
 ```
 
-5. Confirm successful helper exit and a nonempty output file. On failure, remove only the partial file created by this attempt. If the URL expired, refresh run metadata and retry once only with a newly supplied URL.
+5. Confirm successful helper exit and a nonempty output file. On failure, remove only the partial file created by this attempt. If the URL expired, request a fresh link from the same Dragon tool for the same account and artifact. Retry once only if it returns a new link.
 
-Return the local path and file size. Keep the original source G-code separate, and recommend reviewing optimized speeds before printing; do not automatically print or replace source files.
+Return the local path and file size. For print downloads, keep the original source G-code separate and recommend reviewing optimized speeds before printing. Never automatically print or replace source files.
