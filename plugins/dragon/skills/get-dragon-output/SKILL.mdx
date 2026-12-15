@@ -7,10 +7,15 @@ Use this skill when the user explicitly asks to download an artifact from a comp
 
 Helio enables restricted engineering exports per account, including for selected enterprise users. Use only the connected Dragon tools with the signed-in account. Request only the specified files, original or optimized variant, and layers. Ask for any missing selection needed to identify the requested data. Never fetch engineering files during routine status checks.
 
-- If no connected tool supports the export, explain that this connection cannot retrieve it. Account permissions are unknown.
-- If Dragon denies access, report the reason it gives and stop that request. If the export is disabled for this account, explain that Helio must enable it. Never seek other credentials or use a different API to bypass the decision.
-- If Dragon reports missing or pending data, report that status. A missing link alone does not establish why a file is unavailable.
-- For an authorized export, use only the ready link Dragon returns for the requested file. Continue at step 3 and keep engineering files separate from printable G-code.
+Check the connected `get_dragon_run` input schema for `artifact`. When supported, pass the exact workflow `identity` and one `artifact` object per requested file. Omit `include_warping_summary`.
+
+- Set `kind` to `MESH` for a standard mesh, `EXTRA_MESH` for an extended mesh, `CONTACTS` for the contact graph, `EXTRUSION_PATHS` for extrusion paths, `COORDINATES` for coordinates, or `THERMAL_HISTORY` for a layer's thermal history.
+- Set `variant` to `ORIGINAL` for Assess. For Enhance, only meshes and thermal histories also support `OPTIMIZED`. Supply `layer` only for thermal histories, using the exact nonnegative Dragon layer number without conversion.
+
+- If the selector is unsupported, explain that this connection cannot retrieve it. Account permissions are unknown.
+- If `artifact.status` is `DENIED`, explain that the account lacks access and stop that request. If the export is disabled for this account, explain that Helio must enable it. Never seek other credentials or use a different API to bypass the decision.
+- If `artifact.status` is `NOT_AVAILABLE`, report that the requested file is unavailable. A missing link alone does not establish why a file is unavailable.
+- Only use `artifact.url` when `artifact.status` is `READY`. Continue at step 3 and keep engineering files separate from printable G-code.
 
 1. For print or preview files, call `get_dragon_run` first unless a fresh completed result is already in the conversation. Check the requested role and its own availability. For Assess, the print file is the unchanged original upload identified by `printFile.gcodeId`. Use the caller's original, never a replacement. For Enhance, download `optimizedGcodeUrl` for printing. For preview only, use `thermalIndexGcodeUrl` for Assess or `optimizedGcodeWithThermalIndexesUrl` for Enhance. Never send a preview to a printer. If the role is unclear, ask which file the user wants.
 2. If no ready URL exists, report that the artifact is unavailable. Never construct a download URL.

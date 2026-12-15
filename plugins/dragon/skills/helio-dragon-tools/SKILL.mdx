@@ -11,7 +11,7 @@ The standard lifecycle is `prepare_dragon_run`, `start_dragon_run`, `get_dragon_
 
 - Prepare resolves source, catalog identities, registration, environment, layers, limits, warnings, and needed confirmations. It never starts Dragon.
 - Start only begins a confirmed prepared plan. It can consume account resources, so never call it from a request merely to inspect or prepare.
-- Get polls an existing run ID and returns server-derived status, results, and ready artifact metadata. Do not infer status or ETA.
+- Get uses the original workflow identity alone for status checks. After completion, use the optional summary or file selector only when the user requests it and the connected schema supports it. Do not infer status or ETA.
 - Stop only stops an explicitly identified active run after the user asks to stop it.
 
 Assess leaves the original sliced print file unchanged. Enhance creates an optimized print file. Both operations can also return annotated previews. Never send a preview to a printer. Experimental warping analysis defaults on for both operations.
