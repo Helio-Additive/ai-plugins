@@ -23,6 +23,8 @@ jobs:
       - run: cargo fmt --check
       - run: cargo test --locked
       - run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Verify packaged crate builds from committed skills
+        run: cargo package --locked
 
   checks:
     runs-on: ubuntu-latest

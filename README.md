@@ -87,10 +87,14 @@ licences and acknowledgements are listed in
 [slicer-cli](https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md).
 Those licences cover the slicer software, not these plugins.
 
-## Embed Slicing skills in Rust
+## Embed rendered skills in Rust
 
-The root `ai-plugins` crate embeds the six standalone Markdown documents from
-`plugins/slicing/skills`. Cargo needs no Bun installation or generated bundles.
+The root `ai-plugins` crate embeds the committed production files under
+`plugins/<plugin>/_generated/<target>/skills/`. Maintainers run `just make`
+after editing MDX. Cargo consumers need neither Bun nor a Git submodule.
+
+Choose a plugin (`Slicing`, `Dragon`, or `Scripting`) and a target
+(`Anthropic` for Claude, `OpenAi`, `Codex`, `KimiGlobal`, or `KimiChina`).
 For a build script, after the first crate tag is published, use
 
 ```toml
@@ -102,19 +106,24 @@ In `build.rs`, write to a dedicated directory under Cargo's output directory.
 
 ```rust
 fn main() -> std::io::Result<()> {
+    use ai_plugins::{Plugin, Target, skills, write_skills};
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
-    ai_plugins::write_skills(out.join("skills"), ai_plugins::SLICING)
+    let slicing = skills(Plugin::Slicing, Target::Anthropic);
+    write_skills(out.join("skills"), slicing)
 }
 ```
 
 The server can then use
 `include_bytes!(concat!(env!("OUT_DIR"), "/skills/check-helio-slice/SKILL.md"))`.
 Each directory uses the frontmatter name, even when the source directory is
-`check-slice`. The writer overwrites matching files and leaves other files
+`check-slice`. Nested files such as Scripting templates keep their relative paths.
+The writer overwrites matching files and leaves other files
 in place. Use a fresh directory when enumerating a changing selection.
 
 For direct access, put the same entry under `[dependencies]` and iterate
-`ai_plugins::SLICING` for each skill's `name`, `description` and `bytes`.
+`skills(Plugin::Slicing, Target::OpenAi)`. Each skill exposes `name`,
+`description`, the rendered `SKILL.md` in `bytes`, and `auxiliary` files
+with their relative paths and bytes.
 Pass a filtered iterator to `write_skills` to export a subset.
 
 Crate versions are independent of plugin versions. Bump `Cargo.toml`, refresh
