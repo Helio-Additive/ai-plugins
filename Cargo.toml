@@ -1,0 +1,18 @@
+[package]
+name = "ai-plugins"
+version = "0.1.0"
+edition = "2024"
+description = "Helio Additive plugin skills for MCP servers"
+license-file = "LICENSE"
+publish = false
+include = ["src/", "build.rs", "plugins/slicing/skills/", "tests/", "LICENSE"]
+
+[build-dependencies]
+serde_yaml_ng = "0.10"
+
+[dev-dependencies]
+serde_yaml_ng = "0.10"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
