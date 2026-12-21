@@ -47,7 +47,8 @@ last good output in place. If the build fails after that, rebuild with
 Each directory under `plugins/` holds a `spec.yaml`; the build finds them by
 name, with no registry to update. A spec declares:
 
-- `name` and `description`. The version comes from the root `package.json`.
+- `name`, `version` and `description`. Every generated manifest of the plugin
+  takes this version; each plugin is released on its own.
 - Optional `homepage`, an HTTPS website.
 - `displayName`, `shortDescription`, `longDescription` and `defaultPrompts` for
   the OpenAI presentation.
@@ -111,12 +112,15 @@ read-only check in the README with a real account for that.
 
 ## Release
 
-All bundles share the root `package.json` version. Bump it, run `just make` and
-commit the regenerated output. Then publish a GitHub release tagged
-`v<version>`; the release workflow checks the version, builds the bundles and
-uploads a portable OpenAI submission ZIP for each spec with directory metadata and a native desktop ZIP for every plugin. Refresh the API schema snapshot first if it is
-stale: `REFRESH_API_SCHEMA=true just make`.
+Each plugin has its own version in its `spec.yaml` and its own release. Follow
+[Release one plugin](README.md#release-one-plugin) and its directory rules. A
+release tagged `<plugin>-v<version>` (for example `slicing-v0.1.2`) runs the
+release workflow: it checks the tag against that plugin's spec version, builds,
+and uploads that plugin's portable OpenAI submission ZIP (if the spec has
+directory metadata) and native desktop ZIP. Refresh the API schema snapshot first
+if it is stale: `REFRESH_API_SCHEMA=true just make`.
 
-To check the packages locally, run `bun scripts/package-release.ts v<version>`
-after `just make`. Run `python3 scripts/check-release.py` to inspect the actual archives.
+To check the packages locally, run `bun scripts/package-release.ts <plugin>-v<version>`
+after `just make` (with no tag it packages every plugin). Run
+`python3 scripts/check-release.py [<plugin>]` to inspect the actual archives.
 See [OpenAI reviewer preparation](docs/openai-review/README.md) for the v0.1.1 audit and dashboard procedure.

@@ -1,14 +1,18 @@
-"""Check the actual release ZIPs against the generated production bundles."""
+"""Check the actual release ZIPs against the generated production bundles.
+
+Usage: check-release.py [plugin directory]. Without one, every plugin is checked.
+Each plugin has its own version; bun test ties every manifest to its spec.yaml.
+"""
 
 import hashlib
 import json
 import re
 import struct
+import sys
 from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = json.loads((ROOT / "package.json").read_text())["version"]
 OPENAI_ENDPOINTS = {
     "dragon": "https://dragon.mcp.helioadditive.com/openai",
     "slicing": "https://slicing.mcp.helioadditive.com/openai",
@@ -20,7 +24,8 @@ def check(plugin, layout, suffix):
     portable = layout == "openai"
     entrypoint = "plugin.json" if portable else ".codex-plugin/plugin.json"
     manifest = json.loads((bundle / entrypoint).read_bytes())
-    filename = f"{manifest['name']}-{suffix}-{VERSION}.zip"
+    version = json.loads((plugin / "_generated/codex/.codex-plugin/plugin.json").read_bytes())["version"]
+    filename = f"{manifest['name']}-{suffix}-{version}.zip"
     with ZipFile(ROOT / "dist/releases" / filename) as archive:
         assert archive.testzip() is None, filename
         paths = sorted(name for name in archive.namelist() if not name.endswith("/"))
@@ -41,7 +46,7 @@ def check(plugin, layout, suffix):
             ]
         else:
             assert review_cube not in paths, filename
-        assert manifest["version"] == VERSION
+        assert manifest["version"] == version
         assert any(re.fullmatch(r"skills/[^/]+/SKILL.md", p) for p in paths)
         assert ".app.json" not in paths
         interface = manifest["extensions"]["com.openai"]["interface"] if portable else manifest["interface"]
@@ -88,12 +93,17 @@ def check(plugin, layout, suffix):
 
 if __name__ == "__main__":
     expected = set()
+    actual = set()
     plugins = sorted(p.parent for p in (ROOT / "plugins").glob("*/spec.yaml"))
     assert OPENAI_ENDPOINTS.keys() <= {p.name for p in plugins}
+    if len(sys.argv) > 1:
+        plugins = [p for p in plugins if p.name == sys.argv[1]]
+        assert plugins, f"no plugin directory {sys.argv[1]}"
     for plugin in plugins:
         portable = json.loads((plugin / "_generated/openai/plugin.json").read_bytes())
         if plugin.name in OPENAI_ENDPOINTS or portable["extensions"]["com.openai"].get("publication"):
             expected.add(check(plugin, "openai", "openai-submission"))
         expected.add(check(plugin, "codex", "codex-desktop"))
-    actual = {p.name for p in (ROOT / "dist/releases").glob(f"*-{VERSION}.zip")}
+        codex = json.loads((plugin / "_generated/codex/.codex-plugin/plugin.json").read_bytes())
+        actual |= {p.name for p in (ROOT / "dist/releases").glob(f"{codex['name']}-*-{codex['version']}.zip")}
     assert actual == expected, f"release asset mismatch: {actual ^ expected}"
