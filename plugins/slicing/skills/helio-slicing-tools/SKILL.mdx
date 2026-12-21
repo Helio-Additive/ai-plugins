@@ -14,7 +14,7 @@ Authentication is handled by the host when the plugin is installed; there is no 
 - `list_uploaded_files`: Browse the user's retained uploads with names, file IDs and input types; filter by name or input type instead of asking for another upload.
 - `get_uploaded_file`: Retrieve an uploaded file and its probe details by exact file ID.
 - `list_slices`: Browse the user's slices; filter by name, `fileId`, or status (`IN_PROGRESS`, `SUCCEEDED`, `FAILED`). Use `get_slice` for detailed outcomes.
-- `cancel_slice`: Cancel a slice that has not finished, by its `id`, when the user asks or a slice stays `RUNNING` far longer than expected. Plates still queued or running end `FAILED`; finished plates keep their results; a finished slice is returned unchanged. Slicing again needs a new slice.
+- `cancel_slice`: Cancel a slice that has not finished, by its `id`, only when the user asks. If a slice stays `RUNNING` far longer than expected, tell the user and offer to cancel it; do not cancel it on your own. Plates still queued or running end `FAILED`; finished plates keep their results; a finished slice is returned unchanged. Slicing again needs a new slice.
 - `rename_uploaded_file` and `rename_slice`: Change a display name only when requested. Supply the exact ID and a name of 1..255 characters. These operations do not move stored files or create slicing work; renaming a file does not rename existing slices.
 - `slicer_version`: Get the supported slicer runner version; accepts an empty object.
 - `slicer_machines`: Find printer presets, nozzle sizes, and default process/filament IDs. Accepts an optional `filter`; `vendor` keeps one maker's printers, for example `"Snapmaker"` within the `SNAPMAKER` catalog, which also packages other vendors' printers.
