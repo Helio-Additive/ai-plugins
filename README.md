@@ -62,7 +62,7 @@ so install it again after you pull an update. Skills are called as
 
 ### OpenAI apps
 
-Download one ZIP per plugin from the [latest release](https://github.com/Helio-Additive/ai-plugins/releases/latest).
+Download one ZIP per plugin from its newest `<plugin>-v<version>` [release](https://github.com/Helio-Additive/ai-plugins/releases).
 Choose `<plugin>-openai-submission-<version>.zip` to upload to OpenAI.
 Choose `<plugin>-codex-desktop-<version>.zip` for a desktop host using the native Codex layout.
 
@@ -86,6 +86,56 @@ The slicer engines the slicing service runs are open source. Their source,
 licences and acknowledgements are listed in
 [slicer-cli](https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md).
 Those licences cover the slicer software, not these plugins.
+
+## Release one plugin
+
+Each plugin has its own version and is released on its own. Do these steps for
+one plugin at a time:
+
+1. Bump `version` in `plugins/<plugin>/spec.yaml`. Run `just make` and commit the
+   regenerated output. Never edit `_generated/` by hand; `bun run test` fails if a
+   generated manifest has a different version from its spec.
+2. Claude: merge `main` into `release/<plugin>` (for example `release/slicing`).
+3. Claude: write an appeal in the plugin directory (see the rules below).
+4. Publish a GitHub release tagged `<plugin>-v<version>` (for example
+   `slicing-v0.1.2`). The release workflow fails unless the tag matches the spec
+   version, then builds and attaches only that plugin's ZIPs.
+5. OpenAI: upload that plugin's new `<plugin>-openai-submission-<version>.zip`
+   by hand in the OpenAI dashboard.
+
+### Claude plugin directory rules
+
+- The directory tracks one branch per plugin: `release/slicing` and
+  `release/dragon` (`release/connect` later). It does not track `main`.
+- Push to a `release/*` branch only to release that plugin. Each move starts a
+  directory scan, and a version that passes goes live by itself.
+- The directory refuses any text change, by policy, in a plugin that has
+  commands, code blocks or links ("Text changed in a plugin with commands"), and
+  in a plugin that has images ("Text changed in a plugin with images"). So every
+  release needs an appeal that says: the links are required policy, support and
+  documentation pages; the commands only upload the user's own file to, or
+  download a result from, an https link that our server returned; the icon is
+  the listing icon only. A refused version does not change the live version.
+- Each plugin's Claude MCP URL must be the same as its directory connector URL,
+  so users who have both get one set of tools.
+
+### Connector listing rules
+
+- The tool names on a connector listing change only through a listing edit that
+  a reviewer approves. When the MCP server adds, removes or renames a tool,
+  update the listing.
+- Every tool needs a title and `readOnlyHint` or `destructiveHint`, and its
+  description must match what it does. See the
+  [review criteria](https://claude.com/docs/connectors/building/review-criteria)
+  and [after publishing](https://claude.com/docs/connectors/building/after-publishing).
+
+### Skills rules
+
+- Ship skills only after the MCP server version they describe is deployed.
+  Skills must never describe a tool that the live server does not have.
+- Slicing skills: after every slice, tell the user which engine was used and
+  why, and which desktop app opens the output cleanly. Warn the user when that
+  app is not the app that made the input project.
 
 ## Contributing
 

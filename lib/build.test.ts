@@ -1,4 +1,3 @@
-import { releaseVersion } from "./build";
 import { describe, expect, test } from "bun:test";
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,6 +5,18 @@ import { join, resolve } from "node:path";
 import { buildPlugin, loadPluginSpecs, providersFor, readBuildOptions, renderPlugin } from "./build";
 
 const plugins = await loadPluginSpecs();
+
+// Each plugin is released on its own, so its spec.yaml version is the only source.
+test.each(plugins.map(({ spec, source }) => [spec.name, spec, source] as const))(
+  "%s: every committed manifest carries the spec version", async (_name, spec, source) => {
+    const manifests = await Array.fromAsync(new Bun.Glob("**/*plugin.json")
+      .scan({ cwd: join(source, "_generated"), dot: true }));
+    expect(manifests.length).toBe(providersFor().length);
+    for (const path of manifests) {
+      const { version } = JSON.parse(await readFile(join(source, "_generated", path), "utf8"));
+      expect([path, version]).toEqual([path, spec.version]);
+    }
+  });
 
 describe("test bundle build options", () => {
   test("test bundles opt in with a base URL", () => {
@@ -189,7 +200,7 @@ describe.each(kimiRegions)("%s vendor", (vendor, host) => {
       expect(new URL(kimiUrl).pathname).toBe("/kimi" + spec.testPath);
       const manifest = JSON.parse(outputs.get("kimi.plugin.json") as string);
       expect(manifest).toEqual({
-        name: spec.name, version: releaseVersion, description: spec.description,
+        name: spec.name, version: spec.version, description: spec.description,
         author: { name: "Helio-Additive" }, skills: "./skills/",
         interface: {
           displayName: spec.displayName, shortDescription: spec.shortDescription,

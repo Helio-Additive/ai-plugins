@@ -27,7 +27,7 @@ jobs:
         run: devbox run bun run test
       - name: Validate release ZIP contents
         run: |
-          devbox run bun scripts/package-release.ts "v$(node -p "require('./package.json').version")"
+          devbox run bun scripts/package-release.ts
           python3 scripts/check-release.py
       - name: Check generated output is committed
         run: |

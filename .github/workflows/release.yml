@@ -22,14 +22,16 @@ jobs:
           enable-cache: true
       - name: Install locked dependencies
         run: devbox run bun install --frozen-lockfile
-      - name: Validate release version
-        run: devbox run bun -e 'if (process.env.RELEASE_TAG.replace(/^v/, "") !== (await import("./package.json")).default.version) throw new Error("Release tag must match package.json version")'
+      # Tag <plugin directory>-v<version>, e.g. slicing-v0.1.2, releases that plugin only.
+      # package-release.ts fails unless the version matches plugins/<plugin>/spec.yaml.
+      - name: Select plugin
+        run: echo "PLUGIN=${RELEASE_TAG%-v*}" >> "$GITHUB_ENV"
       - name: Generate production packages
         run: devbox run just make
       - name: Zip OpenAI packages
         run: devbox run bun scripts/package-release.ts "$RELEASE_TAG"
       - name: Validate release ZIP contents
-        run: python3 scripts/check-release.py
+        run: python3 scripts/check-release.py "$PLUGIN"
       - name: Upload release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
