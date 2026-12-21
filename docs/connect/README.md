@@ -21,10 +21,12 @@ On December 4, two clean starts on `connect/main` at `d8fac66` discovered an X2D
 
 Track this work in [ai-plugins#38](https://github.com/Helio-Additive/ai-plugins/issues/38).
 
-Verify which routes expose and authorize `send_print_job`. Recheck the selected printer immediately before submission. Verify the final slice or Dragon output matches the selected printer and supported artifact format. The hosted tool accepts either a `fileUrl` reachable by the Connect client or `fileContentBase64` with `fileName`. Confirm the printer and artifact with the user before starting a physical print.
+Verify which routes expose and authorize `send_print_job`. Recheck the selected printer immediately before submission. Accept an existing compatible print file without requiring Slicing or Dragon. Verify the final file matches the selected printer and supported format. Reject preview G-code. The hosted tool accepts either a `fileUrl` reachable by the Connect client or `fileContentBase64` with `fileName`. Confirm the printer and artifact with the user before starting a physical print.
 
 For Stage 1, use the setup the user confirmed for that artifact. Check reachability before sending and confirm that the intended job started afterward. Save the returned job ID and follow its state. A transfer acknowledgment means the relay accepted the job. Confirm the start using the printer's report for the same job.
 
 If the reply is lost, recover the original submission using the supported job or submission ID. If the route cannot identify it reliably, report that the printer may already have started and ask the user to check before submitting again. Keep automated retry out of the workflow until the route proves that repeating the same submission starts one print.
+
+Keep controls out of the published skills until the [hosted tool checks](https://github.com/Helio-Additive/mcp-connect/issues/23) pass. Test the standalone workflow with an existing print file.
 
 Before publishing, test the selection and readiness scenarios on local and hosted MCP. Verify the full workflow from slicing and enhancement through printing on Bambu and Snapmaker U1 before claiming support for both.
