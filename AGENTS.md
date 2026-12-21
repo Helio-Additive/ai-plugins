@@ -50,3 +50,34 @@ work. Never invent IDs, results, or credentials, or package tokens/client secret
 OpenAI and Codex use the product-specific host declared in each spec. Claude and Kimi Global use `mcp.helioadditive.com`, and Kimi China uses its regional host. Do not publish
 official plugins until production URLs and live authentication/workflows are verified
 and publication is authorized.
+
+## Release and directory rules
+
+Full steps and reasons: [README, Release one plugin](README.md#release-one-plugin).
+
+- Each plugin's version is `version` in its `spec.yaml`. Release one plugin at a
+  time: bump it, `just make`, merge `main` into `release/<plugin>`, appeal in
+  the Claude directory if it refuses the version, publish a release tagged
+  `<plugin>-v<version>`, then upload the OpenAI ZIP by hand.
+- The Claude directory tracks `release/slicing` and `release/dragon`
+  (`release/connect` later), not `main`. Never push to a `release/*` branch
+  except to release that plugin: each push starts a scan, and a passing
+  version goes live by itself.
+- Seen on 2026-12-21: the directory's automated policy check refused every
+  update that changed skill text (plugins with commands or links; with images,
+  any text change); an update with no plugin text change passed and went live
+  by itself. Expect a text change to be refused (not guaranteed either way). If
+  refused, appeal: links are required policy, support and docs pages; commands
+  only move the user's own file to or from an https link our server returned;
+  the icon is the listing icon only. A refused version does not change the
+  live version.
+- Each plugin's Claude MCP URL must equal its directory connector URL.
+- Connector listing tool names change only through an approved listing edit;
+  update the listing when the server adds, removes or renames a tool. Every
+  tool needs a title, `readOnlyHint` or `destructiveHint`, and a description
+  that matches what it does.
+- Ship skills only after the MCP server version they describe is deployed;
+  never describe a tool the live server lacks.
+- Slicing skills: after every slice, tell the user the engine used and why and
+  which desktop app opens the output cleanly; warn when that is not the app
+  that made the input project.
