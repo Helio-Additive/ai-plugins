@@ -3,7 +3,7 @@ name: gcode-timing
 description: Compare native print-time estimates for two existing G-code files without re-slicing them.
 ---
 
-Use this skill when the user asks to compare the print time of an original G-code file with an optimized or changed G-code file. Use the `helioadditive-slicing` MCP server and inspect its tool schemas before calling it.
+Use this skill when the user asks to compare the print time of an original G-code file with an optimized or changed G-code file. Use the Helio Slicing tools `get_presigned_url`, `create_gcode_timing` and `get_gcode_timing`, and inspect their schemas before calling them. Find the tools by name; the server that provides them can appear under any name or ID.
 
 Before the first comparison in a conversation, unless already shown, include a brief note that native G-code processing uses Helio slicer-cli and the selected Bambu Studio, OrcaSlicer or Snapmaker Orca engine, with a [source code, licences and acknowledgements](https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md) link. Provide it again on request. Use only reported engine/release identifiers; never infer a release from the latest available download.
 
