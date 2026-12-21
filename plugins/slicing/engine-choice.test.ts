@@ -44,6 +44,17 @@ test("the skills name the plate, picture and process-switch codes and options", 
   expect(await skill("check-slice")).not.toContain("the slicer does not draw them");
 });
 
+// The skills also reach users of a service older than slicer-cli dev-29: what only
+// dev-29 does is stated behind something the agent can see on that service.
+test("the dev-29 behaviour is gated on what the service reports", async () => {
+  const gate = "When the `create_slice` schema has `noPlatePictures`";
+  expect((await skill("create-slice")).split(gate).length - 1).toBe(3);
+  expect(await skill("create-slice")).toContain("When the schema has `switchProcess`");
+  expect(await skill("helio-slicing-tools")).toContain(gate);
+  expect(await skill("check-slice")).toContain("If the document has `plates_with_drawn_pictures`");
+  expect(await skill("check-slice")).toContain("If the document does not have it, the service draws no plate pictures");
+});
+
 test("create-slice and the tool guide name the engine-choice fields", async () => {
   for (const name of ["create-slice", "helio-slicing-tools"]) {
     const text = await skill(name);
