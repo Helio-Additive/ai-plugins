@@ -3,1544 +3,18 @@ schema {
   mutation: Mutation
 }
 
-enum Slicer {
-  SIMPLIFY3D
-  IDEAMAKER
-  CURA
-  BAMBU_LABS
-  SUPERSLICER
-  SLIC3R
-  FUSION360
-  BAAM
-  MW
-  CEAD_BAAM
-  KRAUSS_MAFFEI
-  PIOCREATE
-  KUYING
-  CEAD
-  AI_BUILD
-  AI_BUILD_GCODE
-  AI_BUILD_SRC
-  ADAONE
-  PRUSA_SLICER
-  SIGNIFY
-  ORCA_SLICER
-  CARACOL
-  CREALITY_PRINT
-  """An unrecognized slicer."""
-  UNKNOWN
-}
-
-type PrinterBrand {
-  id: ID!
-  name: String!
-  logoUrl: String
-  description: String
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-"""Input for the `redeemFreeTrialCode` mutation."""
-input RedeemFreeTrialCodeInput {
-  """Free trial code to redeem."""
-  code: String!
-}
-
-"""Input for creating a single-material G-code."""
-input CreateGcodeInputV2 {
-  name: String!
-  description: String
-  materialId: ID!
-  printerId: ID!
-  """Object key returned after uploading the G-code file."""
-  gcodeKey: String!
-  isSingleShell: Boolean!
-  isMultiMaterial: Boolean
-  isMultiColor: Boolean
-  """Override nozzle temperature in **Kelvin**."""
-  overrideConstantNozzleTemperature: Float
-  """Override layer height in **metres**."""
-  overrideConstantLayerHeight: Float
-  """Override line (road) width in **metres**."""
-  overrideConstantLineWidth: Float
-  """Override platform temperature in **Kelvin**."""
-  overrideConstantPlatformTemperature: Float
-}
-
-input Filter {
-  stringFilter: StringFilter
-  intFilter: IntFilter
-  floatFilter: FloatFilter
-  booleanFilter: BooleanFilter
-}
-
-"""A paginated list of Helio subscription plans."""
-type PaginatedSubscriptions {
-  """Total number of pages available."""
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [HelioSubscription!]!
-}
-
-"""Input for submitting a new L-FAM platform suggestion."""
-input CreateSuggestionInput {
-  content: String
-}
-
-input CreateSimulationInput {
-  name: String!
-  gcodeId: ID!
-  """Settings related to the simulation environment and parameters."""
-  simulationSettings: SimulationSettingsInput
-}
-
-enum GcodeError {
-  NOZZLE_TEMPERATURE_NOT_FOUND
-  PLATFORM_TEMPERATURE_NOT_FOUND
-  LAYER_HEIGHT_NOT_FOUND
-  LINE_WIDTH_NOT_FOUND
-  INVALID_GCODE
-  HAS_NEGATIVE_Z_COORDINATES
-  HAS_NO_COMMANDS
-  HAS_UNCERTAIN_ENCODING
-  HAS_ZERO_SPEED
-  HAS_MULTI_MATERIAL_PRINTING
-  COMMAND_FORMAT_ERROR
-  COMMENT_FORMAT_ERROR
-  VALUE_ERROR
-  INTERNAL_ERROR
-  MULTI_MATERIAL_UNABLE_TO_DETECT_MATERIAL_SWITCH
-}
-
-type SuggestedFix {
-  orderIndex: Int
-  category: SuggestedFixCategory!
-  fix: String!
-  extraDetails: [String!]!
-}
-
-enum SlicingSortField {
-  NAME
-  INSERTED_AT
-}
-
-type ResidualStrategySettings {
-  strategy: OptimizationResidualStrategy!
-  exponentialPenaltyLow: Float!
-  exponentialPenaltyHigh: Float!
-}
-
-enum HeatedChamberRequirement {
-  NOT_REQUIRED
-  OPTIONAL
-  REQUIRED
-}
-
-type StoreExperimentAssignedPrice {
-  mappingId: ID!
-  targetKind: StoreExperimentPriceTargetKind!
-  targetId: ID!
-  paddlePriceId: String!
-}
-
-input BooleanFilter {
-  equalTo: Boolean
-  notEqualTo: Boolean
-}
-
-type UserAccountConsolidationStatusResponse {
-  requestId: String!
-  consolidationId: String!
-  status: UserAccountConsolidationStatus!
-  user: User
-  error: String
-}
-
-"""A redeemable free trial code."""
-type FreeTrialCode {
-  id: ID!
-  code: String!
-  isUsed: Boolean!
-  group: FreeTrialCodeGroup!
-  user: User
-  redeemedAt: DateTime
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-enum UserEmailUpdateAction {
-  EMAIL_CHANGE
-  ACCOUNT_CONSOLIDATION
-}
-
-input CreateOptimizationInputV2 {
-  name: String!
-  gcodeId: ID!
-  """Settings related to the simulation environment and initial conditions."""
-  simulationSettings: SimulationSettingsInputV2
-  """Optimization settings. When omitted, sensible defaults are applied."""
-  optimizationSettings: OptimizationSettingsInput
-}
-
-enum SuggestedFixCategory {
-  QUICK
-  ADVANCED
-  EXPERT
-}
-
-"""A paginated list of news articles."""
-type PaginatedNewsArticles {
-  """Total number of pages available."""
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [NewsArticle!]!
-}
-
-enum SimulationStatus {
-  PENDING
-  INITIALIZING
-  SIMULATING
-  ARCHIVING
-  FINISHED
-  FAILED
-  STOPPED
-}
-
-"""Input for updating a single-material G-code."""
-input UpdateGcodeInputV2 {
-  name: String!
-  materialId: ID!
-  printerId: ID!
-  isSingleShell: Boolean!
-  """Override layer height in **metres**."""
-  overrideConstantLayerHeight: Float
-  """Override line (road) width in **metres**."""
-  overrideConstantLineWidth: Float
-  """Override platform temperature in **Kelvin**."""
-  overrideConstantPlatformTemperature: Float
-  """Override nozzle temperature in **Kelvin**."""
-  overrideConstantNozzleTemperature: Float
-}
-
-enum SortDirection {
-  ASCENDING
-  DESCENDING
-}
-
-enum OptimizationResidualStrategy {
-  LINEAR
-  EXPONENTIAL
-}
-
-input CreateUploadedFileInput {
-  """Optional display name; defaults to the uploaded object's filename."""
-  name: String
-  inputType: SliceInputType!
-  inputKey: String!
-  inputVersionId: String
-}
-
-enum SimulationField {
-  NAME
-  STATUS
-  PROGRESS
-}
-
-type ReductionStrategySettings {
-  strategy: OptimizationReductionStrategy!
-  linearNodesLimit: Int!
-  autolinearDoCriticality: Boolean!
-  autolinearDoFitness: Boolean!
-  autolinearDoInterpolation: Boolean!
-  autolinearCriticalityMaxNodesDensity: Float!
-  autolinearCriticalityThreshold: Float!
-  autolinearFitnessMaxNodesDensity: Float!
-  autolinearFitnessThreshold: Float!
-  autolinearInterpolationLevels: Int!
-}
-
-"""A user-submitted suggestion for the L-FAM platform (legacy type)."""
-type Suggestion {
-  id: ID!
-  user: User
-  content: String!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-input SimulationFeedbackInput {
-  simulationId: ID!
-  rating: Float!
-  comment: String
-}
-
-"""
-Input for the `claimFreeTrial` mutation.
-
-The optional Store visit ID lets the trusted claim workflow attribute a
-successful Store trial without accepting that outcome from browser events.
-"""
-input ClaimFreeTrialInput {
-  """
-  The source from which the trial is being claimed (STORE, WEBSITE or DASHBOARD).
-  """
-  source: TrialSource!
-  """Store experiment visit to attribute a successful Store trial claim to."""
-  storeVisitId: ID
-}
-
-enum GcodeErrorCode {
-  NOZZLE_TEMPERATURE_NOT_FOUND
-  PLATFORM_TEMPERATURE_NOT_FOUND
-  LAYER_HEIGHT_NOT_FOUND
-  LINE_WIDTH_NOT_FOUND
-  INVALID_GCODE
-  INTERNAL_ERROR
-  HAS_NEGATIVE_Z_COORDINATES
-  HAS_NO_COMMANDS
-  HAS_NO_LAYERS
-  HAS_UNCERTAIN_ENCODING
-  HAS_ZERO_SPEED
-  HAS_MULTI_MATERIAL_PRINTING
-  COMMAND_FORMAT_ERROR
-  COMMENT_FORMAT_ERROR
-  VALUE_ERROR
-  MULTI_MATERIAL_UNABLE_TO_DETECT_MATERIAL_SWITCH
-  NOZZLE_INDEX_MISMATCH
-  SLOT_INDEX_MISMATCH
-}
-
-input ReductionStrategySettingsInput {
-  strategy: OptimizationReductionStrategy
-  linearNodesLimit: Int
-  autolinearDoCriticality: Boolean
-  autolinearDoFitness: Boolean
-  autolinearDoInterpolation: Boolean
-  autolinearCriticalityMaxNodesDensity: Float
-  autolinearCriticalityThreshold: Float
-  autolinearFitnessMaxNodesDensity: Float
-  autolinearFitnessThreshold: Float
-  autolinearInterpolationLevels: Int
-}
-
-type Slice {
-  id: ID!
-  """User-editable display name; absent on older unnamed records."""
-  name: String
-  fileId: ID
-  """Overall completion percentage, from 0 through 100."""
-  progress: Float!
-  """Terminal worker status. Null while the slice is queued or running."""
-  status: SliceJobStatus
-  """Completion percentage for the plate currently being sliced."""
-  plateProgress: Float
-  currentPlate: Int
-  totalPlates: Int
-  progressMessage: String
-  progressStep: String
-  """
-  End-to-end worker duration in milliseconds, encoded as a decimal 64-bit integer.
-  """
-  durationMs: String
-  userId: ID!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  """
-  Structured pre-dispatch issues. No plate jobs are created for these failures.
-  """
-  issues: [SlicingIssue!]!
-  slicingEngine: SlicerEngine
-  inputType: SliceInputType!
-  inputKey: String!
-  plates: [SlicePlate!]!
-  """Generated files and diagnostic payloads published for this slice."""
-  artifacts: [SliceArtifact!]!
-}
-
-type InputProbe {
-  id: ID!
-  """Reusable file identifier for future slice requests."""
-  fileId: ID!
-  inputKey: String!
-  userId: ID!
-  status: InputProbeStatus!
-  """
-  Positive number of plates discovered by inspection; absent before completion or on failure.
-  """
-  plates: Int
-  """S3 key of native metadata JSON, including native error documents."""
-  infoKey: String
-  """Worker duration in milliseconds, encoded as a decimal 64-bit integer."""
-  durationMs: String
-  errorCode: String
-  errorString: String
-  exitCode: Int
-  signal: Int
-  stderrTail: String
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  """Short-lived authenticated URL for the native metadata JSON."""
-  infoDownloadUrl: String
-}
-
-enum PrintOutcome {
-  WILL_PRINT
-  MAY_PRINT
-  LIKELY_FAIL
-}
-
-enum GcodeRestriction {
-  SIZE_TOO_LARGE
-  WEIGHT_TOO_HEAVY
-}
-
-enum MaterialField {
-  ID
-  BRAND_ID
-  BRAND_NAME
-  NAME
-  DESCRIPTION
-  DENSITY
-  CAPACITY
-  CONDUCTIVITY_X
-  CONDUCTIVITY_Y
-  CONDUCTIVITY_Z
-  EMISSIVITY
-  MIN_EXTRUSION_TEMP
-  MAX_EXTRUSION_TEMP
-  DRYING_TEMP
-  DRYING_TIME_HOURS
-  BED_TEMP_MIN
-  BED_TEMP_MAX
-  HEATED_CHAMBER_REQUIREMENT
-  APPLICATION_AREAS
-  TG
-  FEEDSTOCK
-  EMAIL_TO_BUY
-  ALTERNATIVE_NAME_BAMBUSTUDIO
-  ALTERNATIVE_NAME_PRUSASLICER
-  ALTERNATIVE_NAME_CURASLICER
-  ALTERNATIVE_NAME_CREALITYPRINT
-}
-
-"""The type or role of a user in the system."""
-enum UserType {
-  """
-  User is a hobbyist, often engaging in 3D printing for personal projects or fun.
-  """
-  HOBBYIST
-  """User is affiliated with an academic institution."""
-  ACADEMIC
-  """User uses 3D printing in a professional context."""
-  PROFESSIONAL
-  """User is part of an industrial setting."""
-  INDUSTRIAL
-}
-
-input StringFilter {
-  equalTo: String
-  notEqualTo: String
-  caseSensitiveContains: String
-  caseInsensitiveContains: String
-  caseSensitiveStartsWith: String
-  caseInsensitiveStartsWith: String
-  caseSensitiveEndsWith: String
-  caseInsensitiveEndsWith: String
-  notCaseSensitiveContains: String
-  notCaseInsensitiveContains: String
-  notCaseSensitiveStartsWith: String
-  notCaseInsensitiveStartsWith: String
-  notCaseSensitiveEndsWith: String
-  notCaseInsensitiveEndsWith: String
-}
-
-"""A comment on a news article."""
-type NewsArticleComment {
-  id: ID!
-  commentMarkdown: String!
-  userId: String
-  user: User
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-"""Per-material entry for V3 multi-material G-code creation."""
-input GcodeMaterialInput {
-  materialId: ID!
-  name: String
-  slotIndex: Int!
-  nozzleIndex: Int!
-}
-
-enum UserEmailUpdateOutcome {
-  EMAIL_CHANGED
-  ACCOUNTS_CONSOLIDATED
-  MANUAL_REVIEW_REQUIRED
-}
-
-type SlicePlate {
-  plateIndex: Int!
-  status: PlateJobStatus!
-  progress: Float!
-  errorString: String
-  """
-  Native result code, absent if the worker failed before producing a report.
-  """
-  returnCode: Int
-  durationMs: String
-}
-
-"""
-Returned by `createAnonymousPatToken`.
-The `pat` value is the plaintext token — show it once and do not store it.
-"""
-type AnonymousPatTokenResponse {
-  pat: String!
-}
-
-type GcodeCustomFloat {
-  floatType: FloatType!
-  """`true` when a client-supplied override constant is in effect."""
-  isOverriden: Boolean!
-  value: Float
-}
-
-type SettingsValidation {
-  valid: Boolean!
-  issues: [SlicingIssue!]!
-}
-
-type MaterialSummary {
-  count: Int!
-  brands: Int!
-  desktopMaterials: Int!
-  lfamMaterials: Int!
-  experimentalMaterials: Int!
-}
-
-type InputProbeConnection {
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-  """A list of edges."""
-  edges: [InputProbeEdge!]!
-  """A list of nodes."""
-  nodes: [InputProbe!]!
-}
-
-type Summary {
-  simulationCount: Int!
-  materialCount: Int!
-  printerCount: Int!
-}
-
-enum OptimizationField {
-  NAME
-  STATUS
-  PROGRESS
-}
-
-type GcodeErrorV2 {
-  type: GcodeError! @deprecated(reason: "Use errorCode instead.")
-  errorCode: GcodeErrorCode!
-  line: Int
-  received: String
-  expected: String
-}
-
-type SliceArtifact {
-  id: ID!
-  kind: SliceArtifactKind!
-  plateIndex: Int
-  """Object size in bytes, encoded as a decimal 64-bit integer."""
-  sizeBytes: String!
-  sha256: String!
-  state: SliceArtifactState!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  """Short-lived authenticated URL. Null while the object is unavailable."""
-  downloadUrl: String
-}
-
-enum StoreExperimentPlanTab {
-  PERSONAL
-  BUSINESS
-}
-
-type PaginatedUploadedFiles {
-  page: Int!
-  pageSize: Int!
-  pageInfo: SlicingPageInfo!
-  objects: [UploadedFile!]!
-}
-
-type PaginatedSimulations {
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [Simulation!]!
-}
-
-enum StoreExperimentDecisionMode {
-  BASELINE
-  ASSIGNED
-  QA_PREVIEW
-}
-
-"""Creation-time bounds for caller-owned slicing history (insertedAt)."""
-input SlicingCreatedAtFilter {
-  atOrAfter: DateTime
-  before: DateTime
-}
-
-"""Paginated list of FAQs."""
-type PaginatedFaqs {
-  """Total number of pages available."""
-  pages: Int!
-  pageInfo: PageInfo!
-  faqs: [Faq!]!
-}
-
-type UploadedFile {
-  id: ID!
-  """User-editable display name; independent of the stored object key."""
-  name: String
-  inputType: SliceInputType!
-  inputKey: String!
-  inputVersionId: String
-  sha256: String!
-  probeId: ID!
-  insertedAt: DateTime!
-  probe: InputProbe!
-}
-
-"""Response returned after verifying an email update OTP."""
-type VerifyUserEmailUpdateOtpResponse {
-  success: Boolean!
-  error: String
-  user: User
-}
-
-input SimulationSettingsInput {
-  """
-  Override warpage analysis for this run; omission preserves the user feature flag.
-  """
-  enableWarpingAnalysis: Boolean
-  """Request Engine-side element merging for this job on nightly."""
-  engineSideElementMerge: Boolean
-  roomTemperature: Float
-  airTemperatureAboveBuildPlate: Float
-  temperatureStabilizationHeight: Float
-  stabilizedAirTemperature: Float
-  constantFanSpeed: Float
-  constantPlatformTemperature: Float
-  constantNozzleTemperature: Float
-}
-
-input SliceFilter {
-  name: SlicingNameFilter
-  fileId: ID
-  status: SliceListStatus
-}
-
-"""Country context used for localized pricing previews."""
-type PricingContext {
-  countryCode: String!
-  source: String!
-}
-
-"""
-Flat representation of reduction strategy settings as stored on an Optimization record.
-The field names use the `optimizationReduction*` prefix to match the old API contract.
-"""
-type OptimizationReductionStrategySettings {
-  optimizationReductionStrategy: OptimizationReductionStrategy
-  optimizationReductionAutolinearDoCriticality: Boolean
-  optimizationReductionAutolinearDoFitness: Boolean
-  optimizationReductionAutolinearDoInterpolation: Boolean
-  optimizationReductionAutolinearCriticalityMaxNodesDensity: Float
-  optimizationReductionAutolinearCriticalityThreshold: Float
-  optimizationReductionAutolinearFitnessMaxNodesDensity: Float
-  optimizationReductionAutolinearFitnessThreshold: Float
-  optimizationReductionAutolinearInterpolationLevels: Int
-  optimizationReductionLinearNodesLimit: Int
-}
-
-type PresignedUrl {
-  """MIME type inferred from the file extension."""
-  mimeType: String!
-  """Presigned PUT URL for direct S3 upload."""
-  url: String!
-  """S3 object key — pass back when referencing the uploaded file."""
-  key: String!
-}
-
-type SlicerMachine {
-  id: ID!
-  engine: SlicerEngine!
-  name: String!
-  path: String!
-  vendor: String!
-  settingId: String
-  inherits: String
-  printerModel: String
-  printerVariant: String
-  nozzleDiameterMm: Float
-  defaultFilaments: [String!]!
-  defaultProcess: String
-  """IDs of same-engine selectable filament defaults, in native order."""
-  defaultFilamentIds: [ID!]!
-  """ID of the same-engine selectable process default, when available."""
-  defaultProcessId: ID
-  forSlicerVersion: String!
-}
-
-"""Identifies which slicer is requesting an anonymous PAT token."""
-enum AnonymousSlicerType {
-  BAMBU_STUDIO
-  ORCA_SLICER
-}
-
-"""A paginated list of events."""
-type PaginatedEvents {
-  """Total number of pages available."""
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [Event!]!
-}
-
-"""A group of free trial codes associated with a subscription."""
-type FreeTrialCodeGroup {
-  id: ID!
-  subscription: HelioSubscription!
-  company: String!
-  name: String!
-  expirationDate: DateTime!
-  quantityOfCodes: Int!
-  isExpired: Boolean!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-enum GcodeField {
-  NAME
-  DESCRIPTION
-  STATUS
-  SLICER
-  IS_SINGLE_SHELL
-  SIZE_KB
-  HEIGHT
-  WIDTH
-  DEPTH
-  WEIGHT
-  ROAD_WIDTH
-  ROAD_WIDTH_MIN
-  ROAD_WIDTH_MAX
-  LAYER_HEIGHT
-  LAYER_HEIGHT_MIN
-  LAYER_HEIGHT_MAX
-  PLATFORM_TEMP
-  PLATFORM_TEMPERATURE
-  FLOW_RATIO
-  NOZZLE_TEMP
-  NOZZLE_TEMPERATURE_MIN
-  NOZZLE_TEMPERATURE_MAX
-  INFILL_SPEED
-  SPEED_MIN
-  SPEED_MAX
-  FAN_SPEED_MIN
-  FAN_SPEED_MAX
-  NUMBER_OF_LAYERS
-}
-
-"""A redeemed subscription code."""
-type SubscriptionCode {
-  id: ID!
-  code: String!
-  isUsed: Boolean!
-  subscription: HelioSubscription!
-  user: User
-  redeemedAt: DateTime
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-"""Input for updating the authenticated user's feature flag settings."""
-input UpdateFeatureFlags {
-  enableFanSpeedRampUp: Boolean
-  enableSupportInterfaceOptimization: Boolean
-  enableAlwaysUseDragonGpu: Boolean
-  enableApplyOptimumNozzleTemp: Boolean
-  enableBridgeSpeedSmoothing: Boolean
-  enableFanSpeedOptimization: Boolean
-  enableOptimizeAboveBridge: Boolean
-  enableWarpageAnalysis: Boolean
-}
-
-"""Response returned after creating a Paddle billing portal session."""
-type PaddlePortalSessionResponse {
-  """
-  The URL the user should be redirected to in order to manage their
-  subscription in the Paddle billing portal.
-  """
-  url: String!
-  """Error message if the portal session could not be created."""
-  error: String
-}
-
-"""Response returned after verifying an OTP."""
-type VerifyOtpResponse {
-  success: Boolean!
-  token: String
-  error: String
-  linkingEvent: LinkingEventType
-}
-
-"""Pagination metadata."""
-type PageInfo {
-  """When paginating backwards, are there more items?"""
-  hasPreviousPage: Boolean!
-  """When paginating forwards, are there more items?"""
-  hasNextPage: Boolean!
-}
-
-"""An edge in a connection."""
-type InputProbeEdge {
-  """The item at the end of the edge"""
-  node: InputProbe!
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-"""Input for creating a multi-material G-code."""
-input CreateGcodeInputV3 {
-  name: String!
-  description: String
-  """Ordered materials; the first entry is the primary material."""
-  materials: [GcodeMaterialInput!]!
-  printerId: ID!
-  """Object key returned after uploading the G-code file."""
-  gcodeKey: String!
-  isSingleShell: Boolean!
-  isMultiMaterial: Boolean
-  isMultiColor: Boolean
-  """Override nozzle temperature in **Kelvin**."""
-  overrideConstantNozzleTemperature: Float
-  """Override layer height in **metres**."""
-  overrideConstantLayerHeight: Float
-  """Override line (road) width in **metres**."""
-  overrideConstantLineWidth: Float
-  """Override platform temperature in **Kelvin**."""
-  overrideConstantPlatformTemperature: Float
-}
-
-input CreateInputProbeInput {
-  """
-  Optional display name when registering a new file; does not rename an existing file.
-  """
-  name: String
-  """
-  Reuse a registered file, or supply inputType and inputKey to register an upload.
-  """
-  fileId: ID
-  inputType: SliceInputType
-  inputKey: String
-  inputVersionId: String
-}
-
-input SlicePresetOverridesInput {
-  machineId: ID!
-  processId: ID
-  filamentIds: [ID!]
-}
-
-type SlicingPageInfo {
-  hasPreviousPage: Boolean!
-  hasNextPage: Boolean!
-}
-
-type MaterialBrand {
-  id: ID!
-  name: String!
-  logoUrl: String
-  description: String
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-type Material {
-  id: ID!
-  name: String!
-  brand: MaterialBrand!
-  alternativeNames: AlternativeMaterialNames!
-  description: String
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  density: Float!
-  capacity: Float!
-  conductivityX: Float!
-  conductivityY: Float
-  conductivityZ: Float
-  emissivity: Float!
-  dryingTimeHours: Float
-  heatedChamberRequirement: HeatedChamberRequirement
-  applicationAreas: [ApplicationArea!]!
-  feedstock: Feedstock!
-  emailToBuy: String
-  """Glass transition temperature (in Kelvin)"""
-  tg: Float!
-  """Maximum extrusion temperature (in Kelvin)"""
-  maxExtrusionTemp: Float
-  """Minimum extrusion temperature (in Kelvin)"""
-  minExtrusionTemp: Float
-  """Drying temperature (in Kelvin)"""
-  dryingTemp: Float
-  """Minimum bed temperature (in Kelvin)"""
-  bedTempMin: Float
-  """Maximum bed temperature (in Kelvin)"""
-  bedTempMax: Float
-}
-
-type LayerRange {
-  fromLayer: Int!
-  toLayer: Int!
-}
-
-"""
-One metadata entry of the sliced 3MF. Names and values may not contain `;`.
-"""
-input SliceMetadataInput {
-  name: String!
-  value: String!
-}
-
-enum Feedstock {
-  FILAMENT
-  PELLET
-}
-
-"""
-Flat representation of residual strategy settings as stored on an Optimization record.
-"""
-type OptimizationResidualStrategySettings {
-  optimizationResidualStrategy: OptimizationResidualStrategy
-  optimizationResidualExponentialPenaltyLow: Float
-  optimizationResidualExponentialPenaltyHigh: Float
-}
-
-type PaginatedGcodes {
-  """Total number of pages for the current page size."""
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [GcodeV2!]!
-}
-
-type PrintInfo {
-  printOutcome: PrintOutcome!
-  printOutcomeDescription: String!
-  temperatureDirection: TemperatureDirection!
-  temperatureDirectionDescription: String!
-  caveats: [Caveat!]!
-}
-
-"""An add-on pack that grants additional optimizations."""
-type SubscriptionAddOn {
-  id: ID!
-  name: String!
-  description: String
-  price: String!
-  currency: String!
-  optimizations: Int!
-  isActive: Boolean!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  """Number of bonus optimizations granted by this add-on."""
-  addOnOptimizationsCount: Int!
-  """Paddle price ID for this add-on."""
-  addOnPriceId: String!
-  """Button text for the add-on."""
-  button: String
-  """Category of the add-on."""
-  category: String
-  """Disclaimers associated with this add-on."""
-  disclaimers: [String!]!
-  """Features included in this add-on."""
-  features: [String!]!
-  """Associated subscriptions."""
-  subscriptions: [HelioSubscription!]!
-}
-
-input FloatFilter {
-  equalTo: Float
-  notEqualTo: Float
-  greaterThan: Float
-  greaterThanOrEqualTo: Float
-  lessThan: Float
-  lessThanOrEqualTo: Float
-  inList: [Float!]
-  notInList: [Float!]
-}
-
-type OptimizationSettings {
-  minVelocity: Float!
-  maxVelocity: Float!
-  minVelocityIncrement: Float!
-  minExtruderFlowRate: Float!
-  maxExtruderFlowRate: Float!
-  tolerance: Float!
-  maxIterations: Int!
-  nNodes: Int!
-  optimizeOuterwall: Boolean!
-  optimizer: Optimizer!
-  reductionStrategySettings: ReductionStrategySettings!
-  residualStrategySettings: ResidualStrategySettings!
-  layersToOptimize: [LayerRange!]!
-}
-
-type OptimizationFeatureFlags {
-  warpageAnalysisWasEnabled: Boolean!
-  bridgeSpeedSmoothingWasEnabled: Boolean!
-  aboveBridgeOptimizationWasEnabled: Boolean!
-  fanSpeedOptimizationWasEnabled: Boolean!
-  gpuWasUsed: Boolean!
-  coreAssetsOnlyExportWasEnabled: Boolean!
-  optimumNozzleTemperatureCapWasEnabled: Boolean!
-  fanSpeedRampUpWasEnabled: Boolean!
-  verticalSupportInterfacePreservationWasEnabled: Boolean!
-  elementsActiveRangeWasEnabled: Boolean!
-  optimizationForLayersUnableToReachTargetWasEnabled: Boolean!
-}
-
-"""Payload type of a generated slice artifact."""
-enum SliceArtifactKind {
-  GCODE
-  RESULT_JSON
-  PROJECT_3MF
-  DIAGNOSTICS
-  WARNINGS
-  NOTES
-}
-
 type GcodeRestrictionInfo {
   restriction: GcodeRestriction!
   description: String!
 }
 
-"""A material assigned to a multi-material G-code."""
-type GcodeMaterialInfo {
-  """Material identifier."""
-  materialId: ID!
-  """Optional display name provided at upload time."""
-  name: String
-  """Printer slot index for this material."""
-  slotIndex: Int!
-  """Printer nozzle index for this material."""
-  nozzleIndex: Int!
-  """The full material resolved from materialId."""
-  material: Material!
-}
-
-"""A multi-material G-code."""
-type GcodeV3 {
-  id: ID!
-  name: String!
-  status: GcodeStatus!
-  progress: Float!
-  sizeKb: Float
-  height: Float
-  width: Float
-  depth: Float
-  weight: Float
-  platformTemperature: GcodeCustomFloat
-  nozzleTemperatureMin: GcodeCustomFloat
-  nozzleTemperatureMax: GcodeCustomFloat
-  """Uploaded G-code object key. Use `gcodeUrl` for a download URL."""
-  gcodeKey: String
-  roadWidthMin: GcodeCustomFloat
-  roadWidthMax: GcodeCustomFloat
-  layerHeightMin: GcodeCustomFloat
-  layerHeightMax: GcodeCustomFloat
-  speedMin: GcodeCustomFloat
-  speedMax: GcodeCustomFloat
-  fanSpeedMin: GcodeCustomFloat
-  fanSpeedMax: GcodeCustomFloat
-  numberOfLayers: Int
-  slicer: Slicer
-  flowRatio: Float
-  overrideGcodeParams: OverrideGcodeParams
-  isSingleShell: Boolean!
-  maxFlowRate: Float
-  layerHeightMode: Float
-  lineWidthMode: Float
-  restrictions: [GcodeRestriction!]
-  restrictionsV2: [GcodeRestrictionInfo!]!
-  errors: [GcodeError!] @deprecated(reason: "Use errorsV2 instead.")
-  errorsV2: [GcodeErrorV2!]
-  materialId: ID!
-  printerId: ID!
-  """Materials associated with this G-code."""
-  materials: [GcodeMaterialInfo!]!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  """One-hour download URL for the G-code file."""
-  gcodeUrl: String!
-  """
-  The primary material for this G-code (resolved from materialId).
-  For multi-material G-codes this is the first material in the materials list.
-  """
-  material: Material!
-}
-
-type AlternativeMaterialNames {
-  bambustudio: String
-  prusaslicer: String
-  curaslicer: String
-  crealityprint: String
-}
-
-"""
-Input for creating or updating news article feedback.
-
-All fields are optional — only the provided fields are applied during an
-update. Fields left as `None` are left unchanged.
-"""
-input NewsArticleFeedbackInput {
-  isLike: Boolean
-  isNotImportant: Boolean
-  isNiceToHave: Boolean
-  isImportant: Boolean
-  isCritical: Boolean
-}
-
-type AlternativePrinterNames {
-  bambustudio: String
-  prusaslicer: String
-  curaslicer: String
-  crealityprint: String
-}
-
-input OptimizationSettingsInput {
-  minVelocity: Float
-  maxVelocity: Float
-  minVelocityIncrement: Float
-  minExtruderFlowRate: Float
-  maxExtruderFlowRate: Float
-  tolerance: Float
-  maxIterations: Int
-  optimizer: Optimizer
-  printPriority: PrintPriority
-  reductionStrategySettings: ReductionStrategySettingsInput
-  residualStrategySettings: ResidualStrategySettingsInput
-  layersToOptimize: [LayerRangeInput!]
-  useBridgeSpeedSmoothing: Boolean
-  useOptimizeAboveBridge: Boolean
-  useFanSpeedOptimization: Boolean
-  """
-  Deprecated: use `print_priority` instead.
-  `true`  → `PrintPriority::SpeedAndStrength`
-  `false` → `PrintPriority::PreserveSurfaceFinish`
-  """
-  optimizeOuterwall: Boolean
-}
-
-enum SlicingSortDirection {
-  ASCENDING
-  DESCENDING
-}
-
-type SliceArtifactConnection {
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-  """A list of edges."""
-  edges: [SliceArtifactEdge!]!
-  """A list of nodes."""
-  nodes: [SliceArtifact!]!
-}
-
-"""Source of the free trial claim."""
-enum TrialSource {
-  """Trial claimed from the store/pricing page."""
-  STORE
-  """Trial claimed from the website account or welcome flow."""
-  WEBSITE
-  """Trial claimed from the user dashboard."""
-  DASHBOARD
-}
-
-type GcodeTiming {
-  id: ID!
-  identity: String!
-  slicingEngine: SlicerEngine!
-  printerVendorBbl: Boolean
-  status: GcodeTimingStatus!
-  originalSha256: String!
-  optimizedSha256: String!
-  engineRevision: String
-  originalSeconds: Float
-  optimizedSeconds: Float
-  """
-  Optimized minus original seconds. Positive means longer; negative means shorter.
-  """
-  deltaSeconds: Float
-  """
-  Worker elapsed milliseconds as a decimal 64-bit integer, not print time.
-  """
-  durationMs: String
-  errorCode: String
-  errorString: String
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-"""
-Input for updating the authenticated user's feature flag settings (V3).
-"""
-input UpdateFeatureFlagsV3 {
-  enableBridgeSpeedSmoothing: Boolean
-  enableOptimizeAboveBridge: Boolean
-  enableFanSpeedOptimization: Boolean
-  enableAlwaysUseDragonGpu: Boolean
-  enableApplyOptimumNozzleTemp: Boolean
-  enableFanSpeedRampUp: Boolean
-  enableKeepVerticalSupportInterface: Boolean
-  enableOptimizationForLayersUnableToReachTarget: Boolean
-  enableWarpageAnalysis: Boolean
-}
-
-input GcodeFilter {
-  field: GcodeField!
-  filter: Filter!
-}
-
-enum ApplicationArea {
-  SCULPTURE
-  LOW_TEMP_MOLD
-  MED_TEMP_MOLD
-  HIGH_TEMP_MOLD
-  INTERIOR_DESIGN
-  EXTERIOR_DESIGN
-  AUTOMOTIVE
-  AEROSPACE
-  INDUSTRIAL_PROTOTYPING
-  ENGINEERING_PROTOTYPING
-  GENERAL_PROTOTYPING
-  TOOLING_MANUFACTURING
-  MANUFACTURING_AIDS
-  CONSTRUCTION_ARCHITECTURE
-  LIGHTING_EQUIPMENT
-  ELECTRONICS
-  ELECTRICAL
-  CONSUMER_PRODUCTS
-  OUTDOOR_EQUIPMENT
-  MARINE
-  MEDICAL
-  ART
-  EDUCATION
-  MATERIAL_RESEARCH
-  RECYCLING
-  ECO_SUSTAINABILITY
-  LARGE_SCALE_PROTOTYPING
-  ROBOTICS
-  DRONES
-  HOBBY
-  WEARABLES
-}
-
-type SlicerProcess {
-  id: ID!
-  engine: SlicerEngine!
-  name: String!
-  path: String!
-  vendor: String!
-  settingId: String
-  inherits: String
-  description: String
-  compatibleMachines: [String!]!
-  forSlicerVersion: String!
-}
-
-"""
-Input for updating the authenticated user's feature flag settings (V2).
-
-Extends `UpdateFeatureFlagsInput` with support for the vertical support
-interface optimisation flag.
-"""
-input UpdateFeatureFlagsV2 {
-  enableFanSpeedRampUp: Boolean
-  enableSupportInterfaceOptimization: Boolean
-  enableKeepVerticalSupportInterface: Boolean
-  enableFanSpeedOptimization: Boolean
-  enableAlwaysUseDragonGpu: Boolean
-  enableExcludeCoreAssets: Boolean
-  enableApplyOptimumNozzleTemp: Boolean
-  enableBridgeSpeedSmoothing: Boolean
-  enableOptimizeAboveBridge: Boolean
-  enableElementsActiveRange: Boolean
-  enableWarpageAnalysis: Boolean
-}
-
-input CreateSimulationInputV2 {
-  name: String!
-  gcodeId: ID!
-  """Settings related to the simulation environment and parameters."""
-  simulationSettings: SimulationSettingsInputV2
-}
-
-enum PlateJobStatus {
-  PENDING
-  RUNNING
-  SUCCEEDED
-  FAILED
-}
-
-type PaginatedSlices {
-  page: Int!
-  pageSize: Int!
-  pageInfo: SlicingPageInfo!
-  objects: [Slice!]!
-}
-
-type SimulationFeedback {
-  id: ID!
-  simulationId: ID!
-  rating: Float!
-  comment: String
-}
-
-type Printer {
-  id: ID!
-  name: String!
-  brand: PrinterBrand!
-  alternativeNames: AlternativePrinterNames!
-  isBambuSupported: Boolean!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  nozzleDiameter: Float!
-  heatedBed: Boolean!
-  heatedChamber: Boolean!
-  maxExtruderFlowRate: Float!
-  minExtruderFlowRate: Float!
-  minHardwarePrintSpeed: Float!
-  maxHardwarePrintSpeed: Float!
-  chamberType: ChamberType!
-  numberOfNozzles: Int!
-  nNodes: Int!
-  """Maximum hardware extrusion temperature (in Kelvin)"""
-  maxHardwareExtrusionTemp: Float!
-  """Minimum hardware extrusion temperature (in Kelvin)"""
-  minHardwareExtrusionTemp: Float!
-}
-
-type VerifyUserEmailUpdateOtpV2Response {
-  success: Boolean!
-  error: String
-  user: User
-  outcome: UserEmailUpdateOutcome
-  requestId: String!
-  consolidationId: String
-  consolidationStatus: UserAccountConsolidationStatus
-}
-
-enum OptimizationReductionStrategy {
-  AUTOLINEAR
-  LINEAR
-  NO_STRATEGY
-}
-
-enum InputProbeStatus {
-  PENDING
-  SUCCEEDED
-  FAILED
-}
-
-enum NewsArticleTag {
-  PRINTER
-  MATERIAL
-  GCODE
-  SIMULATION
-  COMPANY
-  UPDATES
-  MISC
-}
-
-input ResidualStrategySettingsInput {
-  strategy: OptimizationResidualStrategy
-  exponentialPenaltyLow: Float
-  exponentialPenaltyHigh: Float
-}
-
-type SliceConnection {
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-  """A list of edges."""
-  edges: [SliceEdge!]!
-  """A list of nodes."""
-  nodes: [Slice!]!
-}
-
-enum GcodeStatus {
-  INITIALIZING
-  PARSING
-  READY
-  ERROR
-  RESTRICTED
-}
-
-"""
-Input for updating the authenticated user's feature flags.
-
-Deprecated — use `UpdateFeatureFlagsInput` instead.
-"""
-input UpdateUserInput {
-  enableFanSpeedRampUp: Boolean
-  enableSupportInterfaceOptimization: Boolean
-  enableAlwaysUseDragonGpu: Boolean
-  enableBridgeSpeedSmoothing: Boolean
-  enableFanSpeedOptimization: Boolean
-  enableOptimizeAboveBridge: Boolean
-  enableWarpageAnalysis: Boolean
-}
-
-"""
-A personal access token belonging to a user.
-Note: the raw token value is never exposed here — only the prefix.
-"""
-type PersonalAccessToken {
-  id: ID!
-  name: String!
-  prefix: String!
-  expiresOn: DateTime!
-  insertedAt: DateTime!
-}
-
-enum PrintPriority {
-  SPEED_AND_STRENGTH
-  PRESERVE_SURFACE_FINISH
-  ENHANCE_SURFACE_GLOSS
-  ENHANCE_TRANSPARENCY
-}
-
-enum SimulationAssetType {
-  PARQUET
-  JSON
-}
-
-type PaginatedMaterials {
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [Material!]!
-}
-
-input MaterialFilter {
-  field: MaterialField!
-  filter: Filter!
-}
-
-enum FloatType {
-  NEG_INF
-  POS_INF
-  NAN
-  VALUE
-}
-
-"""An upcoming or past industry event."""
-type Event {
-  id: ID!
-  name: String!
-  location: String!
-  startDate: DateTime!
-  endDate: DateTime!
-  link: String
-  isUpcoming: Boolean!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-type PaginatedGcodesV3 {
-  """Total number of pages for the current page size."""
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [GcodeV3!]!
-}
-
-input OptimizationFeedbackInput {
-  optimizationId: ID!
-  rating: Float!
-  comment: String
-}
-
-input RecordStoreExperimentEventInput {
-  visitId: ID!
-  eventType: PublicStoreExperimentEventType!
-  idempotencyKey: String!
-  selectedTab: StoreExperimentPlanTab
-  planKey: String
-  paddlePriceId: String
-  checkoutAttemptId: String
-  trialEligible: Boolean
-  locale: String
-  pricingCountryCode: String
-  pricingCountrySource: String
-  currencyCode: String
-  storeRelease: String
-}
-
-enum Optimizer {
-  FULL
-  HYBRID
-}
-
-enum SimplifyLevel {
-  EXTRA_HIGH
-  HIGH
-  MEDIUM
-  LOW
-  EXTRA_LOW
-}
-
-input CreateGcodeTimingInput {
-  """
-  Stable UUID for this pair and context. Reuse unchanged after an ambiguous response.
-  """
-  identity: String!
-  slicingEngine: SlicerEngine!
-  """
-  Required for Orca and Snapmaker from the original printer context. Omit for Bambu.
-  """
-  printerVendorBbl: Boolean
-  original: GcodeTimingInputFile!
-  optimized: GcodeTimingInputFile!
-}
-
-"""A single FAQ entry."""
-type Faq {
-  id: ID!
-  category: FaqCategory!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  question: String
-  answer: String
-  questionEnUs: String @deprecated(reason: "Use question with Accept-Language: en instead.")
-  questionZhCn: String @deprecated(reason: "Use question with Accept-Language: zh-CN instead.")
-  answerEnUs: String @deprecated(reason: "Use answer with Accept-Language: en instead.")
-  answerZhCn: String @deprecated(reason: "Use answer with Accept-Language: zh-CN instead.")
-}
-
-type StoreExperimentDecision {
-  visitId: ID!
-  mode: StoreExperimentDecisionMode!
-  assignmentId: ID
-  experimentKey: String
-  variantKey: String
-  kind: PublicStoreExperimentKind
-  assignedPrices: [StoreExperimentAssignedPrice!]!
-}
-
-enum OptimizationImprovement {
-  LOW
-  MEDIUM
-  HIGH
-}
-
 type Mutation {
+  """Save source facts and choices without creating or launching a run."""
+  saveMcpPlan(input: SaveMcpPlanInput!): McpPlan!
+  """
+  Start a stored plan by owner-scoped identity. Requires Idempotency-Key on first start.
+  """
+  startMcpPlan(name: String!, confirm: Boolean! = false): McpRun!
   """
   Create a new simulation.
   
@@ -1585,6 +59,14 @@ type Mutation {
   in a terminal state (Finished / Failed / Stopped) — matching the old API.
   """
   stopSimulation(id: ID!): Boolean!
+  """
+  Stop the latest active simulation with this name owned by the current user.
+  """
+  stopSimulationByName(name: String!): Boolean!
+  """
+  Stop the latest active optimization with this name owned by the current user.
+  """
+  stopOptimizationByName(name: String!): Boolean!
   """
   Stop a running optimization.
   
@@ -1703,8 +185,14 @@ type Mutation {
   createInputProbe(input: CreateInputProbeInput!): InputProbe!
   """Create and enqueue a slice for the authenticated user."""
   createSlice(input: CreateSliceInput!): Slice!
+  """
+  Rename a saved passkey belonging to the authenticated user. A blank name clears the label.
+  """
+  renameMyPasskey(id: ID!, displayName: String!): Boolean!
   """Schedule deletion of the authenticated account."""
   requestAccountDeletion(confirmEmail: String!): String!
+  """Link an anonymous slicer PAT to the authenticated registered account."""
+  startSlicerTokenLink(token: String!): SlicerTokenLinkResult!
   """Resume a previously verified consolidation without reusing its OTP."""
   resumeUserAccountConsolidation(requestId: String!): UserAccountConsolidationStatusResponse!
   """
@@ -1793,74 +281,136 @@ type Mutation {
   createAnonymousPatToken(slicerType: AnonymousSlicerType!, isTestingFramework: Boolean!): AnonymousPatTokenResponse!
 }
 
-type PrinterSummary {
-  count: Int!
+"""Per-material entry for V3 multi-material G-code creation."""
+input GcodeMaterialInput {
+  materialId: ID!
+  name: String
+  slotIndex: Int!
+  nozzleIndex: Int!
 }
 
-enum SlicerEngine {
-  BAMBU
-  ORCA
-  SNAPMAKER
+input SaveMcpPlanInput {
+  name: String!
+  gcodeId: ID!
+  operation: McpOperation!
+  requestedLimits: McpLimitsMode
+  requestedLayers: LayerRangeInput
+  requestedPrintPriority: PrintPriority
+  environmentOverrideC: Float
+  facts: McpPlanFactsInput!
+  acknowledgedConfirmations: [McpConfirmation!]
+  """
+  Original v0.16.3 preparation input. Preserves descriptive provenance and requested identities.
+  """
+  preparation: JSON
 }
 
-"""A single-material G-code."""
-type GcodeV2 {
+input CreateOptimizationInput {
+  fromMcp: Boolean
+  mcpContext: McpDefaultsContextInput
+  acknowledgedConfirmations: [McpConfirmation!]
+  name: String!
+  gcodeId: ID!
+  """Settings related to the simulation environment and initial conditions."""
+  simulationSettings: SimulationSettingsInput
+  """Optimization settings. When omitted, sensible defaults are applied."""
+  optimizationSettings: OptimizationSettingsInput
+}
+
+type OptimizedThermalIndexStatistics {
+  optimizedThermalIndexCount: Int
+  optimizedThermalIndexMean: Float
+  optimizedThermalIndexStd: Float
+  optimizedThermalIndexMin: Float
+  optimizedThermalIndex25: Float
+  optimizedThermalIndex50: Float
+  optimizedThermalIndex75: Float
+  optimizedThermalIndexMax: Float
+}
+
+"""An add-on pack that grants additional optimizations."""
+type SubscriptionAddOn {
   id: ID!
   name: String!
-  status: GcodeStatus!
-  progress: Float!
-  sizeKb: Float
-  height: Float
-  width: Float
-  depth: Float
-  weight: Float
-  platformTemperature: GcodeCustomFloat
-  nozzleTemperatureMin: GcodeCustomFloat
-  nozzleTemperatureMax: GcodeCustomFloat
-  """Uploaded G-code object key. Use `gcodeUrl` for a download URL."""
-  gcodeKey: String
-  roadWidthMin: GcodeCustomFloat
-  roadWidthMax: GcodeCustomFloat
-  layerHeightMin: GcodeCustomFloat
-  layerHeightMax: GcodeCustomFloat
-  speedMin: GcodeCustomFloat
-  speedMax: GcodeCustomFloat
-  fanSpeedMin: GcodeCustomFloat
-  fanSpeedMax: GcodeCustomFloat
-  numberOfLayers: Int
-  slicer: Slicer
-  flowRatio: Float
-  overrideGcodeParams: OverrideGcodeParams
-  isSingleShell: Boolean!
-  maxFlowRate: Float
-  layerHeightMode: Float
-  lineWidthMode: Float
-  restrictions: [GcodeRestriction!]
-  restrictionsV2: [GcodeRestrictionInfo!]!
-  errors: [GcodeError!] @deprecated(reason: "Use errorsV2 instead.")
-  errorsV2: [GcodeErrorV2!]
-  materialId: ID!
-  printerId: ID!
+  description: String
+  price: String!
+  currency: String!
+  optimizations: Int!
+  isActive: Boolean!
   insertedAt: DateTime!
   updatedAt: DateTime!
-  """One-hour download URL for the G-code file."""
-  gcodeUrl: String!
-  material: Material! @deprecated(reason: "Use GcodeV3 with the materials field for multi-material support.")
-  printer: Printer!
+  """Number of bonus optimizations granted by this add-on."""
+  addOnOptimizationsCount: Int!
+  """Paddle price ID for this add-on."""
+  addOnPriceId: String!
+  """Button text for the add-on."""
+  button: String
+  """Category of the add-on."""
+  category: String
+  """Disclaimers associated with this add-on."""
+  disclaimers: [String!]!
+  """Features included in this add-on."""
+  features: [String!]!
+  """Associated subscriptions."""
+  subscriptions: [HelioSubscription!]!
 }
 
-"""Feedback (reaction) from a user on a news article."""
-type NewsArticleFeedback {
+type InputProbe {
   id: ID!
-  userId: String!
-  user: User
-  isLike: Boolean!
-  isNotImportant: Boolean!
-  isNiceToHave: Boolean!
-  isImportant: Boolean!
-  isCritical: Boolean!
+  """Reusable file identifier for future slice requests."""
+  fileId: ID!
+  inputKey: String!
+  userId: ID!
+  status: InputProbeStatus!
+  """
+  Positive number of plates discovered by inspection; absent before completion or on failure.
+  """
+  plates: Int
+  """S3 key of native metadata JSON, including native error documents."""
+  infoKey: String
+  """Worker duration in milliseconds, encoded as a decimal 64-bit integer."""
+  durationMs: String
+  errorCode: String
+  errorString: String
+  exitCode: Int
+  signal: Int
+  stderrTail: String
   insertedAt: DateTime!
   updatedAt: DateTime!
+  """Short-lived authenticated URL for the native metadata JSON."""
+  infoDownloadUrl: String
+}
+
+type PaginatedMaterials {
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [Material!]!
+}
+
+enum McpLimitsMode {
+  HELIO_DEFAULT
+  SLICER_DEFAULT
+}
+
+"""Input for creating a single-material G-code."""
+input CreateGcodeInputV2 {
+  name: String!
+  description: String
+  materialId: ID!
+  printerId: ID!
+  """Object key returned after uploading the G-code file."""
+  gcodeKey: String!
+  isSingleShell: Boolean!
+  isMultiMaterial: Boolean
+  isMultiColor: Boolean
+  """Override nozzle temperature in **Kelvin**."""
+  overrideConstantNozzleTemperature: Float
+  """Override layer height in **metres**."""
+  overrideConstantLayerHeight: Float
+  """Override line (road) width in **metres**."""
+  overrideConstantLineWidth: Float
+  """Override platform temperature in **Kelvin**."""
+  overrideConstantPlatformTemperature: Float
 }
 
 input SlicerFilamentFilter {
@@ -1871,95 +421,30 @@ input SlicerFilamentFilter {
   forSlicerVersion: String
 }
 
-"""
-Implement the DateTime<Utc> scalar
-
-The input/output is a string in RFC3339 format.
-"""
-scalar DateTime
-
-input SimulationFilter {
-  field: SimulationField!
-  filter: Filter!
-}
-
-"""An edge in a connection."""
-type SliceArtifactEdge {
-  """The item at the end of the edge"""
-  node: SliceArtifact!
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-"""A paginated list of transaction history records."""
-type PaginatedTransactionHistories {
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [TransactionHistory!]!
-}
-
-"""An edge in a connection."""
-type UploadedFileEdge {
-  """The item at the end of the edge"""
-  node: UploadedFile!
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-"""An edge in a connection."""
-type GcodeTimingEdge {
-  """The item at the end of the edge"""
-  node: GcodeTiming!
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-enum PublicStoreExperimentEventType {
-  STORE_EXPOSED
-  PLAN_TAB_SELECTED
-  SUBSCRIPTION_CTA_CLICKED
-  TRIAL_CTA_CLICKED
-  CHECKOUT_OPENED
-  CHECKOUT_CLOSED
-  ADD_ON_CTA_CLICKED
-  ENTERPRISE_CONTACT_CLICKED
-}
-
-type PaginatedPrinters {
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [Printer!]!
-}
-
-"""A historical login record for a user."""
-type Login {
+type PrinterBrand {
   id: ID!
-  loginType: LoginType!
-  upUsername: String
-  upPassword: String
-  auth0UserId: String
-  auth0Email: String
-  auth0EmailVerified: Boolean
-  ipAddress: String
-  userAgent: String
+  name: String!
+  logoUrl: String
+  description: String
   insertedAt: DateTime!
+  updatedAt: DateTime!
 }
 
-input SlicerMachineFilter {
-  engine: SlicerEngine
-  search: String
-  vendor: String
-  nozzleDiameterMm: Float
-  forSlicerVersion: String
+type StoreExperimentDecision {
+  visitId: ID!
+  mode: StoreExperimentDecisionMode!
+  assignmentId: ID
+  experimentKey: String
+  variantKey: String
+  kind: PublicStoreExperimentKind
+  assignedPrices: [StoreExperimentAssignedPrice!]!
 }
 
-type GcodeTimingConnection {
-  """Information to aid in pagination."""
+type PaginatedGcodesV3 {
+  """Total number of pages for the current page size."""
+  pages: Int!
   pageInfo: PageInfo!
-  """A list of edges."""
-  edges: [GcodeTimingEdge!]!
-  """A list of nodes."""
-  nodes: [GcodeTiming!]!
+  objects: [GcodeV3!]!
 }
 
 """A Helio subscription plan."""
@@ -1979,38 +464,119 @@ type HelioSubscription {
   updatedAt: DateTime!
 }
 
-"""The authentication method used for a login record."""
-enum LoginType {
-  """User logs in using a username and password combination."""
-  USERNAME_PASSWORD
-  """User logs in using Auth0."""
-  AUTH_0
+"""A historical login record for a user."""
+type Login {
+  id: ID!
+  loginType: LoginType!
+  upUsername: String
+  upPassword: String
+  auth0UserId: String
+  auth0Email: String
+  auth0EmailVerified: Boolean
+  ipAddress: String
+  userAgent: String
+  insertedAt: DateTime!
 }
 
-type UploadedFileConnection {
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-  """A list of edges."""
-  edges: [UploadedFileEdge!]!
-  """A list of nodes."""
-  nodes: [UploadedFile!]!
+type PaginatedUploadedFiles {
+  page: Int!
+  pageSize: Int!
+  pageInfo: SlicingPageInfo!
+  objects: [UploadedFile!]!
+}
+
+enum MaterialField {
+  ID
+  BRAND_ID
+  BRAND_NAME
+  NAME
+  DESCRIPTION
+  DENSITY
+  CAPACITY
+  CONDUCTIVITY_X
+  CONDUCTIVITY_Y
+  CONDUCTIVITY_Z
+  EMISSIVITY
+  MIN_EXTRUSION_TEMP
+  MAX_EXTRUSION_TEMP
+  DRYING_TEMP
+  DRYING_TIME_HOURS
+  BED_TEMP_MIN
+  BED_TEMP_MAX
+  HEATED_CHAMBER_REQUIREMENT
+  APPLICATION_AREAS
+  TG
+  FEEDSTOCK
+  EMAIL_TO_BUY
+  ALTERNATIVE_NAME_BAMBUSTUDIO
+  ALTERNATIVE_NAME_PRUSASLICER
+  ALTERNATIVE_NAME_CURASLICER
+  ALTERNATIVE_NAME_CREALITYPRINT
 }
 
 """
-Overrides applied to the G-code.
-
-Temperatures are in Celsius; lengths are in millimetres.
+Returned by `createAnonymousPatToken`.
+The `pat` value is the plaintext token — show it once and do not store it.
 """
-type OverrideGcodeParams {
-  overrideConstantNozzleTemperature: Float
-  overrideConstantLayerHeight: Float
-  overrideConstantRoadWidth: Float
-  overrideConstantPlatformTemperature: Float
+type AnonymousPatTokenResponse {
+  pat: String!
 }
 
-type Caveat {
-  caveatType: CaveatType!
-  description: String!
+"""Response returned after verifying an OTP."""
+type VerifyOtpResponse {
+  success: Boolean!
+  token: String
+  error: String
+  linkingEvent: LinkingEventType
+}
+
+"""Federation reference to a user account (owned by the users subgraph)."""
+type User {
+  id: ID!
+  freeTrialEndsAt: DateTime
+  isFreeTrialActive: Boolean!
+  isFreeTrialClaimed: Boolean!
+  isFreeTrialConvertedToPaid: Boolean!
+  email: String!
+  firstName: String
+  lastName: String
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+  enableFanSpeedRampUp: Boolean!
+  enableSupportInterfaceOptimization: Boolean!
+  enableKeepVerticalSupportInterface: Boolean!
+  enableFanSpeedOptimization: Boolean!
+  enableAlwaysUseDragonGpu: Boolean!
+  enableExcludeCoreAssets: Boolean!
+  enableApplyOptimumNozzleTemp: Boolean!
+  enableBridgeSpeedSmoothing: Boolean!
+  enableOptimizeAboveBridge: Boolean!
+  enableElementsActiveRange: Boolean!
+  enableWarpageAnalysis: Boolean!
+  enableOptimizationForLayersUnableToReachTarget: Boolean
+  addOnOptimizations: Int
+  totalSimulations: Int!
+  totalOptimizations: Int!
+  totalGcodes: Int!
+  handle: String
+  lastOtpRequestedAt: DateTime
+  membershipStatus: String!
+  paddleBillingCycleFrequency: Int
+  paddleBillingCycleInterval: String
+  paddleBillingPeriodEnd: DateTime
+  paddleBillingPeriodStart: DateTime
+  paddleBillingStatus: String
+  paddleCountryCode: String
+  paddleCustomerId: String
+  paddleNextBilledAt: DateTime
+  remainingOptsThisMonth: Int
+  subscription: HelioSubscription
+  subscriptionStartDate: DateTime
+  subscriptionEndDate: DateTime
+  transactionHistories: [TransactionHistory!]!
+  type: UserType!
+  avatarUrl: String
+  logins: [Login!]!
 }
 
 type ThermalIndexStatistics {
@@ -2024,102 +590,126 @@ type ThermalIndexStatistics {
   thermalIndexMax: Float
 }
 
-input OptimizationFilter {
-  field: OptimizationField!
-  filter: Filter!
+enum SimulationField {
+  NAME
+  STATUS
+  PROGRESS
 }
 
-type RecordStoreExperimentEventPayload {
-  eventId: ID!
-  recorded: Boolean!
+type PublicPricingCatalog {
+  subscriptions: [PublicPricingOffer!]!
+  addOns: [PublicPricingOffer!]!
 }
 
-type SendUserEmailUpdateOtpV2Response {
-  success: Boolean!
-  message: String!
-  messageId: String
-  error: String
-  action: UserEmailUpdateAction
-  requestId: String
-}
-
-"""A paginated list of subscription add-ons."""
-type PaginatedSubscriptionAddOns {
-  """Total number of pages available."""
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [SubscriptionAddOn!]!
-}
-
-input LayerRangeInput {
-  fromLayer: Int!
-  toLayer: Int!
-}
-
-type SimulationSettings {
-  airTemperatureAboveBuildPlate: Float!
-  temperatureStabilizationHeight: Float!
-  stabilizedAirTemperature: Float!
-  constantFanSpeed: Float
-  constantPlatformTemperature: Float
-  constantNozzleTemperature: Float
-  temperatureHistoryDatapointsPerElement: Int
-  temperatureHistoryLengthMultiplier: Int
-}
-
-"""Availability state of a generated slice artifact."""
-enum SliceArtifactState {
-  PENDING
+enum McpArtifactStatus {
   READY
-  ARCHIVING
-  ARCHIVED
+  DENIED
+  NOT_AVAILABLE
 }
 
 """
-Receipt-only status exposed to the customer after their credentials have
-been revoked. It intentionally contains no account or provider data.
+Response returned after creating a new personal access token.
+The `token` field contains the full plaintext token and is only ever
+returned once — subsequent fetches will only expose the prefix.
 """
-enum AccountDeletionStatus {
-  PENDING
-  COMPLETED
-  UNKNOWN
-}
-
-input CreateOptimizationInput {
+type CreatePatTokenResponse {
   name: String!
-  gcodeId: ID!
-  """Settings related to the simulation environment and initial conditions."""
-  simulationSettings: SimulationSettingsInput
-  """Optimization settings. When omitted, sensible defaults are applied."""
-  optimizationSettings: OptimizationSettingsInput
+  token: String!
+  expiresOn: DateTime!
+  personalAccessToken: PersonalAccessToken!
 }
 
-type PrintPriorityOption {
-  value: PrintPriority!
-  label: String!
-  description: String!
-  isAvailable: Boolean!
+"""
+Raw original-file facts absent from the current ms-gcodes internal contract.
+Supply these from source metadata; do not infer an object-layer count from total layers.
+"""
+input McpDefaultsContextInput {
+  objectLayerCount: Int
+  """Original printer nozzle diameter in millimetres."""
+  nozzleDiameterMm: Float
+  speedMmS: McpRangeInput
+  flowMm3S: McpRangeInput
 }
 
-"""Name comparisons use the shared database filtering semantics."""
-input SlicingNameFilter {
-  equalTo: String
-  notEqualTo: String
-  contains: String
-  startsWith: String
-  endsWith: String
+enum ApplicationArea {
+  SCULPTURE
+  LOW_TEMP_MOLD
+  MED_TEMP_MOLD
+  HIGH_TEMP_MOLD
+  INTERIOR_DESIGN
+  EXTERIOR_DESIGN
+  AUTOMOTIVE
+  AEROSPACE
+  INDUSTRIAL_PROTOTYPING
+  ENGINEERING_PROTOTYPING
+  GENERAL_PROTOTYPING
+  TOOLING_MANUFACTURING
+  MANUFACTURING_AIDS
+  CONSTRUCTION_ARCHITECTURE
+  LIGHTING_EQUIPMENT
+  ELECTRONICS
+  ELECTRICAL
+  CONSUMER_PRODUCTS
+  OUTDOOR_EQUIPMENT
+  MARINE
+  MEDICAL
+  ART
+  EDUCATION
+  MATERIAL_RESEARCH
+  RECYCLING
+  ECO_SUSTAINABILITY
+  LARGE_SCALE_PROTOTYPING
+  ROBOTICS
+  DRONES
+  HOBBY
+  WEARABLES
 }
 
-enum GcodeTimingStatus {
-  PENDING
-  SUCCEEDED
-  FAILED
+type Summary {
+  simulationCount: Int!
+  materialCount: Int!
+  printerCount: Int!
 }
 
-"""Terminal state reported by the slicing worker."""
-enum SliceJobStatus {
-  SUCCEEDED
-  FAILED
+enum SimulationAssetType {
+  PARQUET
+  JSON
+}
+
+enum NewsArticleStatus {
+  UNDER_CONSIDERATION
+  IN_DEVELOPMENT
+  RECENTLY_RELEASED
+}
+
+type PresignedUrl {
+  """MIME type inferred from the file extension."""
+  mimeType: String!
+  """Presigned PUT URL for direct S3 upload."""
+  url: String!
+  """S3 object key — pass back when referencing the uploaded file."""
+  key: String!
+}
+
+type UploadedFile {
+  id: ID!
+  """User-editable display name; independent of the stored object key."""
+  name: String
+  inputType: SliceInputType!
+  inputKey: String!
+  inputVersionId: String
+  sha256: String!
+  probeId: ID!
+  insertedAt: DateTime!
+  probe: InputProbe!
+}
+
+"""The authentication method used for a login record."""
+enum LoginType {
+  """User logs in using a username and password combination."""
+  USERNAME_PASSWORD
+  """User logs in using Auth0."""
+  AUTH_0
 }
 
 input CreateSliceInput {
@@ -2247,121 +837,374 @@ input CreateSliceInput {
   wantProject3Mf: Boolean
 }
 
-type SlicingIssue {
-  code: String!
-  field: String
-  message: String!
-  """
-  Stable action identifier; clients can explain it in the user's language.
-  """
-  action: String!
+enum Slicer {
+  SIMPLIFY3D
+  IDEAMAKER
+  CURA
+  BAMBU_LABS
+  SUPERSLICER
+  SLIC3R
+  FUSION360
+  BAAM
+  MW
+  CEAD_BAAM
+  KRAUSS_MAFFEI
+  PIOCREATE
+  KUYING
+  CEAD
+  AI_BUILD
+  AI_BUILD_GCODE
+  AI_BUILD_SRC
+  ADAONE
+  PRUSA_SLICER
+  SIGNIFY
+  ORCA_SLICER
+  CARACOL
+  CREALITY_PRINT
+  """An unrecognized slicer."""
+  UNKNOWN
 }
 
-type SimulationAsset {
-  assetType: SimulationAssetType!
-  url: String!
+"""
+Stable receipt. Fetch current run details through the existing run queries.
+"""
+type McpRun {
+  name: String!
+  operation: McpOperation!
+  runId: ID!
 }
 
-input UploadedFileFilter {
-  name: SlicingNameFilter
-  inputType: SliceInputType
+enum InputProbeStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
 }
 
-"""Input for the `redeemSubscriptionCode` mutation."""
-input RedeemSubscriptionCodeInput {
-  """Subscription code to redeem."""
-  code: String!
+input SimulationFeedbackInput {
+  simulationId: ID!
+  rating: Float!
+  comment: String
 }
 
-type OptimizedThermalIndexStatistics {
-  optimizedThermalIndexCount: Int
-  optimizedThermalIndexMean: Float
-  optimizedThermalIndexStd: Float
-  optimizedThermalIndexMin: Float
-  optimizedThermalIndex25: Float
-  optimizedThermalIndex50: Float
-  optimizedThermalIndex75: Float
-  optimizedThermalIndexMax: Float
-}
-
-"""Federation reference to a user account (owned by the users subgraph)."""
-type User {
+"""A single FAQ entry."""
+type Faq {
   id: ID!
-  freeTrialEndsAt: DateTime
-  isFreeTrialActive: Boolean!
-  isFreeTrialClaimed: Boolean!
-  isFreeTrialConvertedToPaid: Boolean!
-  email: String!
-  firstName: String
-  lastName: String
+  category: FaqCategory!
   insertedAt: DateTime!
   updatedAt: DateTime!
-  enableFanSpeedRampUp: Boolean!
-  enableSupportInterfaceOptimization: Boolean!
-  enableKeepVerticalSupportInterface: Boolean!
-  enableFanSpeedOptimization: Boolean!
-  enableAlwaysUseDragonGpu: Boolean!
-  enableExcludeCoreAssets: Boolean!
-  enableApplyOptimumNozzleTemp: Boolean!
-  enableBridgeSpeedSmoothing: Boolean!
-  enableOptimizeAboveBridge: Boolean!
-  enableElementsActiveRange: Boolean!
-  enableWarpageAnalysis: Boolean!
-  enableOptimizationForLayersUnableToReachTarget: Boolean
-  addOnOptimizations: Int
-  totalSimulations: Int!
-  totalOptimizations: Int!
-  totalGcodes: Int!
-  handle: String
-  lastOtpRequestedAt: DateTime
-  membershipStatus: String!
-  paddleBillingCycleFrequency: Int
-  paddleBillingCycleInterval: String
-  paddleBillingPeriodEnd: DateTime
-  paddleBillingPeriodStart: DateTime
-  paddleBillingStatus: String
-  paddleCountryCode: String
-  paddleCustomerId: String
-  paddleNextBilledAt: DateTime
-  remainingOptsThisMonth: Int
-  subscription: HelioSubscription
-  subscriptionStartDate: DateTime
-  subscriptionEndDate: DateTime
-  transactionHistories: [TransactionHistory!]!
-  type: UserType!
-  avatarUrl: String
-  logins: [Login!]!
+  question: String
+  answer: String
+  questionEnUs: String @deprecated(reason: "Use question with Accept-Language: en instead.")
+  questionZhCn: String @deprecated(reason: "Use question with Accept-Language: zh-CN instead.")
+  answerEnUs: String @deprecated(reason: "Use answer with Accept-Language: en instead.")
+  answerZhCn: String @deprecated(reason: "Use answer with Accept-Language: zh-CN instead.")
 }
 
-type Simulation {
+input SlicePresetOverridesInput {
+  machineId: ID!
+  processId: ID
+  filamentIds: [ID!]
+}
+
+"""
+Flat representation of reduction strategy settings as stored on an Optimization record.
+The field names use the `optimizationReduction*` prefix to match the old API contract.
+"""
+type OptimizationReductionStrategySettings {
+  optimizationReductionStrategy: OptimizationReductionStrategy
+  optimizationReductionAutolinearDoCriticality: Boolean
+  optimizationReductionAutolinearDoFitness: Boolean
+  optimizationReductionAutolinearDoInterpolation: Boolean
+  optimizationReductionAutolinearCriticalityMaxNodesDensity: Float
+  optimizationReductionAutolinearCriticalityThreshold: Float
+  optimizationReductionAutolinearFitnessMaxNodesDensity: Float
+  optimizationReductionAutolinearFitnessThreshold: Float
+  optimizationReductionAutolinearInterpolationLevels: Int
+  optimizationReductionLinearNodesLimit: Int
+}
+
+enum FloatType {
+  NEG_INF
+  POS_INF
+  NAN
+  VALUE
+}
+
+"""A single-material G-code."""
+type GcodeV2 {
   id: ID!
   name: String!
+  status: GcodeStatus!
   progress: Float!
-  status: SimulationStatus!
-  meshUrl: SimulationAsset
-  """Extra mesh asset URL. Access is granted only to select individuals."""
-  meshExtraUrl: SimulationAsset
-  reportJsonUrl: String
-  thermalIndexGcodeUrl: String
-  """
-  Presigned GET URL for the overview image generated by dragon-postprocess.
-  `None` while the postprocessor is still running or has not produced an image.
-  """
-  overviewImageUrl: String
-  estimatedSimulationDurationSeconds: Float
-  simulationSettings: SimulationSettings!
-  thermalIndexStatistics: ThermalIndexStatistics!
-  featureFlagsUsed: SimulationFeatureFlags!
+  sizeKb: Float
+  height: Float
+  width: Float
+  depth: Float
+  weight: Float
+  platformTemperature: GcodeCustomFloat
+  nozzleTemperatureMin: GcodeCustomFloat
+  nozzleTemperatureMax: GcodeCustomFloat
+  """Uploaded G-code object key. Use `gcodeUrl` for a download URL."""
+  gcodeKey: String
+  roadWidthMin: GcodeCustomFloat
+  roadWidthMax: GcodeCustomFloat
+  layerHeightMin: GcodeCustomFloat
+  layerHeightMax: GcodeCustomFloat
+  speedMin: GcodeCustomFloat
+  speedMax: GcodeCustomFloat
+  fanSpeedMin: GcodeCustomFloat
+  fanSpeedMax: GcodeCustomFloat
+  numberOfLayers: Int
+  slicer: Slicer
+  flowRatio: Float
+  overrideGcodeParams: OverrideGcodeParams
+  isSingleShell: Boolean!
+  maxFlowRate: Float
+  layerHeightMode: Float
+  lineWidthMode: Float
+  restrictions: [GcodeRestriction!]
+  restrictionsV2: [GcodeRestrictionInfo!]!
+  errors: [GcodeError!] @deprecated(reason: "Use errorsV2 instead.")
+  errorsV2: [GcodeErrorV2!]
   materialId: ID!
   printerId: ID!
-  printInfo: PrintInfo
-  speedFactor: Float
-  suggestedFixes: [SuggestedFix!]!
-  updatedAt: DateTime!
   insertedAt: DateTime!
-  gcode: GcodeV2!
-  material: Material!
+  updatedAt: DateTime!
+  """One-hour download URL for the G-code file."""
+  gcodeUrl: String!
+  material: Material! @deprecated(reason: "Use GcodeV3 with the materials field for multi-material support.")
   printer: Printer!
+}
+
+type AccountPasskey {
+  id: ID!
+  displayName: String
+  createdAt: DateTime!
+  lastUsedAt: DateTime
+}
+
+type ReductionStrategySettings {
+  strategy: OptimizationReductionStrategy!
+  linearNodesLimit: Int!
+  autolinearDoCriticality: Boolean!
+  autolinearDoFitness: Boolean!
+  autolinearDoInterpolation: Boolean!
+  autolinearCriticalityMaxNodesDensity: Float!
+  autolinearCriticalityThreshold: Float!
+  autolinearFitnessMaxNodesDensity: Float!
+  autolinearFitnessThreshold: Float!
+  autolinearInterpolationLevels: Int!
+}
+
+enum ChamberType {
+  HEATED_CHAMBER
+  NO_CHAMBER
+  UNHEATED_CHAMBER
+}
+
+"""
+Input for updating the authenticated user's feature flags.
+
+Deprecated — use `UpdateFeatureFlagsInput` instead.
+"""
+input UpdateUserInput {
+  enableFanSpeedRampUp: Boolean
+  enableSupportInterfaceOptimization: Boolean
+  enableAlwaysUseDragonGpu: Boolean
+  enableBridgeSpeedSmoothing: Boolean
+  enableFanSpeedOptimization: Boolean
+  enableOptimizeAboveBridge: Boolean
+  enableWarpageAnalysis: Boolean
+}
+
+type PaginatedGcodes {
+  """Total number of pages for the current page size."""
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [GcodeV2!]!
+}
+
+input OptimizationFeedbackInput {
+  optimizationId: ID!
+  rating: Float!
+  comment: String
+}
+
+enum Optimizer {
+  FULL
+  HYBRID
+}
+
+type Printer {
+  id: ID!
+  name: String!
+  brand: PrinterBrand!
+  alternativeNames: AlternativePrinterNames!
+  isBambuSupported: Boolean!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+  nozzleDiameter: Float!
+  heatedBed: Boolean!
+  heatedChamber: Boolean!
+  maxExtruderFlowRate: Float!
+  minExtruderFlowRate: Float!
+  minHardwarePrintSpeed: Float!
+  maxHardwarePrintSpeed: Float!
+  chamberType: ChamberType!
+  numberOfNozzles: Int!
+  nNodes: Int!
+  """Maximum hardware extrusion temperature (in Kelvin)"""
+  maxHardwareExtrusionTemp: Float!
+  """Minimum hardware extrusion temperature (in Kelvin)"""
+  minHardwareExtrusionTemp: Float!
+}
+
+input SlicerMachineFilter {
+  engine: SlicerEngine
+  search: String
+  vendor: String
+  nozzleDiameterMm: Float
+  forSlicerVersion: String
+}
+
+enum CaveatType {
+  OVERCOOLING_WITH_SEVERE_OVERHEATED_LAYERS
+  OVERCOOLING_WITH_OVERHEATED_LAYERS
+  OVERHEATING_WITH_SEVERE_OVERCOOLED_LAYERS
+  OVERHEATING_WITH_OVERCOOLED_LAYERS
+  OVERCOOLING_WITH_SEVERE_OVERCOOLED_LAYERS
+  OVERCOOLING_WITH_OVERCOOLED_LAYERS
+  OVERHEATING_WITH_SEVERE_OVERHEATED_LAYERS
+  OVERHEATING_WITH_OVERHEATED_LAYERS
+  OVERCOOLED_LAYERS
+  SEVERE_OVERCOOLED_LAYERS
+  OVERHEATED_LAYERS
+  SEVERE_OVERHEATED_LAYERS
+}
+
+enum PlateJobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+type SimulationFeedback {
+  id: ID!
+  simulationId: ID!
+  rating: Float!
+  comment: String
+}
+
+type LayerRange {
+  fromLayer: Int!
+  toLayer: Int!
+}
+
+input ReductionStrategySettingsInput {
+  strategy: OptimizationReductionStrategy
+  linearNodesLimit: Int
+  autolinearDoCriticality: Boolean
+  autolinearDoFitness: Boolean
+  autolinearDoInterpolation: Boolean
+  autolinearCriticalityMaxNodesDensity: Float
+  autolinearCriticalityThreshold: Float
+  autolinearFitnessMaxNodesDensity: Float
+  autolinearFitnessThreshold: Float
+  autolinearInterpolationLevels: Int
+}
+
+enum StoreExperimentSurface {
+  STORE_PRICING
+  WEBSITE_PRICING
+}
+
+"""An upcoming or past industry event."""
+type Event {
+  id: ID!
+  name: String!
+  location: String!
+  startDate: DateTime!
+  endDate: DateTime!
+  link: String
+  isUpcoming: Boolean!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Legacy G-code type. Deprecated in favour of `GcodeV2`."""
+type Gcode {
+  id: ID!
+  name: String!
+  sizeKb: Float!
+  height: Float!
+  width: Float!
+  depth: Float!
+  platformTemperature: GcodeCustomFloat
+  nozzleTemperatureMin: GcodeCustomFloat!
+  nozzleTemperatureMax: GcodeCustomFloat!
+  gcodeKey: String
+  roadWidthMin: GcodeCustomFloat!
+  roadWidthMax: GcodeCustomFloat!
+  layerHeightMin: GcodeCustomFloat!
+  layerHeightMax: GcodeCustomFloat!
+  speedMin: GcodeCustomFloat!
+  speedMax: GcodeCustomFloat!
+  fanSpeedMin: GcodeCustomFloat!
+  fanSpeedMax: GcodeCustomFloat!
+  numberOfLayers: Int!
+  slicer: Slicer!
+  flowRatio: Float
+  overrideGcodeParams: OverrideGcodeParams
+  isSingleShell: Boolean!
+  maxFlowRate: Float
+  layerHeightMode: Float
+  lineWidthMode: Float
+  restrictions: [GcodeRestriction!]
+  errors: [GcodeError!]
+  printerId: ID!
+  materialId: ID!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+  gcodeUrl: String!
+}
+
+"""Pagination metadata."""
+type PageInfo {
+  """When paginating backwards, are there more items?"""
+  hasPreviousPage: Boolean!
+  """When paginating forwards, are there more items?"""
+  hasNextPage: Boolean!
+}
+
+enum Feedstock {
+  FILAMENT
+  PELLET
+}
+
+input SimulationSettingsInput {
+  """
+  Override warpage analysis for this run; omission preserves the user feature flag.
+  """
+  enableWarpingAnalysis: Boolean
+  """
+  Override Bambu temperature alignment for this job. Omission uses the user default.
+  """
+  enableBambuTemperatureAlignment: Boolean
+  """Request Engine-side element merging for this job on nightly."""
+  engineSideElementMerge: Boolean
+  roomTemperature: Float
+  airTemperatureAboveBuildPlate: Float
+  temperatureStabilizationHeight: Float
+  stabilizedAirTemperature: Float
+  constantFanSpeed: Float
+  constantPlatformTemperature: Float
+  constantNozzleTemperature: Float
+}
+
+input McpRangeInput {
+  min: Float!
+  max: Float!
 }
 
 input GcodeTimingInputFile {
@@ -2374,6 +1217,258 @@ input GcodeTimingInputFile {
   SHA-256 of the complete original bytes, verified when retaining the upload.
   """
   sha256: String!
+}
+
+type McpRunArtifact {
+  identity: String!
+  operation: McpOperation!
+  status: McpArtifactStatus!
+  url: String
+}
+
+type SuggestedFix {
+  orderIndex: Int
+  category: SuggestedFixCategory!
+  fix: String!
+  extraDetails: [String!]!
+}
+
+"""
+One metadata entry of the sliced 3MF. Names and values may not contain `;`.
+"""
+input SliceMetadataInput {
+  name: String!
+  value: String!
+}
+
+type SimulationSettings {
+  requiredConfirmations: [McpConfirmation!]!
+  warnings: [String!]!
+  airTemperatureAboveBuildPlate: Float!
+  temperatureStabilizationHeight: Float!
+  stabilizedAirTemperature: Float!
+  constantFanSpeed: Float
+  constantPlatformTemperature: Float
+  constantNozzleTemperature: Float
+  temperatureHistoryDatapointsPerElement: Int
+  temperatureHistoryLengthMultiplier: Int
+}
+
+input SlicerProcessFilter {
+  engine: SlicerEngine
+  search: String
+  vendor: String
+  compatibleMachine: String
+  forSlicerVersion: String
+}
+
+"""Input for creating a new user account."""
+input CreateUserInput {
+  email: String
+  firstName: String
+  lastName: String
+}
+
+type SlicePlate {
+  plateIndex: Int!
+  status: PlateJobStatus!
+  progress: Float!
+  errorString: String
+  """
+  Native result code, absent if the worker failed before producing a report.
+  """
+  returnCode: Int
+  durationMs: String
+}
+
+input ResidualStrategySettingsInput {
+  strategy: OptimizationResidualStrategy
+  exponentialPenaltyLow: Float
+  exponentialPenaltyHigh: Float
+}
+
+enum SortDirection {
+  ASCENDING
+  DESCENDING
+}
+
+enum GcodeRestriction {
+  SIZE_TOO_LARGE
+  WEIGHT_TOO_HEAVY
+}
+
+enum McpArtifactVariant {
+  ORIGINAL
+  OPTIMIZED
+}
+
+input RecordStoreExperimentEventInput {
+  visitId: ID!
+  eventType: PublicStoreExperimentEventType!
+  idempotencyKey: String!
+  selectedTab: StoreExperimentPlanTab
+  planKey: String
+  paddlePriceId: String
+  checkoutAttemptId: String
+  trialEligible: Boolean
+  locale: String
+  pricingCountryCode: String
+  pricingCountrySource: String
+  currencyCode: String
+  storeRelease: String
+}
+
+type SlicerProcess {
+  id: ID!
+  engine: SlicerEngine!
+  name: String!
+  path: String!
+  vendor: String!
+  settingId: String
+  inherits: String
+  description: String
+  compatibleMachines: [String!]!
+  forSlicerVersion: String!
+}
+
+"""A paginated list of transaction history records."""
+type PaginatedTransactionHistories {
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [TransactionHistory!]!
+}
+
+input LayerRangeInput {
+  fromLayer: Int!
+  toLayer: Int!
+}
+
+"""A redeemed subscription code."""
+type SubscriptionCode {
+  id: ID!
+  code: String!
+  isUsed: Boolean!
+  subscription: HelioSubscription!
+  user: User
+  redeemedAt: DateTime
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type SliceArtifact {
+  id: ID!
+  kind: SliceArtifactKind!
+  plateIndex: Int
+  """Object size in bytes, encoded as a decimal 64-bit integer."""
+  sizeBytes: String!
+  sha256: String!
+  state: SliceArtifactState!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+  """Short-lived authenticated URL. Null while the object is unavailable."""
+  downloadUrl: String
+}
+
+"""
+A personal access token belonging to a user.
+Note: the raw token value is never exposed here — only the prefix.
+"""
+type PersonalAccessToken {
+  id: ID!
+  name: String!
+  prefix: String!
+  expiresOn: DateTime!
+  insertedAt: DateTime!
+}
+
+enum HeatedChamberRequirement {
+  NOT_REQUIRED
+  OPTIONAL
+  REQUIRED
+}
+
+type MaterialBrand {
+  id: ID!
+  name: String!
+  logoUrl: String
+  description: String
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""A redeemable free trial code."""
+type FreeTrialCode {
+  id: ID!
+  code: String!
+  isUsed: Boolean!
+  group: FreeTrialCodeGroup!
+  user: User
+  redeemedAt: DateTime
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""A record of a user claiming their free trial."""
+type FreeTrialClaim {
+  id: ID!
+  userId: String!
+  claimedEmail: String
+  startsAt: DateTime!
+  claimedAt: DateTime!
+  endsAt: DateTime!
+  cooldownUntil: DateTime
+  source: String!
+  convertedToPaid: Boolean!
+  convertedAt: DateTime
+  isActive: Boolean!
+  retiredAt: DateTime
+  retirementReason: FreeTrialClaimRetirementReason
+  retiredByConsolidationId: String
+  retiredToUserId: String
+  retiredTrialQuotaToExclude: Int!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Response returned after requesting an OTP be sent."""
+type SendOtpResponse {
+  success: Boolean!
+  message: String!
+  messageId: String
+  error: String
+}
+
+enum TemperatureDirection {
+  NONE
+  OVERCOOLING
+  OVERHEATING
+}
+
+enum StoreExperimentPriceTargetKind {
+  SUBSCRIPTION
+  ADD_ON
+}
+
+input CreateGcodeTimingInput {
+  """
+  Stable UUID for this pair and context. Reuse unchanged after an ambiguous response.
+  """
+  identity: String!
+  slicingEngine: SlicerEngine!
+  """
+  Required for Orca and Snapmaker from the original printer context. Omit for Bambu.
+  """
+  printerVendorBbl: Boolean
+  original: GcodeTimingInputFile!
+  optimized: GcodeTimingInputFile!
+}
+
+"""A paginated list of news articles."""
+type PaginatedNewsArticles {
+  """Total number of pages available."""
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [NewsArticle!]!
 }
 
 """
@@ -2425,14 +1520,129 @@ input SliceNozzlesInput {
   enableFilamentDynamicMap: String
 }
 
-"""The type of account linking event."""
-enum LinkingEventType {
-  """
-  User created a new account and linked their PAT token for the first time.
-  """
-  NEW_ACCOUNT
-  """User linked a new PAT token (new device) to their existing account."""
-  DEVICE_RELINKED
+"""Input for submitting a new L-FAM platform suggestion."""
+input CreateSuggestionInput {
+  content: String
+}
+
+"""Availability state of a generated slice artifact."""
+enum SliceArtifactState {
+  PENDING
+  READY
+  ARCHIVING
+  ARCHIVED
+}
+
+type PrintPriorityOption {
+  value: PrintPriority!
+  label: String!
+  description: String!
+  isAvailable: Boolean!
+}
+
+"""
+Flat representation of residual strategy settings as stored on an Optimization record.
+"""
+type OptimizationResidualStrategySettings {
+  optimizationResidualStrategy: OptimizationResidualStrategy
+  optimizationResidualExponentialPenaltyLow: Float
+  optimizationResidualExponentialPenaltyHigh: Float
+}
+
+enum PrintPriority {
+  SPEED_AND_STRENGTH
+  PRESERVE_SURFACE_FINISH
+  ENHANCE_SURFACE_GLOSS
+  ENHANCE_TRANSPARENCY
+}
+
+input SliceFilter {
+  name: SlicingNameFilter
+  fileId: ID
+  status: SliceListStatus
+}
+
+type Caveat {
+  caveatType: CaveatType!
+  description: String!
+}
+
+type InputProbeConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+  """A list of edges."""
+  edges: [InputProbeEdge!]!
+  """A list of nodes."""
+  nodes: [InputProbe!]!
+}
+
+type GcodeTimingConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+  """A list of edges."""
+  edges: [GcodeTimingEdge!]!
+  """A list of nodes."""
+  nodes: [GcodeTiming!]!
+}
+
+enum SuggestedFixCategory {
+  QUICK
+  ADVANCED
+  EXPERT
+}
+
+type SlicingPageInfo {
+  hasPreviousPage: Boolean!
+  hasNextPage: Boolean!
+}
+
+type UploadedFileConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+  """A list of edges."""
+  edges: [UploadedFileEdge!]!
+  """A list of nodes."""
+  nodes: [UploadedFile!]!
+}
+
+type SendUserEmailUpdateOtpV2Response {
+  success: Boolean!
+  message: String!
+  messageId: String
+  error: String
+  action: UserEmailUpdateAction
+  requestId: String
+}
+
+type RecordStoreExperimentEventPayload {
+  eventId: ID!
+  recorded: Boolean!
+}
+
+enum UserAccountConsolidationStatus {
+  PENDING
+  IN_PROGRESS
+  RETRYABLE_FAILURE
+  MANUAL_REVIEW_REQUIRED
+  FAILED
+  COMPLETED
+}
+
+input IntFilter {
+  equalTo: Int
+  notEqualTo: Int
+  greaterThan: Int
+  greaterThanOrEqualTo: Int
+  lessThan: Int
+  lessThanOrEqualTo: Int
+  inList: [Int!]
+  notInList: [Int!]
+}
+
+enum OptimizationImprovement {
+  LOW
+  MEDIUM
+  HIGH
 }
 
 enum UserTrialStatus {
@@ -2441,155 +1651,6 @@ enum UserTrialStatus {
   USED
   """No prior trial, but account history or identity prevents claiming one."""
   INELIGIBLE
-}
-
-"""Filter for simulation status values."""
-input SimulationStatusFilter {
-  equalTo: SimulationStatus
-  notEqualTo: SimulationStatus
-}
-
-type SimulationFeatureFlags {
-  warpageAnalysisWasEnabled: Boolean!
-  bridgeSpeedSmoothingWasEnabled: Boolean!
-  aboveBridgeOptimizationWasEnabled: Boolean!
-  fanSpeedOptimizationWasEnabled: Boolean!
-  gpuWasUsed: Boolean!
-  coreAssetsOnlyExportWasEnabled: Boolean!
-  optimumNozzleTemperatureCapWasEnabled: Boolean!
-  fanSpeedRampUpWasEnabled: Boolean!
-  verticalSupportInterfacePreservationWasEnabled: Boolean!
-  elementsActiveRangeWasEnabled: Boolean!
-  optimizationForLayersUnableToReachTargetWasEnabled: Boolean!
-}
-
-enum TemperatureDirection {
-  NONE
-  OVERCOOLING
-  OVERHEATING
-}
-
-type OptimizationImprovementResult {
-  improvement: OptimizationImprovement!
-  description: String!
-}
-
-input SlicerProcessFilter {
-  engine: SlicerEngine
-  search: String
-  vendor: String
-  compatibleMachine: String
-  forSlicerVersion: String
-}
-
-"""Legacy G-code type. Deprecated in favour of `GcodeV2`."""
-type Gcode {
-  id: ID!
-  name: String!
-  sizeKb: Float!
-  height: Float!
-  width: Float!
-  depth: Float!
-  platformTemperature: GcodeCustomFloat
-  nozzleTemperatureMin: GcodeCustomFloat!
-  nozzleTemperatureMax: GcodeCustomFloat!
-  gcodeKey: String
-  roadWidthMin: GcodeCustomFloat!
-  roadWidthMax: GcodeCustomFloat!
-  layerHeightMin: GcodeCustomFloat!
-  layerHeightMax: GcodeCustomFloat!
-  speedMin: GcodeCustomFloat!
-  speedMax: GcodeCustomFloat!
-  fanSpeedMin: GcodeCustomFloat!
-  fanSpeedMax: GcodeCustomFloat!
-  numberOfLayers: Int!
-  slicer: Slicer!
-  flowRatio: Float
-  overrideGcodeParams: OverrideGcodeParams
-  isSingleShell: Boolean!
-  maxFlowRate: Float
-  layerHeightMode: Float
-  lineWidthMode: Float
-  restrictions: [GcodeRestriction!]
-  errors: [GcodeError!]
-  printerId: ID!
-  materialId: ID!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-  gcodeUrl: String!
-}
-
-type SlicerFilament {
-  id: ID!
-  engine: SlicerEngine!
-  name: String!
-  path: String!
-  vendor: String!
-  settingId: String
-  inherits: String
-  compatibleMachines: [String!]!
-  forSlicerVersion: String!
-}
-
-type UserEntitlement {
-  userId: ID!
-  """Includes an active trial; excludes the anonymous slicer allowance."""
-  hasActivePlan: Boolean!
-  planId: ID
-  planName: String
-  planStartsAt: DateTime
-  planExpiresAt: DateTime
-  trialStatus: UserTrialStatus!
-  trialClaimedAt: DateTime
-  trialStartsAt: DateTime
-  trialExpiresAt: DateTime
-  trialCooldownUntil: DateTime
-}
-
-enum PublicStoreExperimentKind {
-  VISUAL
-  PRICING
-}
-
-"""System-wide default values for all user feature flags."""
-type FeatureFlagDefaults {
-  enableFanSpeedRampUp: Boolean!
-  enableSupportInterfaceOptimization: Boolean!
-  enableKeepVerticalSupportInterface: Boolean!
-  enableFanSpeedOptimization: Boolean!
-  enableAlwaysUseDragonGpu: Boolean!
-  enableExcludeCoreAssets: Boolean!
-  enableApplyOptimumNozzleTemp: Boolean!
-  enableBridgeSpeedSmoothing: Boolean!
-  enableOptimizeAboveBridge: Boolean!
-  enableOptimizationForLayersUnableToReachTarget: Boolean!
-  enableElementsActiveRange: Boolean!
-  enableWarpageAnalysis: Boolean!
-}
-
-input PrinterFilter {
-  field: PrinterField!
-  filter: Filter!
-}
-
-enum NewsArticleStatus {
-  UNDER_CONSIDERATION
-  IN_DEVELOPMENT
-  RECENTLY_RELEASED
-}
-
-type PaginatedOptimizations {
-  pages: Int!
-  pageInfo: PageInfo!
-  objects: [Optimization!]!
-}
-
-"""Response returned after requesting an OTP be sent."""
-type SendOtpResponse {
-  success: Boolean!
-  message: String!
-  messageId: String
-  error: String
 }
 
 """
@@ -2615,6 +1676,414 @@ input SliceSimplifyInput {
   keepPaint: Boolean
 }
 
+type PublicPricingOffer {
+  id: ID!
+  name: String!
+  category: String!
+  price: String!
+  paddlePriceId: String
+  features: [String!]!
+  disclaimers: [String!]!
+  button: String
+}
+
+type SliceConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+  """A list of edges."""
+  edges: [SliceEdge!]!
+  """A list of nodes."""
+  nodes: [Slice!]!
+}
+
+enum PrinterField {
+  ID
+  NAME
+  BRAND_NAME
+  ALTERNATIVE_NAME_BAMBUSTUDIO
+  ALTERNATIVE_NAME_PRUSASLICER
+  ALTERNATIVE_NAME_CURASLICER
+  ALTERNATIVE_NAME_CREALITYPRINT
+  BRAND_ID
+  NOZZLE_DIAMETER
+  IS_HEATED_BED
+  IS_HEATED_CHAMBER
+  IS_UNHEATED_CHAMBER
+  MAX_EXTRUDER_FLOW_RATE
+  MIN_EXTRUDER_FLOW_RATE
+  MAX_HARDWARE_PRINT_SPEED
+  MIN_HARDWARE_PRINT_SPEED
+  MAX_HARDWARE_EXTRUSION_TEMP
+  MIN_HARDWARE_EXTRUSION_TEMP
+  CHAMBER_TYPE
+  NUMBER_OF_NOZZLES
+  N_NODES
+}
+
+enum UserEmailUpdateOutcome {
+  EMAIL_CHANGED
+  ACCOUNTS_CONSOLIDATED
+  MANUAL_REVIEW_REQUIRED
+}
+
+input CreateSimulationInput {
+  fromMcp: Boolean
+  mcpContext: McpDefaultsContextInput
+  acknowledgedConfirmations: [McpConfirmation!]
+  name: String!
+  gcodeId: ID!
+  """Settings related to the simulation environment and parameters."""
+  simulationSettings: SimulationSettingsInput
+}
+
+"""Input for creating a multi-material G-code."""
+input CreateGcodeInputV3 {
+  name: String!
+  description: String
+  """Ordered materials; the first entry is the primary material."""
+  materials: [GcodeMaterialInput!]!
+  printerId: ID!
+  """Object key returned after uploading the G-code file."""
+  gcodeKey: String!
+  isSingleShell: Boolean!
+  isMultiMaterial: Boolean
+  isMultiColor: Boolean
+  """Override nozzle temperature in **Kelvin**."""
+  overrideConstantNozzleTemperature: Float
+  """Override layer height in **metres**."""
+  overrideConstantLayerHeight: Float
+  """Override line (road) width in **metres**."""
+  overrideConstantLineWidth: Float
+  """Override platform temperature in **Kelvin**."""
+  overrideConstantPlatformTemperature: Float
+}
+
+type GcodeTiming {
+  id: ID!
+  identity: String!
+  slicingEngine: SlicerEngine!
+  printerVendorBbl: Boolean
+  status: GcodeTimingStatus!
+  originalSha256: String!
+  optimizedSha256: String!
+  engineRevision: String
+  originalSeconds: Float
+  optimizedSeconds: Float
+  """
+  Optimized minus original seconds. Positive means longer; negative means shorter.
+  """
+  deltaSeconds: Float
+  """
+  Worker elapsed milliseconds as a decimal 64-bit integer, not print time.
+  """
+  durationMs: String
+  errorCode: String
+  errorString: String
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""An edge in a connection."""
+type UploadedFileEdge {
+  """The item at the end of the edge"""
+  node: UploadedFile!
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+enum UserEmailUpdateAction {
+  EMAIL_CHANGE
+  ACCOUNT_CONSOLIDATION
+}
+
+enum NewsArticleTag {
+  PRINTER
+  MATERIAL
+  GCODE
+  SIMULATION
+  COMPANY
+  UPDATES
+  MISC
+}
+
+"""
+Input for the `claimFreeTrial` mutation.
+
+The optional Store visit ID lets the trusted claim workflow attribute a
+successful Store trial without accepting that outcome from browser events.
+"""
+input ClaimFreeTrialInput {
+  """
+  The source from which the trial is being claimed (STORE, WEBSITE or DASHBOARD).
+  """
+  source: TrialSource!
+  """Store experiment visit to attribute a successful Store trial claim to."""
+  storeVisitId: ID
+}
+
+type GcodeErrorV2 {
+  type: GcodeError! @deprecated(reason: "Use errorCode instead.")
+  errorCode: GcodeErrorCode!
+  line: Int
+  received: String
+  expected: String
+}
+
+"""
+Input for updating the authenticated user's feature flag settings (V2).
+
+Extends `UpdateFeatureFlagsInput` with support for the vertical support
+interface optimisation flag.
+"""
+input UpdateFeatureFlagsV2 {
+  enableFanSpeedRampUp: Boolean
+  enableSupportInterfaceOptimization: Boolean
+  enableKeepVerticalSupportInterface: Boolean
+  enableFanSpeedOptimization: Boolean
+  enableAlwaysUseDragonGpu: Boolean
+  enableExcludeCoreAssets: Boolean
+  enableApplyOptimumNozzleTemp: Boolean
+  enableBridgeSpeedSmoothing: Boolean
+  enableOptimizeAboveBridge: Boolean
+  enableElementsActiveRange: Boolean
+  enableWarpageAnalysis: Boolean
+}
+
+"""A comment on a news article."""
+type NewsArticleComment {
+  id: ID!
+  commentMarkdown: String!
+  userId: String
+  user: User
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type McpPlan {
+  name: String!
+  gcodeId: ID!
+  operation: McpOperation!
+  schemaVersion: Int!
+  """Complete prepare input, using the same GraphQL field and enum names."""
+  input: JSON!
+  runId: ID
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+  """Complete v0.16.3 prepare_dragon_run response envelope."""
+  preparedResponse: JSON!
+  """Exact v0.16.3 get_dragon_run structured response."""
+  runResponse: JSON!
+  """Resolve the saved environment choices and source facts on the backend."""
+  simulationDefaults: SimulationSettings!
+  """
+  Resolve Enhance limits and layer selection from the stored prepare input.
+  """
+  optimizationDefaults: OptimizationSettings
+}
+
+type UserEntitlement {
+  userId: ID!
+  """Includes an active trial; excludes the anonymous slicer allowance."""
+  hasActivePlan: Boolean!
+  planId: ID
+  planName: String
+  planStartsAt: DateTime
+  planExpiresAt: DateTime
+  trialStatus: UserTrialStatus!
+  trialClaimedAt: DateTime
+  trialStartsAt: DateTime
+  trialExpiresAt: DateTime
+  trialCooldownUntil: DateTime
+}
+
+enum GcodeTimingStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+"""A material assigned to a multi-material G-code."""
+type GcodeMaterialInfo {
+  """Material identifier."""
+  materialId: ID!
+  """Optional display name provided at upload time."""
+  name: String
+  """Printer slot index for this material."""
+  slotIndex: Int!
+  """Printer nozzle index for this material."""
+  nozzleIndex: Int!
+  """The full material resolved from materialId."""
+  material: Material!
+}
+
+"""A news article author."""
+type Author {
+  id: ID!
+  name: String!
+  position: String!
+  avatarUrl: String
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Source of the free trial claim."""
+enum TrialSource {
+  """Trial claimed from the store/pricing page."""
+  STORE
+  """Trial claimed from the website account or welcome flow."""
+  WEBSITE
+  """Trial claimed from the user dashboard."""
+  DASHBOARD
+}
+
+"""
+Input for creating or updating news article feedback.
+
+All fields are optional — only the provided fields are applied during an
+update. Fields left as `None` are left unchanged.
+"""
+input NewsArticleFeedbackInput {
+  isLike: Boolean
+  isNotImportant: Boolean
+  isNiceToHave: Boolean
+  isImportant: Boolean
+  isCritical: Boolean
+}
+
+"""Name comparisons use the shared database filtering semantics."""
+input SlicingNameFilter {
+  equalTo: String
+  notEqualTo: String
+  contains: String
+  startsWith: String
+  endsWith: String
+}
+
+type PrintInfo {
+  printOutcome: PrintOutcome!
+  printOutcomeDescription: String!
+  temperatureDirection: TemperatureDirection!
+  temperatureDirectionDescription: String!
+  caveats: [Caveat!]!
+}
+
+type SlicerMachine {
+  id: ID!
+  engine: SlicerEngine!
+  name: String!
+  path: String!
+  vendor: String!
+  settingId: String
+  inherits: String
+  printerModel: String
+  printerVariant: String
+  nozzleDiameterMm: Float
+  defaultFilaments: [String!]!
+  defaultProcess: String
+  """IDs of same-engine selectable filament defaults, in native order."""
+  defaultFilamentIds: [ID!]!
+  """ID of the same-engine selectable process default, when available."""
+  defaultProcessId: ID
+  forSlicerVersion: String!
+}
+
+type PrinterSummary {
+  count: Int!
+}
+
+enum SlicingSortField {
+  NAME
+  INSERTED_AT
+}
+
+type SlicerTokenLinkResult {
+  status: SlicerTokenLinkStatus!
+  requestId: String
+}
+
+enum SliceInputType {
+  STL
+  OBJ
+  AMF
+  STEP
+  """A 3MF using embedded profiles or explicit preset overrides."""
+  THREE_MF
+  GLTF
+  GLB
+  FBX
+  SVG
+}
+
+"""Creation-time bounds for caller-owned slicing history (insertedAt)."""
+input SlicingCreatedAtFilter {
+  atOrAfter: DateTime
+  before: DateTime
+}
+
+"""A paginated list of Helio subscription plans."""
+type PaginatedSubscriptions {
+  """Total number of pages available."""
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [HelioSubscription!]!
+}
+
+enum OptimizationReductionStrategy {
+  AUTOLINEAR
+  LINEAR
+  NO_STRATEGY
+}
+
+"""An edge in a connection."""
+type SliceEdge {
+  """The item at the end of the edge"""
+  node: Slice!
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+enum PublicStoreExperimentKind {
+  VISUAL
+  PRICING
+}
+
+input McpRoleTimeInput {
+  role: String!
+  timeS: Float!
+}
+
+"""An edge in a connection."""
+type GcodeTimingEdge {
+  """The item at the end of the edge"""
+  node: GcodeTiming!
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+type SlicingIssue {
+  code: String!
+  field: String
+  message: String!
+  """
+  Stable action identifier; clients can explain it in the user's language.
+  """
+  action: String!
+}
+
+type SimulationFeatureFlags {
+  warpageAnalysisWasEnabled: Boolean!
+  bridgeSpeedSmoothingWasEnabled: Boolean!
+  aboveBridgeOptimizationWasEnabled: Boolean!
+  fanSpeedOptimizationWasEnabled: Boolean!
+  gpuWasUsed: Boolean!
+  coreAssetsOnlyExportWasEnabled: Boolean!
+  optimumNozzleTemperatureCapWasEnabled: Boolean!
+  fanSpeedRampUpWasEnabled: Boolean!
+  verticalSupportInterfacePreservationWasEnabled: Boolean!
+  elementsActiveRangeWasEnabled: Boolean!
+  optimizationForLayersUnableToReachTargetWasEnabled: Boolean!
+}
+
 """Category of a FAQ entry."""
 enum FaqCategory {
   """Printer-related FAQ."""
@@ -2625,6 +2094,80 @@ enum FaqCategory {
   GCODE
   """Simulation-related FAQ."""
   SIMULATION
+}
+
+input Filter {
+  stringFilter: StringFilter
+  intFilter: IntFilter
+  floatFilter: FloatFilter
+  booleanFilter: BooleanFilter
+}
+
+"""The type or role of a user in the system."""
+enum UserType {
+  """
+  User is a hobbyist, often engaging in 3D printing for personal projects or fun.
+  """
+  HOBBYIST
+  """User is affiliated with an academic institution."""
+  ACADEMIC
+  """User uses 3D printing in a professional context."""
+  PROFESSIONAL
+  """User is part of an industrial setting."""
+  INDUSTRIAL
+}
+
+"""
+Original source measurements. Lengths here are millimetres, temperatures Celsius.
+"""
+input McpPlanFactsInput {
+  nozzleDiameterMm: Float
+  objectLayerCount: Int
+  speedMmS: McpRangeInput
+  flowMm3S: McpRangeInput
+  processLayerHeightMm: Float
+  slot0FirstLayerBedTemperatureC: Float
+  infillCombination: Boolean
+  totalTimeS: Float
+  roleTimesS: [McpRoleTimeInput!]
+  heatedChamber: Boolean
+  supportChamber: Boolean
+  heatedBed: Boolean
+}
+
+enum GcodeError {
+  NOZZLE_TEMPERATURE_NOT_FOUND
+  PLATFORM_TEMPERATURE_NOT_FOUND
+  LAYER_HEIGHT_NOT_FOUND
+  LINE_WIDTH_NOT_FOUND
+  INVALID_GCODE
+  HAS_NEGATIVE_Z_COORDINATES
+  HAS_NO_COMMANDS
+  HAS_UNCERTAIN_ENCODING
+  HAS_ZERO_SPEED
+  HAS_MULTI_MATERIAL_PRINTING
+  COMMAND_FORMAT_ERROR
+  COMMENT_FORMAT_ERROR
+  VALUE_ERROR
+  INTERNAL_ERROR
+  MULTI_MATERIAL_UNABLE_TO_DETECT_MATERIAL_SWITCH
+}
+
+"""A news article."""
+type NewsArticle {
+  id: ID!
+  title: String!
+  summary: String!
+  markdown: String!
+  coverUrl: String
+  status: NewsArticleStatus!
+  tags: [NewsArticleTag!]!
+  comments: [NewsArticleComment!]!
+  nLikes: Int!
+  nComments: Int!
+  author: Author!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
 }
 
 """A billing transaction record for a user."""
@@ -2656,264 +2199,17 @@ type TransactionHistory {
   updatedAt: DateTime!
 }
 
-"""Input for creating a new user account."""
-input CreateUserInput {
-  email: String
-  firstName: String
-  lastName: String
+type GcodeCustomFloat {
+  floatType: FloatType!
+  """`true` when a client-supplied override constant is in effect."""
+  isOverriden: Boolean!
+  value: Float
 }
 
-"""A news article."""
-type NewsArticle {
-  id: ID!
-  title: String!
-  summary: String!
-  markdown: String!
-  coverUrl: String
-  status: NewsArticleStatus!
-  tags: [NewsArticleTag!]!
-  comments: [NewsArticleComment!]!
-  nLikes: Int!
-  nComments: Int!
-  author: Author!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-enum StoreExperimentPriceTargetKind {
-  SUBSCRIPTION
-  ADD_ON
-}
-
-enum PrinterField {
-  ID
-  NAME
-  BRAND_NAME
-  ALTERNATIVE_NAME_BAMBUSTUDIO
-  ALTERNATIVE_NAME_PRUSASLICER
-  ALTERNATIVE_NAME_CURASLICER
-  ALTERNATIVE_NAME_CREALITYPRINT
-  BRAND_ID
-  NOZZLE_DIAMETER
-  IS_HEATED_BED
-  IS_HEATED_CHAMBER
-  IS_UNHEATED_CHAMBER
-  MAX_EXTRUDER_FLOW_RATE
-  MIN_EXTRUDER_FLOW_RATE
-  MAX_HARDWARE_PRINT_SPEED
-  MIN_HARDWARE_PRINT_SPEED
-  MAX_HARDWARE_EXTRUSION_TEMP
-  MIN_HARDWARE_EXTRUSION_TEMP
-  CHAMBER_TYPE
-  NUMBER_OF_NOZZLES
-  N_NODES
-}
-
-"""
-Response returned after creating a new personal access token.
-The `token` field contains the full plaintext token and is only ever
-returned once — subsequent fetches will only expose the prefix.
-"""
-type CreatePatTokenResponse {
-  name: String!
-  token: String!
-  expiresOn: DateTime!
-  personalAccessToken: PersonalAccessToken!
-}
-
-enum CaveatType {
-  OVERCOOLING_WITH_SEVERE_OVERHEATED_LAYERS
-  OVERCOOLING_WITH_OVERHEATED_LAYERS
-  OVERHEATING_WITH_SEVERE_OVERCOOLED_LAYERS
-  OVERHEATING_WITH_OVERCOOLED_LAYERS
-  OVERCOOLING_WITH_SEVERE_OVERCOOLED_LAYERS
-  OVERCOOLING_WITH_OVERCOOLED_LAYERS
-  OVERHEATING_WITH_SEVERE_OVERHEATED_LAYERS
-  OVERHEATING_WITH_OVERHEATED_LAYERS
-  OVERCOOLED_LAYERS
-  SEVERE_OVERCOOLED_LAYERS
-  OVERHEATED_LAYERS
-  SEVERE_OVERHEATED_LAYERS
-}
-
-type Optimization {
-  id: ID!
-  spec: Int!
-  name: String!
-  index: Int!
-  isOptimization: Boolean!
-  progress: Float!
-  status: SimulationStatus!
-  simulationSettings: SimulationSettings!
-  optimizationSettings: OptimizationSettings!
-  optimizationReductionStrategySettings: OptimizationReductionStrategySettings!
-  optimizationResidualStrategySettings: OptimizationResidualStrategySettings!
-  originalPreviewImageUrl: String
-  optimizedPreviewImageUrl: String
-  originalMeshUrl: SimulationAsset
-  optimizedMeshUrl: SimulationAsset
-  """Extra mesh asset URL. Access is granted only to select individuals."""
-  originalMeshExtraUrl: SimulationAsset
-  """Extra mesh asset URL. Access is granted only to select individuals."""
-  optimizedMeshExtraUrl: SimulationAsset
-  """Alias for `originalMeshUrl` matching the old API field name."""
-  originalMeshAsset: SimulationAsset
-  """Alias for `optimizedMeshUrl` matching the old API field name."""
-  optimizedMeshAsset: SimulationAsset
-  extrusionPathsAsset: SimulationAsset
-  contactsAsset: SimulationAsset
-  originalCoordinateAsset: SimulationAsset
-  originalThermalIndexGcodeUrl: String
-  optimizedThermalIndexGcodeUrl: String
-  optimizedGcodeWithThermalIndexesUrl: String
-  originalGcodeUrl: String
-  optimizedGcodeUrl: String
-  originalReportJsonUrl: String
-  optimizedReportJsonUrl: String
-  estimatedSimulationDurationSeconds: Float
-  originalThermalIndexStatistics: ThermalIndexStatistics!
-  optimizedThermalIndexStatistics: OptimizedThermalIndexStatistics!
-  featureFlagsUsed: OptimizationFeatureFlags!
-  materialId: ID!
-  printerId: ID!
-  printPriority: PrintPriority
-  optimizeOuterwall: Boolean!
-  enhanceSurfaceGloss: Boolean!
-  originalPrintInfo: PrintInfo
-  optimizedPrintInfo: PrintInfo
-  speedFactor: Float
-  qualityMeanDelta: Float
-  qualityMeanDeltaPcnt: Float
-  qualityStdDelta: Float
-  qualityStdDeltaPcnt: Float
-  qualityMeanImprovement: OptimizationImprovement
-  qualityStdImprovement: OptimizationImprovement
-  qualityImprovement: OptimizationImprovementResult
-  timeImprovement: OptimizationImprovementResult
-  suggestedFixes: [SuggestedFix!]!
-  updatedAt: DateTime!
-  insertedAt: DateTime!
-  gcode: GcodeV2!
-  material: Material!
-  printer: Printer!
-}
-
-"""An edge in a connection."""
-type SliceEdge {
-  """The item at the end of the edge"""
-  node: Slice!
-  """A cursor for use in pagination"""
-  cursor: String!
-}
-
-input IntFilter {
-  equalTo: Int
-  notEqualTo: Int
-  greaterThan: Int
-  greaterThanOrEqualTo: Int
-  lessThan: Int
-  lessThanOrEqualTo: Int
-  inList: [Int!]
-  notInList: [Int!]
-}
-
-enum SliceInputType {
-  STL
-  OBJ
-  AMF
-  STEP
-  """A 3MF using embedded profiles or explicit preset overrides."""
-  THREE_MF
-  GLTF
-  GLB
-  FBX
-  SVG
-}
-
-type OptimizationFeedback {
-  id: ID!
-  optimizationId: ID!
-  rating: Float!
-  comment: String
-}
-
-"""The type of a billing transaction."""
-enum TransactionType {
-  SUBSCRIPTION
-  ADD_ON
-  PAYMENT_FAILED
-}
-
-"""A news article author."""
-type Author {
-  id: ID!
-  name: String!
-  position: String!
-  avatarUrl: String
-  insertedAt: DateTime!
-  updatedAt: DateTime!
-}
-
-enum StoreExperimentSurface {
-  STORE_PRICING
-}
-
-enum UserAccountConsolidationStatus {
-  PENDING
-  IN_PROGRESS
-  RETRYABLE_FAILURE
-  MANUAL_REVIEW_REQUIRED
-  FAILED
-  COMPLETED
-}
-
-input SimulationSettingsInputV2 {
-  """
-  Override warpage analysis for this run; omission preserves the user feature flag.
-  """
-  enableWarpingAnalysis: Boolean
-  """Request Engine-side element merging for this job on nightly."""
-  engineSideElementMerge: Boolean
-  roomTemperature: Float
-  airTemperatureAboveBuildPlate: Float
-  temperatureStabilizationHeight: Float
-  stabilizedAirTemperature: Float
-  constantFanSpeed: Float
-  constantPlatformTemperature: Float
-  constantNozzleTemperature: Float
-  useBridgeSpeedSmoothing: Boolean
-  useOptimizeAboveBridge: Boolean
-  useFanSpeedOptimization: Boolean
-  temperatureHistoryDatapointsPerElement: Int
-  temperatureHistoryLengthMultiplier: Int
-}
-
-enum ChamberType {
-  HEATED_CHAMBER
-  NO_CHAMBER
-  UNHEATED_CHAMBER
-}
-
-"""A record of a user claiming their free trial."""
-type FreeTrialClaim {
-  id: ID!
-  userId: String!
-  claimedEmail: String
-  startsAt: DateTime!
-  claimedAt: DateTime!
-  endsAt: DateTime!
-  cooldownUntil: DateTime
-  source: String!
-  convertedToPaid: Boolean!
-  convertedAt: DateTime
-  isActive: Boolean!
-  retiredAt: DateTime
-  retirementReason: FreeTrialClaimRetirementReason
-  retiredByConsolidationId: String
-  retiredToUserId: String
-  retiredTrialQuotaToExclude: Int!
-  insertedAt: DateTime!
-  updatedAt: DateTime!
+type PaginatedPrinters {
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [Printer!]!
 }
 
 enum FreeTrialClaimRetirementReason {
@@ -2921,11 +2217,207 @@ enum FreeTrialClaimRetirementReason {
   USER_MISSING
 }
 
-enum SliceListStatus {
-  """Includes queued, probing and running plate jobs."""
-  IN_PROGRESS
-  SUCCEEDED
-  FAILED
+"""Input for updating the authenticated user's feature flag settings."""
+input UpdateFeatureFlags {
+  enableFanSpeedRampUp: Boolean
+  enableSupportInterfaceOptimization: Boolean
+  enableAlwaysUseDragonGpu: Boolean
+  enableApplyOptimumNozzleTemp: Boolean
+  enableBridgeSpeedSmoothing: Boolean
+  enableFanSpeedOptimization: Boolean
+  enableOptimizeAboveBridge: Boolean
+  enableWarpageAnalysis: Boolean
+}
+
+"""Paginated list of FAQs."""
+type PaginatedFaqs {
+  """Total number of pages available."""
+  pages: Int!
+  pageInfo: PageInfo!
+  faqs: [Faq!]!
+}
+
+type UserAccountConsolidationStatusResponse {
+  requestId: String!
+  consolidationId: String!
+  status: UserAccountConsolidationStatus!
+  user: User
+  error: String
+}
+
+"""Country context used for localized pricing previews."""
+type PricingContext {
+  countryCode: String!
+  source: String!
+}
+
+"""Response returned after creating a Paddle billing portal session."""
+type PaddlePortalSessionResponse {
+  """
+  The URL the user should be redirected to in order to manage their
+  subscription in the Paddle billing portal.
+  """
+  url: String!
+  """Error message if the portal session could not be created."""
+  error: String
+}
+
+"""A multi-material G-code."""
+type GcodeV3 {
+  id: ID!
+  name: String!
+  status: GcodeStatus!
+  progress: Float!
+  sizeKb: Float
+  height: Float
+  width: Float
+  depth: Float
+  weight: Float
+  platformTemperature: GcodeCustomFloat
+  nozzleTemperatureMin: GcodeCustomFloat
+  nozzleTemperatureMax: GcodeCustomFloat
+  """Uploaded G-code object key. Use `gcodeUrl` for a download URL."""
+  gcodeKey: String
+  roadWidthMin: GcodeCustomFloat
+  roadWidthMax: GcodeCustomFloat
+  layerHeightMin: GcodeCustomFloat
+  layerHeightMax: GcodeCustomFloat
+  speedMin: GcodeCustomFloat
+  speedMax: GcodeCustomFloat
+  fanSpeedMin: GcodeCustomFloat
+  fanSpeedMax: GcodeCustomFloat
+  numberOfLayers: Int
+  slicer: Slicer
+  flowRatio: Float
+  overrideGcodeParams: OverrideGcodeParams
+  isSingleShell: Boolean!
+  maxFlowRate: Float
+  layerHeightMode: Float
+  lineWidthMode: Float
+  restrictions: [GcodeRestriction!]
+  restrictionsV2: [GcodeRestrictionInfo!]!
+  errors: [GcodeError!] @deprecated(reason: "Use errorsV2 instead.")
+  errorsV2: [GcodeErrorV2!]
+  materialId: ID!
+  printerId: ID!
+  """Materials associated with this G-code."""
+  materials: [GcodeMaterialInfo!]!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+  """One-hour download URL for the G-code file."""
+  gcodeUrl: String!
+  """
+  The primary material for this G-code (resolved from materialId).
+  For multi-material G-codes this is the first material in the materials list.
+  """
+  material: Material!
+}
+
+"""System-wide default values for all user feature flags."""
+type FeatureFlagDefaults {
+  enableFanSpeedRampUp: Boolean!
+  enableSupportInterfaceOptimization: Boolean!
+  enableKeepVerticalSupportInterface: Boolean!
+  enableFanSpeedOptimization: Boolean!
+  enableAlwaysUseDragonGpu: Boolean!
+  enableExcludeCoreAssets: Boolean!
+  enableApplyOptimumNozzleTemp: Boolean!
+  enableBridgeSpeedSmoothing: Boolean!
+  enableOptimizeAboveBridge: Boolean!
+  enableOptimizationForLayersUnableToReachTarget: Boolean!
+  enableElementsActiveRange: Boolean!
+  enableWarpageAnalysis: Boolean!
+}
+
+type ResidualStrategySettings {
+  strategy: OptimizationResidualStrategy!
+  exponentialPenaltyLow: Float!
+  exponentialPenaltyHigh: Float!
+}
+
+type OptimizationImprovementResult {
+  improvement: OptimizationImprovement!
+  description: String!
+}
+
+type MaterialSummary {
+  count: Int!
+  brands: Int!
+  desktopMaterials: Int!
+  lfamMaterials: Int!
+  experimentalMaterials: Int!
+}
+
+type SlicerFilament {
+  id: ID!
+  engine: SlicerEngine!
+  name: String!
+  path: String!
+  vendor: String!
+  settingId: String
+  inherits: String
+  compatibleMachines: [String!]!
+  forSlicerVersion: String!
+}
+
+enum McpOperation {
+  ASSESS
+  ENHANCE
+}
+
+"""The type of account linking event."""
+enum LinkingEventType {
+  """
+  User created a new account and linked their PAT token for the first time.
+  """
+  NEW_ACCOUNT
+  """User linked a new PAT token (new device) to their existing account."""
+  DEVICE_RELINKED
+}
+
+input SimulationFilter {
+  field: SimulationField!
+  filter: Filter!
+}
+
+input CreateUploadedFileInput {
+  """Optional display name; defaults to the uploaded object's filename."""
+  name: String
+  inputType: SliceInputType!
+  inputKey: String!
+  inputVersionId: String
+}
+
+enum SlicerEngine {
+  BAMBU
+  ORCA
+  SNAPMAKER
+}
+
+"""A scalar that can represent any JSON value."""
+scalar JSON
+
+input GcodeFilter {
+  field: GcodeField!
+  filter: Filter!
+}
+
+"""An edge in a connection."""
+type SliceArtifactEdge {
+  """The item at the end of the edge"""
+  node: SliceArtifact!
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+input UploadedFileFilter {
+  name: SlicingNameFilter
+  inputType: SliceInputType
+}
+
+input OptimizationFilter {
+  field: OptimizationField!
+  filter: Filter!
 }
 
 type Query {
@@ -2933,6 +2425,20 @@ type Query {
   getPresignedUrl(fileName: String!): PresignedUrl!
   """Aggregate counts across simulations, materials, and printers."""
   summary: Summary!
+  """
+  Request one engineering export for an owned run. Requires private schema access.
+  """
+  mcpRunArtifact(name: String!, kind: McpArtifactKind!, variant: McpArtifactVariant!, layer: Int): McpRunArtifact!
+  """
+  Exact v0.16.3 get_dragon_run structured response, including legacy named runs.
+  """
+  mcpRun(name: String!): JSON!
+  """
+  Explicitly retrieve a run with Dragon's existing solver summary when
+  finished and warping was enabled. Use mcpRun for status polling.
+  """
+  mcpRunWithWarpingSummary(name: String!): JSON!
+  mcpPlan(name: String!): McpPlan!
   """
   Fetch all feedback records submitted for a simulation.
   
@@ -2999,16 +2505,14 @@ type Query {
     id: ID!
   ): Optimization!
   """
-  Get default simulation settings for a G-code.
-  
-  Ported from Python `get_simulation_defaults`. The full implementation
-  requires fetching gcode/printer data from external services to calculate
-  thermal parameters based on printer chamber type and heated bed config.
-  
-  TODO: Fetch G-code from gcodes service to get `printer_id` & `platform_temperature`.
-  TODO: Fetch printer from printers service to get `chamber_type`, `is_heated_bed`, etc.
-  TODO: Calculate `stabilized_air_temperature` from printer linear model or chamber type.
+  Latest named standalone simulation owned by the current user, including terminal runs.
   """
+  simulationByName(name: String!): Simulation!
+  """
+  Latest named optimization owned by the current user, including terminal runs.
+  """
+  optimizationByName(name: String!): Optimization!
+  """Get default simulation settings for a G-code."""
   simulationDefaults(
     """
     The unique identifier of the G-Code for which to get default simulation settings.
@@ -3020,6 +2524,15 @@ type Query {
     stabilizedTemperature: Float
     """Constant platform temperature (K, min: 0)."""
     constantPlatformTemperature: Float
+    fromMcp: Boolean! = false
+    """
+    MCP manual environment override in Celsius (inclusive 5–70). Only used with fromMcp.
+    """
+    environmentOverrideC: Float
+    """
+    Set true for Enhance: actively heated chambers reject manual overrides.
+    """
+    forOptimization: Boolean! = false
   ): SimulationSettings!
   """
   Get default optimization settings for a G-code.
@@ -3031,6 +2544,11 @@ type Query {
     The unique identifier of the G-Code for which to get default optimization settings.
     """
     gcodeId: ID!
+    fromMcp: Boolean! = false
+    mcpContext: McpDefaultsContextInput
+    requestedLayers: LayerRangeInput
+    limitsMode: McpLimitsMode
+    printPriority: PrintPriority
   ): OptimizationSettings!
   """
   Get default optimization settings for a G-code (alias for `optimizationDefaults`).
@@ -3042,6 +2560,11 @@ type Query {
     The unique identifier of the G-Code for which to get default optimization settings.
     """
     gcodeId: ID!
+    fromMcp: Boolean! = false
+    mcpContext: McpDefaultsContextInput
+    requestedLayers: LayerRangeInput
+    limitsMode: McpLimitsMode
+    printPriority: PrintPriority
   ): OptimizationSettings!
   """
   Get default simulation settings for a G-code (alias for `simulationDefaults`).
@@ -3059,6 +2582,15 @@ type Query {
     stabilizedTemperature: Float
     """Constant platform temperature (K, min: 0)."""
     constantPlatformTemperature: Float
+    fromMcp: Boolean! = false
+    """
+    MCP manual environment override in Celsius (inclusive 5–70). Only used with fromMcp.
+    """
+    environmentOverrideC: Float
+    """
+    Set true for Enhance: actively heated chambers reject manual overrides.
+    """
+    forOptimization: Boolean! = false
   ): SimulationSettings!
   """
   Fetch a thermal history asset (staff only).
@@ -3136,6 +2668,8 @@ type Query {
   previews.
   """
   pricingContext: PricingContext!
+  """Baseline offers displayed on the public pricing page."""
+  publicPricingCatalog: PublicPricingCatalog!
   """Retrieve a paginated list of active subscription plans."""
   subscriptions(page: Int, pageSize: Int): PaginatedSubscriptions!
   """Retrieve a paginated list of active subscription add-ons."""
@@ -3228,6 +2762,10 @@ type Query {
   """Retrieve the currently authenticated user."""
   user: User!
   """
+  List the authenticated user's saved passkeys with only display metadata.
+  """
+  myPasskeys: [AccountPasskey!]!
+  """
   Retrieve the personal access tokens belonging to the authenticated user.
   """
   personalAccessTokens: [PersonalAccessToken!]!
@@ -3250,4 +2788,727 @@ type Query {
   - `page_size` — records per page, capped at 100 (default: `10`)
   """
   transactionHistoriesForUser(page: Int, pageSize: Int): PaginatedTransactionHistories!
+}
+
+"""Payload type of a generated slice artifact."""
+enum SliceArtifactKind {
+  GCODE
+  RESULT_JSON
+  PROJECT_3MF
+  DIAGNOSTICS
+  WARNINGS
+  NOTES
+}
+
+"""Feedback (reaction) from a user on a news article."""
+type NewsArticleFeedback {
+  id: ID!
+  userId: String!
+  user: User
+  isLike: Boolean!
+  isNotImportant: Boolean!
+  isNiceToHave: Boolean!
+  isImportant: Boolean!
+  isCritical: Boolean!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+Implement the DateTime<Utc> scalar
+
+The input/output is a string in RFC3339 format.
+"""
+scalar DateTime
+
+type PaginatedOptimizations {
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [Optimization!]!
+}
+
+enum SimulationStatus {
+  PENDING
+  INITIALIZING
+  SIMULATING
+  ARCHIVING
+  FINISHED
+  FAILED
+  STOPPED
+}
+
+enum OptimizationField {
+  NAME
+  STATUS
+  PROGRESS
+}
+
+"""Terminal state reported by the slicing worker."""
+enum SliceJobStatus {
+  SUCCEEDED
+  FAILED
+}
+
+input OptimizationSettingsInput {
+  minVelocity: Float
+  maxVelocity: Float
+  minVelocityIncrement: Float
+  minExtruderFlowRate: Float
+  maxExtruderFlowRate: Float
+  tolerance: Float
+  maxIterations: Int
+  optimizer: Optimizer
+  printPriority: PrintPriority
+  reductionStrategySettings: ReductionStrategySettingsInput
+  residualStrategySettings: ResidualStrategySettingsInput
+  layersToOptimize: [LayerRangeInput!]
+  useBridgeSpeedSmoothing: Boolean
+  useOptimizeAboveBridge: Boolean
+  useFanSpeedOptimization: Boolean
+  """
+  Deprecated: use `print_priority` instead.
+  `true`  → `PrintPriority::SpeedAndStrength`
+  `false` → `PrintPriority::PreserveSurfaceFinish`
+  """
+  optimizeOuterwall: Boolean
+}
+
+type PaginatedSlices {
+  page: Int!
+  pageSize: Int!
+  pageInfo: SlicingPageInfo!
+  objects: [Slice!]!
+}
+
+type VerifyUserEmailUpdateOtpV2Response {
+  success: Boolean!
+  error: String
+  user: User
+  outcome: UserEmailUpdateOutcome
+  requestId: String!
+  consolidationId: String
+  consolidationStatus: UserAccountConsolidationStatus
+}
+
+input StringFilter {
+  equalTo: String
+  notEqualTo: String
+  caseSensitiveContains: String
+  caseInsensitiveContains: String
+  caseSensitiveStartsWith: String
+  caseInsensitiveStartsWith: String
+  caseSensitiveEndsWith: String
+  caseInsensitiveEndsWith: String
+  notCaseSensitiveContains: String
+  notCaseInsensitiveContains: String
+  notCaseSensitiveStartsWith: String
+  notCaseInsensitiveStartsWith: String
+  notCaseSensitiveEndsWith: String
+  notCaseInsensitiveEndsWith: String
+}
+
+type AlternativeMaterialNames {
+  bambustudio: String
+  prusaslicer: String
+  curaslicer: String
+  crealityprint: String
+}
+
+type Simulation {
+  id: ID!
+  name: String!
+  progress: Float!
+  status: SimulationStatus!
+  meshUrl: SimulationAsset
+  """Extra mesh asset URL. Access is granted only to select individuals."""
+  meshExtraUrl: SimulationAsset
+  reportJsonUrl: String
+  thermalIndexGcodeUrl: String
+  """
+  Presigned GET URL for the overview image generated by dragon-postprocess.
+  `None` while the postprocessor is still running or has not produced an image.
+  """
+  overviewImageUrl: String
+  estimatedSimulationDurationSeconds: Float
+  simulationSettings: SimulationSettings!
+  thermalIndexStatistics: ThermalIndexStatistics!
+  featureFlagsUsed: SimulationFeatureFlags!
+  materialId: ID!
+  printerId: ID!
+  printInfo: PrintInfo
+  speedFactor: Float
+  suggestedFixes: [SuggestedFix!]!
+  updatedAt: DateTime!
+  insertedAt: DateTime!
+  gcode: GcodeV2!
+  material: Material!
+  printer: Printer!
+}
+
+enum GcodeErrorCode {
+  NOZZLE_TEMPERATURE_NOT_FOUND
+  PLATFORM_TEMPERATURE_NOT_FOUND
+  LAYER_HEIGHT_NOT_FOUND
+  LINE_WIDTH_NOT_FOUND
+  INVALID_GCODE
+  INTERNAL_ERROR
+  HAS_NEGATIVE_Z_COORDINATES
+  HAS_NO_COMMANDS
+  HAS_NO_LAYERS
+  HAS_UNCERTAIN_ENCODING
+  HAS_ZERO_SPEED
+  HAS_MULTI_MATERIAL_PRINTING
+  COMMAND_FORMAT_ERROR
+  COMMENT_FORMAT_ERROR
+  VALUE_ERROR
+  MULTI_MATERIAL_UNABLE_TO_DETECT_MATERIAL_SWITCH
+  NOZZLE_INDEX_MISMATCH
+  SLOT_INDEX_MISMATCH
+}
+
+input CreateInputProbeInput {
+  """
+  Optional display name when registering a new file; does not rename an existing file.
+  """
+  name: String
+  """
+  Reuse a registered file, or supply inputType and inputKey to register an upload.
+  """
+  fileId: ID
+  inputType: SliceInputType
+  inputKey: String
+  inputVersionId: String
+}
+
+"""Identifies which slicer is requesting an anonymous PAT token."""
+enum AnonymousSlicerType {
+  BAMBU_STUDIO
+  ORCA_SLICER
+}
+
+"""Input for the `redeemFreeTrialCode` mutation."""
+input RedeemFreeTrialCodeInput {
+  """Free trial code to redeem."""
+  code: String!
+}
+
+enum GcodeField {
+  NAME
+  DESCRIPTION
+  STATUS
+  SLICER
+  IS_SINGLE_SHELL
+  SIZE_KB
+  HEIGHT
+  WIDTH
+  DEPTH
+  WEIGHT
+  ROAD_WIDTH
+  ROAD_WIDTH_MIN
+  ROAD_WIDTH_MAX
+  LAYER_HEIGHT
+  LAYER_HEIGHT_MIN
+  LAYER_HEIGHT_MAX
+  PLATFORM_TEMP
+  PLATFORM_TEMPERATURE
+  FLOW_RATIO
+  NOZZLE_TEMP
+  NOZZLE_TEMPERATURE_MIN
+  NOZZLE_TEMPERATURE_MAX
+  INFILL_SPEED
+  SPEED_MIN
+  SPEED_MAX
+  FAN_SPEED_MIN
+  FAN_SPEED_MAX
+  NUMBER_OF_LAYERS
+}
+
+type SettingsValidation {
+  valid: Boolean!
+  issues: [SlicingIssue!]!
+}
+
+"""
+Receipt-only status exposed to the customer after their credentials have
+been revoked. It intentionally contains no account or provider data.
+"""
+enum AccountDeletionStatus {
+  PENDING
+  COMPLETED
+  UNKNOWN
+}
+
+input CreateSimulationInputV2 {
+  fromMcp: Boolean
+  mcpContext: McpDefaultsContextInput
+  acknowledgedConfirmations: [McpConfirmation!]
+  name: String!
+  gcodeId: ID!
+  """Settings related to the simulation environment and parameters."""
+  simulationSettings: SimulationSettingsInputV2
+}
+
+enum PrintOutcome {
+  WILL_PRINT
+  MAY_PRINT
+  LIKELY_FAIL
+}
+
+type Slice {
+  id: ID!
+  """User-editable display name; absent on older unnamed records."""
+  name: String
+  fileId: ID
+  """Overall completion percentage, from 0 through 100."""
+  progress: Float!
+  """Terminal worker status. Null while the slice is queued or running."""
+  status: SliceJobStatus
+  """Completion percentage for the plate currently being sliced."""
+  plateProgress: Float
+  currentPlate: Int
+  totalPlates: Int
+  progressMessage: String
+  progressStep: String
+  """
+  End-to-end worker duration in milliseconds, encoded as a decimal 64-bit integer.
+  """
+  durationMs: String
+  userId: ID!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+  """
+  Structured pre-dispatch issues. No plate jobs are created for these failures.
+  """
+  issues: [SlicingIssue!]!
+  slicingEngine: SlicerEngine
+  inputType: SliceInputType!
+  inputKey: String!
+  plates: [SlicePlate!]!
+  """Generated files and diagnostic payloads published for this slice."""
+  artifacts: [SliceArtifact!]!
+}
+
+"""A group of free trial codes associated with a subscription."""
+type FreeTrialCodeGroup {
+  id: ID!
+  subscription: HelioSubscription!
+  company: String!
+  name: String!
+  expirationDate: DateTime!
+  quantityOfCodes: Int!
+  isExpired: Boolean!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type AlternativePrinterNames {
+  bambustudio: String
+  prusaslicer: String
+  curaslicer: String
+  crealityprint: String
+}
+
+enum GcodeStatus {
+  INITIALIZING
+  PARSING
+  READY
+  ERROR
+  RESTRICTED
+}
+
+enum SlicerTokenLinkStatus {
+  STARTED
+  ALREADY_LINKED
+  LINKED_TO_ANOTHER_ACCOUNT
+  INVALID_TOKEN
+}
+
+input FloatFilter {
+  equalTo: Float
+  notEqualTo: Float
+  greaterThan: Float
+  greaterThanOrEqualTo: Float
+  lessThan: Float
+  lessThanOrEqualTo: Float
+  inList: [Float!]
+  notInList: [Float!]
+}
+
+"""
+Overrides applied to the G-code.
+
+Temperatures are in Celsius; lengths are in millimetres.
+"""
+type OverrideGcodeParams {
+  overrideConstantNozzleTemperature: Float
+  overrideConstantLayerHeight: Float
+  overrideConstantRoadWidth: Float
+  overrideConstantPlatformTemperature: Float
+}
+
+enum PublicStoreExperimentEventType {
+  STORE_EXPOSED
+  PLAN_TAB_SELECTED
+  SUBSCRIPTION_CTA_CLICKED
+  TRIAL_CTA_CLICKED
+  CHECKOUT_OPENED
+  CHECKOUT_CLOSED
+  ADD_ON_CTA_CLICKED
+  ENTERPRISE_CONTACT_CLICKED
+}
+
+input PrinterFilter {
+  field: PrinterField!
+  filter: Filter!
+}
+
+type Material {
+  id: ID!
+  name: String!
+  brand: MaterialBrand!
+  alternativeNames: AlternativeMaterialNames!
+  description: String
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+  density: Float!
+  capacity: Float!
+  conductivityX: Float!
+  conductivityY: Float
+  conductivityZ: Float
+  emissivity: Float!
+  dryingTimeHours: Float
+  heatedChamberRequirement: HeatedChamberRequirement
+  applicationAreas: [ApplicationArea!]!
+  feedstock: Feedstock!
+  emailToBuy: String
+  """Glass transition temperature (in Kelvin)"""
+  tg: Float!
+  """Maximum extrusion temperature (in Kelvin)"""
+  maxExtrusionTemp: Float
+  """Minimum extrusion temperature (in Kelvin)"""
+  minExtrusionTemp: Float
+  """Drying temperature (in Kelvin)"""
+  dryingTemp: Float
+  """Minimum bed temperature (in Kelvin)"""
+  bedTempMin: Float
+  """Maximum bed temperature (in Kelvin)"""
+  bedTempMax: Float
+}
+
+type PaginatedSimulations {
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [Simulation!]!
+}
+
+"""Response returned after verifying an email update OTP."""
+type VerifyUserEmailUpdateOtpResponse {
+  success: Boolean!
+  error: String
+  user: User
+}
+
+enum SliceListStatus {
+  """Includes queued, probing and running plate jobs."""
+  IN_PROGRESS
+  SUCCEEDED
+  FAILED
+}
+
+enum McpArtifactKind {
+  MESH
+  EXTRA_MESH
+  CONTACTS
+  EXTRUSION_PATHS
+  COORDINATES
+  THERMAL_HISTORY
+}
+
+input SimulationSettingsInputV2 {
+  """
+  Override warpage analysis for this run; omission preserves the user feature flag.
+  """
+  enableWarpingAnalysis: Boolean
+  """
+  Override Bambu temperature alignment for this job. Omission uses the user default.
+  """
+  enableBambuTemperatureAlignment: Boolean
+  """Request Engine-side element merging for this job on nightly."""
+  engineSideElementMerge: Boolean
+  roomTemperature: Float
+  airTemperatureAboveBuildPlate: Float
+  temperatureStabilizationHeight: Float
+  stabilizedAirTemperature: Float
+  constantFanSpeed: Float
+  constantPlatformTemperature: Float
+  constantNozzleTemperature: Float
+  useBridgeSpeedSmoothing: Boolean
+  useOptimizeAboveBridge: Boolean
+  useFanSpeedOptimization: Boolean
+  temperatureHistoryDatapointsPerElement: Int
+  temperatureHistoryLengthMultiplier: Int
+}
+
+input MaterialFilter {
+  field: MaterialField!
+  filter: Filter!
+}
+
+input CreateOptimizationInputV2 {
+  fromMcp: Boolean
+  mcpContext: McpDefaultsContextInput
+  acknowledgedConfirmations: [McpConfirmation!]
+  name: String!
+  gcodeId: ID!
+  """Settings related to the simulation environment and initial conditions."""
+  simulationSettings: SimulationSettingsInputV2
+  """Optimization settings. When omitted, sensible defaults are applied."""
+  optimizationSettings: OptimizationSettingsInput
+}
+
+enum StoreExperimentPlanTab {
+  PERSONAL
+  BUSINESS
+}
+
+enum SlicingSortDirection {
+  ASCENDING
+  DESCENDING
+}
+
+type StoreExperimentAssignedPrice {
+  mappingId: ID!
+  targetKind: StoreExperimentPriceTargetKind!
+  targetId: ID!
+  paddlePriceId: String!
+}
+
+type SliceArtifactConnection {
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+  """A list of edges."""
+  edges: [SliceArtifactEdge!]!
+  """A list of nodes."""
+  nodes: [SliceArtifact!]!
+}
+
+"""A paginated list of events."""
+type PaginatedEvents {
+  """Total number of pages available."""
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [Event!]!
+}
+
+input BooleanFilter {
+  equalTo: Boolean
+  notEqualTo: Boolean
+}
+
+type OptimizationSettings {
+  requiredConfirmations: [McpConfirmation!]!
+  warnings: [String!]!
+  printPriority: PrintPriority
+  minVelocity: Float!
+  maxVelocity: Float!
+  minVelocityIncrement: Float!
+  minExtruderFlowRate: Float!
+  maxExtruderFlowRate: Float!
+  tolerance: Float!
+  maxIterations: Int!
+  nNodes: Int!
+  optimizeOuterwall: Boolean!
+  optimizer: Optimizer!
+  reductionStrategySettings: ReductionStrategySettings!
+  residualStrategySettings: ResidualStrategySettings!
+  layersToOptimize: [LayerRange!]!
+}
+
+type OptimizationFeatureFlags {
+  warpageAnalysisWasEnabled: Boolean!
+  bridgeSpeedSmoothingWasEnabled: Boolean!
+  aboveBridgeOptimizationWasEnabled: Boolean!
+  fanSpeedOptimizationWasEnabled: Boolean!
+  gpuWasUsed: Boolean!
+  coreAssetsOnlyExportWasEnabled: Boolean!
+  optimumNozzleTemperatureCapWasEnabled: Boolean!
+  fanSpeedRampUpWasEnabled: Boolean!
+  verticalSupportInterfacePreservationWasEnabled: Boolean!
+  elementsActiveRangeWasEnabled: Boolean!
+  optimizationForLayersUnableToReachTargetWasEnabled: Boolean!
+}
+
+"""Filter for simulation status values."""
+input SimulationStatusFilter {
+  equalTo: SimulationStatus
+  notEqualTo: SimulationStatus
+}
+
+"""Input for the `redeemSubscriptionCode` mutation."""
+input RedeemSubscriptionCodeInput {
+  """Subscription code to redeem."""
+  code: String!
+}
+
+type SimulationAsset {
+  assetType: SimulationAssetType!
+  url: String!
+}
+
+enum SimplifyLevel {
+  EXTRA_HIGH
+  HIGH
+  MEDIUM
+  LOW
+  EXTRA_LOW
+}
+
+"""The type of a billing transaction."""
+enum TransactionType {
+  SUBSCRIPTION
+  ADD_ON
+  PAYMENT_FAILED
+}
+
+type OptimizationFeedback {
+  id: ID!
+  optimizationId: ID!
+  rating: Float!
+  comment: String
+}
+
+enum OptimizationResidualStrategy {
+  LINEAR
+  EXPONENTIAL
+}
+
+"""Input for updating a single-material G-code."""
+input UpdateGcodeInputV2 {
+  name: String!
+  materialId: ID!
+  printerId: ID!
+  isSingleShell: Boolean!
+  """Override layer height in **metres**."""
+  overrideConstantLayerHeight: Float
+  """Override line (road) width in **metres**."""
+  overrideConstantLineWidth: Float
+  """Override platform temperature in **Kelvin**."""
+  overrideConstantPlatformTemperature: Float
+  """Override nozzle temperature in **Kelvin**."""
+  overrideConstantNozzleTemperature: Float
+}
+
+type Optimization {
+  id: ID!
+  spec: Int!
+  name: String!
+  index: Int!
+  isOptimization: Boolean!
+  progress: Float!
+  status: SimulationStatus!
+  simulationSettings: SimulationSettings!
+  optimizationSettings: OptimizationSettings!
+  optimizationReductionStrategySettings: OptimizationReductionStrategySettings!
+  optimizationResidualStrategySettings: OptimizationResidualStrategySettings!
+  originalPreviewImageUrl: String
+  optimizedPreviewImageUrl: String
+  originalMeshUrl: SimulationAsset
+  optimizedMeshUrl: SimulationAsset
+  """Extra mesh asset URL. Access is granted only to select individuals."""
+  originalMeshExtraUrl: SimulationAsset
+  """Extra mesh asset URL. Access is granted only to select individuals."""
+  optimizedMeshExtraUrl: SimulationAsset
+  """Alias for `originalMeshUrl` matching the old API field name."""
+  originalMeshAsset: SimulationAsset
+  """Alias for `optimizedMeshUrl` matching the old API field name."""
+  optimizedMeshAsset: SimulationAsset
+  extrusionPathsAsset: SimulationAsset
+  contactsAsset: SimulationAsset
+  originalCoordinateAsset: SimulationAsset
+  originalThermalIndexGcodeUrl: String
+  optimizedThermalIndexGcodeUrl: String
+  optimizedGcodeWithThermalIndexesUrl: String
+  originalGcodeUrl: String
+  optimizedGcodeUrl: String
+  originalReportJsonUrl: String
+  optimizedReportJsonUrl: String
+  estimatedSimulationDurationSeconds: Float
+  originalThermalIndexStatistics: ThermalIndexStatistics!
+  optimizedThermalIndexStatistics: OptimizedThermalIndexStatistics!
+  featureFlagsUsed: OptimizationFeatureFlags!
+  materialId: ID!
+  printerId: ID!
+  printPriority: PrintPriority
+  optimizeOuterwall: Boolean!
+  enhanceSurfaceGloss: Boolean!
+  originalPrintInfo: PrintInfo
+  optimizedPrintInfo: PrintInfo
+  speedFactor: Float
+  qualityMeanDelta: Float
+  qualityMeanDeltaPcnt: Float
+  qualityStdDelta: Float
+  qualityStdDeltaPcnt: Float
+  qualityMeanImprovement: OptimizationImprovement
+  qualityStdImprovement: OptimizationImprovement
+  qualityImprovement: OptimizationImprovementResult
+  timeImprovement: OptimizationImprovementResult
+  suggestedFixes: [SuggestedFix!]!
+  updatedAt: DateTime!
+  insertedAt: DateTime!
+  gcode: GcodeV2!
+  material: Material!
+  printer: Printer!
+}
+
+"""An edge in a connection."""
+type InputProbeEdge {
+  """The item at the end of the edge"""
+  node: InputProbe!
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+"""A user-submitted suggestion for the L-FAM platform (legacy type)."""
+type Suggestion {
+  id: ID!
+  user: User
+  content: String!
+  insertedAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum StoreExperimentDecisionMode {
+  BASELINE
+  ASSIGNED
+  QA_PREVIEW
+}
+
+"""A paginated list of subscription add-ons."""
+type PaginatedSubscriptionAddOns {
+  """Total number of pages available."""
+  pages: Int!
+  pageInfo: PageInfo!
+  objects: [SubscriptionAddOn!]!
+}
+
+"""Stable confirmation identifiers used by mcp-public."""
+enum McpConfirmation {
+  INFILL_COMBINATION
+  REFERENCE_PRINTER
+  REFERENCE_MATERIAL
+}
+
+"""
+Input for updating the authenticated user's feature flag settings (V3).
+"""
+input UpdateFeatureFlagsV3 {
+  enableBridgeSpeedSmoothing: Boolean
+  enableOptimizeAboveBridge: Boolean
+  enableFanSpeedOptimization: Boolean
+  enableAlwaysUseDragonGpu: Boolean
+  enableApplyOptimumNozzleTemp: Boolean
+  enableFanSpeedRampUp: Boolean
+  enableKeepVerticalSupportInterface: Boolean
+  enableOptimizationForLayersUnableToReachTarget: Boolean
+  enableWarpageAnalysis: Boolean
 }

@@ -20,11 +20,11 @@ Section organization adapts the active website rewrite's `src/lib/docs-graphql.t
 
 Endpoint: https://api.helioadditive.com/graphql
 
-Retrieved UTC: 2026-12-14T10:46:36.769Z
+Retrieved UTC: 2026-12-21T04:20:39.733Z
 
-SDL SHA-256: b7ce6a67b0cfc168c441c367a8ac5d7adefc35bb3fe427d985a0363901209a7f
+SDL SHA-256: 906c6f0d4d0dc4f9ccf6705586fbcd7c418880921ff50d20d5acdd0edf870acc
 
-Coverage: 226 definitions; 1320 fields/input fields; 179 arguments.
+Coverage: 246 definitions; 1418 fields/input fields; 212 arguments.
 
 Root types: query=Query; mutation=Mutation; subscription=none.
 
@@ -59,6 +59,56 @@ Type: `String!`
 Aggregate counts across simulations, materials, and printers.
 
 Type: `Summary!`
+
+### Query.mcpRunArtifact
+
+Request one engineering export for an owned run. Requires private schema access.
+
+Type: `McpRunArtifact!`
+
+#### Query.mcpRunArtifact argument name
+
+Type: `String!`
+
+#### Query.mcpRunArtifact argument kind
+
+Type: `McpArtifactKind!`
+
+#### Query.mcpRunArtifact argument variant
+
+Type: `McpArtifactVariant!`
+
+#### Query.mcpRunArtifact argument layer
+
+Type: `Int`
+
+### Query.mcpRun
+
+Exact v0.16.3 get\_dragon\_run structured response, including legacy named runs.
+
+Type: `JSON!`
+
+#### Query.mcpRun argument name
+
+Type: `String!`
+
+### Query.mcpRunWithWarpingSummary
+
+Explicitly retrieve a run with Dragon's existing solver summary when finished and warping was enabled. Use mcpRun for status polling.
+
+Type: `JSON!`
+
+#### Query.mcpRunWithWarpingSummary argument name
+
+Type: `String!`
+
+### Query.mcpPlan
+
+Type: `McpPlan!`
+
+#### Query.mcpPlan argument name
+
+Type: `String!`
 
 ### Query.simulationFeedback
 
@@ -172,9 +222,29 @@ The unique identifier of the Optimization to retrieve.
 
 Type: `ID!`
 
+### Query.simulationByName
+
+Latest named standalone simulation owned by the current user, including terminal runs.
+
+Type: `Simulation!`
+
+#### Query.simulationByName argument name
+
+Type: `String!`
+
+### Query.optimizationByName
+
+Latest named optimization owned by the current user, including terminal runs.
+
+Type: `Optimization!`
+
+#### Query.optimizationByName argument name
+
+Type: `String!`
+
 ### Query.simulationDefaults
 
-Get default simulation settings for a G-code. Ported from Python \`get\_simulation\_defaults\`. The full implementation requires fetching gcode/printer data from external services to calculate thermal parameters based on printer chamber type and heated bed config. TODO: Fetch G-code from gcodes service to get \`printer\_id\` & \`platform\_temperature\`. TODO: Fetch printer from printers service to get \`chamber\_type\`, \`is\_heated\_bed\`, etc. TODO: Calculate \`stabilized\_air\_temperature\` from printer linear model or chamber type.
+Get default simulation settings for a G-code.
 
 Type: `SimulationSettings!`
 
@@ -202,6 +272,26 @@ Constant platform temperature (K, min: 0).
 
 Type: `Float`
 
+#### Query.simulationDefaults argument fromMcp
+
+Type: `Boolean!`
+
+Default: `false`
+
+#### Query.simulationDefaults argument environmentOverrideC
+
+MCP manual environment override in Celsius (inclusive 5–70). Only used with fromMcp.
+
+Type: `Float`
+
+#### Query.simulationDefaults argument forOptimization
+
+Set true for Enhance: actively heated chambers reject manual overrides.
+
+Type: `Boolean!`
+
+Default: `false`
+
 ### Query.optimizationDefaults
 
 Get default optimization settings for a G-code. Ported from the old production monolith's optimization default resolver.
@@ -214,6 +304,28 @@ The unique identifier of the G-Code for which to get default optimization settin
 
 Type: `ID!`
 
+#### Query.optimizationDefaults argument fromMcp
+
+Type: `Boolean!`
+
+Default: `false`
+
+#### Query.optimizationDefaults argument mcpContext
+
+Type: `McpDefaultsContextInput`
+
+#### Query.optimizationDefaults argument requestedLayers
+
+Type: `LayerRangeInput`
+
+#### Query.optimizationDefaults argument limitsMode
+
+Type: `McpLimitsMode`
+
+#### Query.optimizationDefaults argument printPriority
+
+Type: `PrintPriority`
+
 ### Query.defaultOptimizationSettings
 
 Get default optimization settings for a G-code (alias for \`optimizationDefaults\`). Exposed under the old API name so existing clients continue to work.
@@ -225,6 +337,28 @@ Type: `OptimizationSettings!`
 The unique identifier of the G-Code for which to get default optimization settings.
 
 Type: `ID!`
+
+#### Query.defaultOptimizationSettings argument fromMcp
+
+Type: `Boolean!`
+
+Default: `false`
+
+#### Query.defaultOptimizationSettings argument mcpContext
+
+Type: `McpDefaultsContextInput`
+
+#### Query.defaultOptimizationSettings argument requestedLayers
+
+Type: `LayerRangeInput`
+
+#### Query.defaultOptimizationSettings argument limitsMode
+
+Type: `McpLimitsMode`
+
+#### Query.defaultOptimizationSettings argument printPriority
+
+Type: `PrintPriority`
 
 ### Query.defaultSimulationSettings
 
@@ -255,6 +389,26 @@ Type: `Float`
 Constant platform temperature (K, min: 0).
 
 Type: `Float`
+
+#### Query.defaultSimulationSettings argument fromMcp
+
+Type: `Boolean!`
+
+Default: `false`
+
+#### Query.defaultSimulationSettings argument environmentOverrideC
+
+MCP manual environment override in Celsius (inclusive 5–70). Only used with fromMcp.
+
+Type: `Float`
+
+#### Query.defaultSimulationSettings argument forOptimization
+
+Set true for Enhance: actively heated chambers reject manual overrides.
+
+Type: `Boolean!`
+
+Default: `false`
 
 ### Query.thermalHistoryAsset
 
@@ -527,6 +681,12 @@ Type: `ID!`
 Return the country context that should be used for localized pricing previews.
 
 Type: `PricingContext!`
+
+### Query.publicPricingCatalog
+
+Baseline offers displayed on the public pricing page.
+
+Type: `PublicPricingCatalog!`
 
 ### Query.subscriptions
 
@@ -914,6 +1074,12 @@ Retrieve the currently authenticated user.
 
 Type: `User!`
 
+### Query.myPasskeys
+
+List the authenticated user's saved passkeys with only display metadata.
+
+Type: `[AccountPasskey!]!`
+
 ### Query.personalAccessTokens
 
 Retrieve the personal access tokens belonging to the authenticated user.
@@ -949,6 +1115,32 @@ Type: `Int`
 ## Mutations
 
 Root definition: `Mutation`
+
+### Mutation.saveMcpPlan
+
+Save source facts and choices without creating or launching a run.
+
+Type: `McpPlan!`
+
+#### Mutation.saveMcpPlan argument input
+
+Type: `SaveMcpPlanInput!`
+
+### Mutation.startMcpPlan
+
+Start a stored plan by owner-scoped identity. Requires Idempotency-Key on first start.
+
+Type: `McpRun!`
+
+#### Mutation.startMcpPlan argument name
+
+Type: `String!`
+
+#### Mutation.startMcpPlan argument confirm
+
+Type: `Boolean!`
+
+Default: `false`
 
 ### Mutation.createSimulation
 
@@ -999,6 +1191,26 @@ Type: `Boolean!`
 #### Mutation.stopSimulation argument id
 
 Type: `ID!`
+
+### Mutation.stopSimulationByName
+
+Stop the latest active simulation with this name owned by the current user.
+
+Type: `Boolean!`
+
+#### Mutation.stopSimulationByName argument name
+
+Type: `String!`
+
+### Mutation.stopOptimizationByName
+
+Stop the latest active optimization with this name owned by the current user.
+
+Type: `Boolean!`
+
+#### Mutation.stopOptimizationByName argument name
+
+Type: `String!`
 
 ### Mutation.stopOptimization
 
@@ -1276,6 +1488,20 @@ Type: `Slice!`
 
 Type: `CreateSliceInput!`
 
+### Mutation.renameMyPasskey
+
+Rename a saved passkey belonging to the authenticated user. A blank name clears the label.
+
+Type: `Boolean!`
+
+#### Mutation.renameMyPasskey argument id
+
+Type: `ID!`
+
+#### Mutation.renameMyPasskey argument displayName
+
+Type: `String!`
+
 ### Mutation.requestAccountDeletion
 
 Schedule deletion of the authenticated account.
@@ -1283,6 +1509,16 @@ Schedule deletion of the authenticated account.
 Type: `String!`
 
 #### Mutation.requestAccountDeletion argument confirmEmail
+
+Type: `String!`
+
+### Mutation.startSlicerTokenLink
+
+Link an anonymous slicer PAT to the authenticated registered account.
+
+Type: `SlicerTokenLinkResult!`
+
+#### Mutation.startSlicerTokenLink argument token
 
 Type: `String!`
 
@@ -1502,1245 +1738,49 @@ None in this schema.
 
 ## Objects
 
-### PrinterBrand
+### GcodeRestrictionInfo
 
-#### PrinterBrand.id
+#### GcodeRestrictionInfo.restriction
 
-Type: `ID!`
+Type: `GcodeRestriction!`
 
-#### PrinterBrand.name
+#### GcodeRestrictionInfo.description
 
 Type: `String!`
 
-#### PrinterBrand.logoUrl
+### OptimizedThermalIndexStatistics
 
-Type: `String`
-
-#### PrinterBrand.description
-
-Type: `String`
-
-#### PrinterBrand.insertedAt
-
-Type: `DateTime!`
-
-#### PrinterBrand.updatedAt
-
-Type: `DateTime!`
-
-### PaginatedSubscriptions
-
-A paginated list of Helio subscription plans.
-
-#### PaginatedSubscriptions.pages
-
-Total number of pages available.
-
-Type: `Int!`
-
-#### PaginatedSubscriptions.pageInfo
-
-Type: `PageInfo!`
-
-#### PaginatedSubscriptions.objects
-
-Type: `[HelioSubscription!]!`
-
-### SuggestedFix
-
-#### SuggestedFix.orderIndex
+#### OptimizedThermalIndexStatistics.optimizedThermalIndexCount
 
 Type: `Int`
 
-#### SuggestedFix.category
-
-Type: `SuggestedFixCategory!`
-
-#### SuggestedFix.fix
-
-Type: `String!`
-
-#### SuggestedFix.extraDetails
-
-Type: `[String!]!`
-
-### ResidualStrategySettings
-
-#### ResidualStrategySettings.strategy
-
-Type: `OptimizationResidualStrategy!`
-
-#### ResidualStrategySettings.exponentialPenaltyLow
-
-Type: `Float!`
-
-#### ResidualStrategySettings.exponentialPenaltyHigh
-
-Type: `Float!`
-
-### StoreExperimentAssignedPrice
-
-#### StoreExperimentAssignedPrice.mappingId
-
-Type: `ID!`
-
-#### StoreExperimentAssignedPrice.targetKind
-
-Type: `StoreExperimentPriceTargetKind!`
-
-#### StoreExperimentAssignedPrice.targetId
-
-Type: `ID!`
-
-#### StoreExperimentAssignedPrice.paddlePriceId
-
-Type: `String!`
-
-### UserAccountConsolidationStatusResponse
-
-#### UserAccountConsolidationStatusResponse.requestId
-
-Type: `String!`
-
-#### UserAccountConsolidationStatusResponse.consolidationId
-
-Type: `String!`
-
-#### UserAccountConsolidationStatusResponse.status
-
-Type: `UserAccountConsolidationStatus!`
-
-#### UserAccountConsolidationStatusResponse.user
-
-Type: `User`
-
-#### UserAccountConsolidationStatusResponse.error
-
-Type: `String`
-
-### FreeTrialCode
-
-A redeemable free trial code.
-
-#### FreeTrialCode.id
-
-Type: `ID!`
-
-#### FreeTrialCode.code
-
-Type: `String!`
-
-#### FreeTrialCode.isUsed
-
-Type: `Boolean!`
-
-#### FreeTrialCode.group
-
-Type: `FreeTrialCodeGroup!`
-
-#### FreeTrialCode.user
-
-Type: `User`
-
-#### FreeTrialCode.redeemedAt
-
-Type: `DateTime`
-
-#### FreeTrialCode.insertedAt
-
-Type: `DateTime!`
-
-#### FreeTrialCode.updatedAt
-
-Type: `DateTime!`
-
-### PaginatedNewsArticles
-
-A paginated list of news articles.
-
-#### PaginatedNewsArticles.pages
-
-Total number of pages available.
-
-Type: `Int!`
-
-#### PaginatedNewsArticles.pageInfo
-
-Type: `PageInfo!`
-
-#### PaginatedNewsArticles.objects
-
-Type: `[NewsArticle!]!`
-
-### ReductionStrategySettings
-
-#### ReductionStrategySettings.strategy
-
-Type: `OptimizationReductionStrategy!`
-
-#### ReductionStrategySettings.linearNodesLimit
-
-Type: `Int!`
-
-#### ReductionStrategySettings.autolinearDoCriticality
-
-Type: `Boolean!`
-
-#### ReductionStrategySettings.autolinearDoFitness
-
-Type: `Boolean!`
-
-#### ReductionStrategySettings.autolinearDoInterpolation
-
-Type: `Boolean!`
-
-#### ReductionStrategySettings.autolinearCriticalityMaxNodesDensity
-
-Type: `Float!`
-
-#### ReductionStrategySettings.autolinearCriticalityThreshold
-
-Type: `Float!`
-
-#### ReductionStrategySettings.autolinearFitnessMaxNodesDensity
-
-Type: `Float!`
-
-#### ReductionStrategySettings.autolinearFitnessThreshold
-
-Type: `Float!`
-
-#### ReductionStrategySettings.autolinearInterpolationLevels
-
-Type: `Int!`
-
-### Suggestion
-
-A user-submitted suggestion for the L-FAM platform (legacy type).
-
-#### Suggestion.id
-
-Type: `ID!`
-
-#### Suggestion.user
-
-Type: `User`
-
-#### Suggestion.content
-
-Type: `String!`
-
-#### Suggestion.insertedAt
-
-Type: `DateTime!`
-
-#### Suggestion.updatedAt
-
-Type: `DateTime!`
-
-### Slice
-
-#### Slice.id
-
-Type: `ID!`
-
-#### Slice.name
-
-User-editable display name; absent on older unnamed records.
-
-Type: `String`
-
-#### Slice.fileId
-
-Type: `ID`
-
-#### Slice.progress
-
-Overall completion percentage, from 0 through 100.
-
-Type: `Float!`
-
-#### Slice.status
-
-Terminal worker status. Null while the slice is queued or running.
-
-Type: `SliceJobStatus`
-
-#### Slice.plateProgress
-
-Completion percentage for the plate currently being sliced.
+#### OptimizedThermalIndexStatistics.optimizedThermalIndexMean
 
 Type: `Float`
 
-#### Slice.currentPlate
-
-Type: `Int`
-
-#### Slice.totalPlates
-
-Type: `Int`
-
-#### Slice.progressMessage
-
-Type: `String`
-
-#### Slice.progressStep
-
-Type: `String`
-
-#### Slice.durationMs
-
-End-to-end worker duration in milliseconds, encoded as a decimal 64-bit integer.
-
-Type: `String`
-
-#### Slice.userId
-
-Type: `ID!`
-
-#### Slice.insertedAt
-
-Type: `DateTime!`
-
-#### Slice.updatedAt
-
-Type: `DateTime!`
-
-#### Slice.issues
-
-Structured pre-dispatch issues. No plate jobs are created for these failures.
-
-Type: `[SlicingIssue!]!`
-
-#### Slice.slicingEngine
-
-Type: `SlicerEngine`
-
-#### Slice.inputType
-
-Type: `SliceInputType!`
-
-#### Slice.inputKey
-
-Type: `String!`
-
-#### Slice.plates
-
-Type: `[SlicePlate!]!`
-
-#### Slice.artifacts
-
-Generated files and diagnostic payloads published for this slice.
-
-Type: `[SliceArtifact!]!`
-
-### InputProbe
-
-#### InputProbe.id
-
-Type: `ID!`
-
-#### InputProbe.fileId
-
-Reusable file identifier for future slice requests.
-
-Type: `ID!`
-
-#### InputProbe.inputKey
-
-Type: `String!`
-
-#### InputProbe.userId
-
-Type: `ID!`
-
-#### InputProbe.status
-
-Type: `InputProbeStatus!`
-
-#### InputProbe.plates
-
-Positive number of plates discovered by inspection; absent before completion or on failure.
-
-Type: `Int`
-
-#### InputProbe.infoKey
-
-S3 key of native metadata JSON, including native error documents.
-
-Type: `String`
-
-#### InputProbe.durationMs
-
-Worker duration in milliseconds, encoded as a decimal 64-bit integer.
-
-Type: `String`
-
-#### InputProbe.errorCode
-
-Type: `String`
-
-#### InputProbe.errorString
-
-Type: `String`
-
-#### InputProbe.exitCode
-
-Type: `Int`
-
-#### InputProbe.signal
-
-Type: `Int`
-
-#### InputProbe.stderrTail
-
-Type: `String`
-
-#### InputProbe.insertedAt
-
-Type: `DateTime!`
-
-#### InputProbe.updatedAt
-
-Type: `DateTime!`
-
-#### InputProbe.infoDownloadUrl
-
-Short-lived authenticated URL for the native metadata JSON.
-
-Type: `String`
-
-### NewsArticleComment
-
-A comment on a news article.
-
-#### NewsArticleComment.id
-
-Type: `ID!`
-
-#### NewsArticleComment.commentMarkdown
-
-Type: `String!`
-
-#### NewsArticleComment.userId
-
-Type: `String`
-
-#### NewsArticleComment.user
-
-Type: `User`
-
-#### NewsArticleComment.insertedAt
-
-Type: `DateTime!`
-
-#### NewsArticleComment.updatedAt
-
-Type: `DateTime!`
-
-### SlicePlate
-
-#### SlicePlate.plateIndex
-
-Type: `Int!`
-
-#### SlicePlate.status
-
-Type: `PlateJobStatus!`
-
-#### SlicePlate.progress
-
-Type: `Float!`
-
-#### SlicePlate.errorString
-
-Type: `String`
-
-#### SlicePlate.returnCode
-
-Native result code, absent if the worker failed before producing a report.
-
-Type: `Int`
-
-#### SlicePlate.durationMs
-
-Type: `String`
-
-### AnonymousPatTokenResponse
-
-Returned by \`createAnonymousPatToken\`. The \`pat\` value is the plaintext token — show it once and do not store it.
-
-#### AnonymousPatTokenResponse.pat
-
-Type: `String!`
-
-### GcodeCustomFloat
-
-#### GcodeCustomFloat.floatType
-
-Type: `FloatType!`
-
-#### GcodeCustomFloat.isOverriden
-
-\`true\` when a client-supplied override constant is in effect.
-
-Type: `Boolean!`
-
-#### GcodeCustomFloat.value
+#### OptimizedThermalIndexStatistics.optimizedThermalIndexStd
 
 Type: `Float`
 
-### SettingsValidation
-
-#### SettingsValidation.valid
-
-Type: `Boolean!`
-
-#### SettingsValidation.issues
-
-Type: `[SlicingIssue!]!`
-
-### MaterialSummary
-
-#### MaterialSummary.count
-
-Type: `Int!`
-
-#### MaterialSummary.brands
-
-Type: `Int!`
-
-#### MaterialSummary.desktopMaterials
-
-Type: `Int!`
-
-#### MaterialSummary.lfamMaterials
-
-Type: `Int!`
-
-#### MaterialSummary.experimentalMaterials
-
-Type: `Int!`
-
-### InputProbeConnection
-
-#### InputProbeConnection.pageInfo
-
-Information to aid in pagination.
-
-Type: `PageInfo!`
-
-#### InputProbeConnection.edges
-
-A list of edges.
-
-Type: `[InputProbeEdge!]!`
-
-#### InputProbeConnection.nodes
-
-A list of nodes.
-
-Type: `[InputProbe!]!`
-
-### Summary
-
-#### Summary.simulationCount
-
-Type: `Int!`
-
-#### Summary.materialCount
-
-Type: `Int!`
-
-#### Summary.printerCount
-
-Type: `Int!`
-
-### GcodeErrorV2
-
-#### GcodeErrorV2.type
-
-Type: `GcodeError!`
-
-Directive: `@deprecated(reason: "Use errorCode instead.")`
-
-#### GcodeErrorV2.errorCode
-
-Type: `GcodeErrorCode!`
-
-#### GcodeErrorV2.line
-
-Type: `Int`
-
-#### GcodeErrorV2.received
-
-Type: `String`
-
-#### GcodeErrorV2.expected
-
-Type: `String`
-
-### SliceArtifact
-
-#### SliceArtifact.id
-
-Type: `ID!`
-
-#### SliceArtifact.kind
-
-Type: `SliceArtifactKind!`
-
-#### SliceArtifact.plateIndex
-
-Type: `Int`
-
-#### SliceArtifact.sizeBytes
-
-Object size in bytes, encoded as a decimal 64-bit integer.
-
-Type: `String!`
-
-#### SliceArtifact.sha256
-
-Type: `String!`
-
-#### SliceArtifact.state
-
-Type: `SliceArtifactState!`
-
-#### SliceArtifact.insertedAt
-
-Type: `DateTime!`
-
-#### SliceArtifact.updatedAt
-
-Type: `DateTime!`
-
-#### SliceArtifact.downloadUrl
-
-Short-lived authenticated URL. Null while the object is unavailable.
-
-Type: `String`
-
-### PaginatedUploadedFiles
-
-#### PaginatedUploadedFiles.page
-
-Type: `Int!`
-
-#### PaginatedUploadedFiles.pageSize
-
-Type: `Int!`
-
-#### PaginatedUploadedFiles.pageInfo
-
-Type: `SlicingPageInfo!`
-
-#### PaginatedUploadedFiles.objects
-
-Type: `[UploadedFile!]!`
-
-### PaginatedSimulations
-
-#### PaginatedSimulations.pages
-
-Type: `Int!`
-
-#### PaginatedSimulations.pageInfo
-
-Type: `PageInfo!`
-
-#### PaginatedSimulations.objects
-
-Type: `[Simulation!]!`
-
-### PaginatedFaqs
-
-Paginated list of FAQs.
-
-#### PaginatedFaqs.pages
-
-Total number of pages available.
-
-Type: `Int!`
-
-#### PaginatedFaqs.pageInfo
-
-Type: `PageInfo!`
-
-#### PaginatedFaqs.faqs
-
-Type: `[Faq!]!`
-
-### UploadedFile
-
-#### UploadedFile.id
-
-Type: `ID!`
-
-#### UploadedFile.name
-
-User-editable display name; independent of the stored object key.
-
-Type: `String`
-
-#### UploadedFile.inputType
-
-Type: `SliceInputType!`
-
-#### UploadedFile.inputKey
-
-Type: `String!`
-
-#### UploadedFile.inputVersionId
-
-Type: `String`
-
-#### UploadedFile.sha256
-
-Type: `String!`
-
-#### UploadedFile.probeId
-
-Type: `ID!`
-
-#### UploadedFile.insertedAt
-
-Type: `DateTime!`
-
-#### UploadedFile.probe
-
-Type: `InputProbe!`
-
-### VerifyUserEmailUpdateOtpResponse
-
-Response returned after verifying an email update OTP.
-
-#### VerifyUserEmailUpdateOtpResponse.success
-
-Type: `Boolean!`
-
-#### VerifyUserEmailUpdateOtpResponse.error
-
-Type: `String`
-
-#### VerifyUserEmailUpdateOtpResponse.user
-
-Type: `User`
-
-### PricingContext
-
-Country context used for localized pricing previews.
-
-#### PricingContext.countryCode
-
-Type: `String!`
-
-#### PricingContext.source
-
-Type: `String!`
-
-### OptimizationReductionStrategySettings
-
-Flat representation of reduction strategy settings as stored on an Optimization record. The field names use the \`optimizationReduction\*\` prefix to match the old API contract.
-
-#### OptimizationReductionStrategySettings.optimizationReductionStrategy
-
-Type: `OptimizationReductionStrategy`
-
-#### OptimizationReductionStrategySettings.optimizationReductionAutolinearDoCriticality
-
-Type: `Boolean`
-
-#### OptimizationReductionStrategySettings.optimizationReductionAutolinearDoFitness
-
-Type: `Boolean`
-
-#### OptimizationReductionStrategySettings.optimizationReductionAutolinearDoInterpolation
-
-Type: `Boolean`
-
-#### OptimizationReductionStrategySettings.optimizationReductionAutolinearCriticalityMaxNodesDensity
+#### OptimizedThermalIndexStatistics.optimizedThermalIndexMin
 
 Type: `Float`
 
-#### OptimizationReductionStrategySettings.optimizationReductionAutolinearCriticalityThreshold
+#### OptimizedThermalIndexStatistics.optimizedThermalIndex25
 
 Type: `Float`
 
-#### OptimizationReductionStrategySettings.optimizationReductionAutolinearFitnessMaxNodesDensity
+#### OptimizedThermalIndexStatistics.optimizedThermalIndex50
 
 Type: `Float`
 
-#### OptimizationReductionStrategySettings.optimizationReductionAutolinearFitnessThreshold
+#### OptimizedThermalIndexStatistics.optimizedThermalIndex75
 
 Type: `Float`
 
-#### OptimizationReductionStrategySettings.optimizationReductionAutolinearInterpolationLevels
-
-Type: `Int`
-
-#### OptimizationReductionStrategySettings.optimizationReductionLinearNodesLimit
-
-Type: `Int`
-
-### PresignedUrl
-
-#### PresignedUrl.mimeType
-
-MIME type inferred from the file extension.
-
-Type: `String!`
-
-#### PresignedUrl.url
-
-Presigned PUT URL for direct S3 upload.
-
-Type: `String!`
-
-#### PresignedUrl.key
-
-S3 object key — pass back when referencing the uploaded file.
-
-Type: `String!`
-
-### SlicerMachine
-
-#### SlicerMachine.id
-
-Type: `ID!`
-
-#### SlicerMachine.engine
-
-Type: `SlicerEngine!`
-
-#### SlicerMachine.name
-
-Type: `String!`
-
-#### SlicerMachine.path
-
-Type: `String!`
-
-#### SlicerMachine.vendor
-
-Type: `String!`
-
-#### SlicerMachine.settingId
-
-Type: `String`
-
-#### SlicerMachine.inherits
-
-Type: `String`
-
-#### SlicerMachine.printerModel
-
-Type: `String`
-
-#### SlicerMachine.printerVariant
-
-Type: `String`
-
-#### SlicerMachine.nozzleDiameterMm
+#### OptimizedThermalIndexStatistics.optimizedThermalIndexMax
 
 Type: `Float`
-
-#### SlicerMachine.defaultFilaments
-
-Type: `[String!]!`
-
-#### SlicerMachine.defaultProcess
-
-Type: `String`
-
-#### SlicerMachine.defaultFilamentIds
-
-IDs of same-engine selectable filament defaults, in native order.
-
-Type: `[ID!]!`
-
-#### SlicerMachine.defaultProcessId
-
-ID of the same-engine selectable process default, when available.
-
-Type: `ID`
-
-#### SlicerMachine.forSlicerVersion
-
-Type: `String!`
-
-### PaginatedEvents
-
-A paginated list of events.
-
-#### PaginatedEvents.pages
-
-Total number of pages available.
-
-Type: `Int!`
-
-#### PaginatedEvents.pageInfo
-
-Type: `PageInfo!`
-
-#### PaginatedEvents.objects
-
-Type: `[Event!]!`
-
-### FreeTrialCodeGroup
-
-A group of free trial codes associated with a subscription.
-
-#### FreeTrialCodeGroup.id
-
-Type: `ID!`
-
-#### FreeTrialCodeGroup.subscription
-
-Type: `HelioSubscription!`
-
-#### FreeTrialCodeGroup.company
-
-Type: `String!`
-
-#### FreeTrialCodeGroup.name
-
-Type: `String!`
-
-#### FreeTrialCodeGroup.expirationDate
-
-Type: `DateTime!`
-
-#### FreeTrialCodeGroup.quantityOfCodes
-
-Type: `Int!`
-
-#### FreeTrialCodeGroup.isExpired
-
-Type: `Boolean!`
-
-#### FreeTrialCodeGroup.insertedAt
-
-Type: `DateTime!`
-
-#### FreeTrialCodeGroup.updatedAt
-
-Type: `DateTime!`
-
-### SubscriptionCode
-
-A redeemed subscription code.
-
-#### SubscriptionCode.id
-
-Type: `ID!`
-
-#### SubscriptionCode.code
-
-Type: `String!`
-
-#### SubscriptionCode.isUsed
-
-Type: `Boolean!`
-
-#### SubscriptionCode.subscription
-
-Type: `HelioSubscription!`
-
-#### SubscriptionCode.user
-
-Type: `User`
-
-#### SubscriptionCode.redeemedAt
-
-Type: `DateTime`
-
-#### SubscriptionCode.insertedAt
-
-Type: `DateTime!`
-
-#### SubscriptionCode.updatedAt
-
-Type: `DateTime!`
-
-### PaddlePortalSessionResponse
-
-Response returned after creating a Paddle billing portal session.
-
-#### PaddlePortalSessionResponse.url
-
-The URL the user should be redirected to in order to manage their subscription in the Paddle billing portal.
-
-Type: `String!`
-
-#### PaddlePortalSessionResponse.error
-
-Error message if the portal session could not be created.
-
-Type: `String`
-
-### VerifyOtpResponse
-
-Response returned after verifying an OTP.
-
-#### VerifyOtpResponse.success
-
-Type: `Boolean!`
-
-#### VerifyOtpResponse.token
-
-Type: `String`
-
-#### VerifyOtpResponse.error
-
-Type: `String`
-
-#### VerifyOtpResponse.linkingEvent
-
-Type: `LinkingEventType`
-
-### PageInfo
-
-Pagination metadata.
-
-#### PageInfo.hasPreviousPage
-
-When paginating backwards, are there more items?
-
-Type: `Boolean!`
-
-#### PageInfo.hasNextPage
-
-When paginating forwards, are there more items?
-
-Type: `Boolean!`
-
-### InputProbeEdge
-
-An edge in a connection.
-
-#### InputProbeEdge.node
-
-The item at the end of the edge
-
-Type: `InputProbe!`
-
-#### InputProbeEdge.cursor
-
-A cursor for use in pagination
-
-Type: `String!`
-
-### SlicingPageInfo
-
-#### SlicingPageInfo.hasPreviousPage
-
-Type: `Boolean!`
-
-#### SlicingPageInfo.hasNextPage
-
-Type: `Boolean!`
-
-### MaterialBrand
-
-#### MaterialBrand.id
-
-Type: `ID!`
-
-#### MaterialBrand.name
-
-Type: `String!`
-
-#### MaterialBrand.logoUrl
-
-Type: `String`
-
-#### MaterialBrand.description
-
-Type: `String`
-
-#### MaterialBrand.insertedAt
-
-Type: `DateTime!`
-
-#### MaterialBrand.updatedAt
-
-Type: `DateTime!`
-
-### Material
-
-#### Material.id
-
-Type: `ID!`
-
-#### Material.name
-
-Type: `String!`
-
-#### Material.brand
-
-Type: `MaterialBrand!`
-
-#### Material.alternativeNames
-
-Type: `AlternativeMaterialNames!`
-
-#### Material.description
-
-Type: `String`
-
-#### Material.insertedAt
-
-Type: `DateTime!`
-
-#### Material.updatedAt
-
-Type: `DateTime!`
-
-#### Material.density
-
-Type: `Float!`
-
-#### Material.capacity
-
-Type: `Float!`
-
-#### Material.conductivityX
-
-Type: `Float!`
-
-#### Material.conductivityY
-
-Type: `Float`
-
-#### Material.conductivityZ
-
-Type: `Float`
-
-#### Material.emissivity
-
-Type: `Float!`
-
-#### Material.dryingTimeHours
-
-Type: `Float`
-
-#### Material.heatedChamberRequirement
-
-Type: `HeatedChamberRequirement`
-
-#### Material.applicationAreas
-
-Type: `[ApplicationArea!]!`
-
-#### Material.feedstock
-
-Type: `Feedstock!`
-
-#### Material.emailToBuy
-
-Type: `String`
-
-#### Material.tg
-
-Glass transition temperature (in Kelvin)
-
-Type: `Float!`
-
-#### Material.maxExtrusionTemp
-
-Maximum extrusion temperature (in Kelvin)
-
-Type: `Float`
-
-#### Material.minExtrusionTemp
-
-Minimum extrusion temperature (in Kelvin)
-
-Type: `Float`
-
-#### Material.dryingTemp
-
-Drying temperature (in Kelvin)
-
-Type: `Float`
-
-#### Material.bedTempMin
-
-Minimum bed temperature (in Kelvin)
-
-Type: `Float`
-
-#### Material.bedTempMax
-
-Maximum bed temperature (in Kelvin)
-
-Type: `Float`
-
-### LayerRange
-
-#### LayerRange.fromLayer
-
-Type: `Int!`
-
-#### LayerRange.toLayer
-
-Type: `Int!`
-
-### OptimizationResidualStrategySettings
-
-Flat representation of residual strategy settings as stored on an Optimization record.
-
-#### OptimizationResidualStrategySettings.optimizationResidualStrategy
-
-Type: `OptimizationResidualStrategy`
-
-#### OptimizationResidualStrategySettings.optimizationResidualExponentialPenaltyLow
-
-Type: `Float`
-
-#### OptimizationResidualStrategySettings.optimizationResidualExponentialPenaltyHigh
-
-Type: `Float`
-
-### PaginatedGcodes
-
-#### PaginatedGcodes.pages
-
-Total number of pages for the current page size.
-
-Type: `Int!`
-
-#### PaginatedGcodes.pageInfo
-
-Type: `PageInfo!`
-
-#### PaginatedGcodes.objects
-
-Type: `[GcodeV2!]!`
-
-### PrintInfo
-
-#### PrintInfo.printOutcome
-
-Type: `PrintOutcome!`
-
-#### PrintInfo.printOutcomeDescription
-
-Type: `String!`
-
-#### PrintInfo.temperatureDirection
-
-Type: `TemperatureDirection!`
-
-#### PrintInfo.temperatureDirectionDescription
-
-Type: `String!`
-
-#### PrintInfo.caveats
-
-Type: `[Caveat!]!`
 
 ### SubscriptionAddOn
 
@@ -2824,683 +1864,81 @@ Associated subscriptions.
 
 Type: `[HelioSubscription!]!`
 
-### OptimizationSettings
+### InputProbe
 
-#### OptimizationSettings.minVelocity
-
-Type: `Float!`
-
-#### OptimizationSettings.maxVelocity
-
-Type: `Float!`
-
-#### OptimizationSettings.minVelocityIncrement
-
-Type: `Float!`
-
-#### OptimizationSettings.minExtruderFlowRate
-
-Type: `Float!`
-
-#### OptimizationSettings.maxExtruderFlowRate
-
-Type: `Float!`
-
-#### OptimizationSettings.tolerance
-
-Type: `Float!`
-
-#### OptimizationSettings.maxIterations
-
-Type: `Int!`
-
-#### OptimizationSettings.nNodes
-
-Type: `Int!`
-
-#### OptimizationSettings.optimizeOuterwall
-
-Type: `Boolean!`
-
-#### OptimizationSettings.optimizer
-
-Type: `Optimizer!`
-
-#### OptimizationSettings.reductionStrategySettings
-
-Type: `ReductionStrategySettings!`
-
-#### OptimizationSettings.residualStrategySettings
-
-Type: `ResidualStrategySettings!`
-
-#### OptimizationSettings.layersToOptimize
-
-Type: `[LayerRange!]!`
-
-### OptimizationFeatureFlags
-
-#### OptimizationFeatureFlags.warpageAnalysisWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.bridgeSpeedSmoothingWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.aboveBridgeOptimizationWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.fanSpeedOptimizationWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.gpuWasUsed
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.coreAssetsOnlyExportWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.optimumNozzleTemperatureCapWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.fanSpeedRampUpWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.verticalSupportInterfacePreservationWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.elementsActiveRangeWasEnabled
-
-Type: `Boolean!`
-
-#### OptimizationFeatureFlags.optimizationForLayersUnableToReachTargetWasEnabled
-
-Type: `Boolean!`
-
-### GcodeRestrictionInfo
-
-#### GcodeRestrictionInfo.restriction
-
-Type: `GcodeRestriction!`
-
-#### GcodeRestrictionInfo.description
-
-Type: `String!`
-
-### GcodeMaterialInfo
-
-A material assigned to a multi-material G-code.
-
-#### GcodeMaterialInfo.materialId
-
-Material identifier.
+#### InputProbe.id
 
 Type: `ID!`
 
-#### GcodeMaterialInfo.name
+#### InputProbe.fileId
 
-Optional display name provided at upload time.
-
-Type: `String`
-
-#### GcodeMaterialInfo.slotIndex
-
-Printer slot index for this material.
-
-Type: `Int!`
-
-#### GcodeMaterialInfo.nozzleIndex
-
-Printer nozzle index for this material.
-
-Type: `Int!`
-
-#### GcodeMaterialInfo.material
-
-The full material resolved from materialId.
-
-Type: `Material!`
-
-### GcodeV3
-
-A multi-material G-code.
-
-#### GcodeV3.id
+Reusable file identifier for future slice requests.
 
 Type: `ID!`
 
-#### GcodeV3.name
+#### InputProbe.inputKey
 
 Type: `String!`
 
-#### GcodeV3.status
+#### InputProbe.userId
 
-Type: `GcodeStatus!`
+Type: `ID!`
 
-#### GcodeV3.progress
+#### InputProbe.status
 
-Type: `Float!`
+Type: `InputProbeStatus!`
 
-#### GcodeV3.sizeKb
+#### InputProbe.plates
 
-Type: `Float`
-
-#### GcodeV3.height
-
-Type: `Float`
-
-#### GcodeV3.width
-
-Type: `Float`
-
-#### GcodeV3.depth
-
-Type: `Float`
-
-#### GcodeV3.weight
-
-Type: `Float`
-
-#### GcodeV3.platformTemperature
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.nozzleTemperatureMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.nozzleTemperatureMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.gcodeKey
-
-Uploaded G-code object key. Use \`gcodeUrl\` for a download URL.
-
-Type: `String`
-
-#### GcodeV3.roadWidthMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.roadWidthMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.layerHeightMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.layerHeightMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.speedMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.speedMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.fanSpeedMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.fanSpeedMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV3.numberOfLayers
+Positive number of plates discovered by inspection; absent before completion or on failure.
 
 Type: `Int`
 
-#### GcodeV3.slicer
+#### InputProbe.infoKey
 
-Type: `Slicer`
+S3 key of native metadata JSON, including native error documents.
 
-#### GcodeV3.flowRatio
+Type: `String`
 
-Type: `Float`
+#### InputProbe.durationMs
 
-#### GcodeV3.overrideGcodeParams
+Worker duration in milliseconds, encoded as a decimal 64-bit integer.
 
-Type: `OverrideGcodeParams`
+Type: `String`
 
-#### GcodeV3.isSingleShell
+#### InputProbe.errorCode
 
-Type: `Boolean!`
+Type: `String`
 
-#### GcodeV3.maxFlowRate
+#### InputProbe.errorString
 
-Type: `Float`
+Type: `String`
 
-#### GcodeV3.layerHeightMode
+#### InputProbe.exitCode
 
-Type: `Float`
+Type: `Int`
 
-#### GcodeV3.lineWidthMode
+#### InputProbe.signal
 
-Type: `Float`
+Type: `Int`
 
-#### GcodeV3.restrictions
+#### InputProbe.stderrTail
 
-Type: `[GcodeRestriction!]`
+Type: `String`
 
-#### GcodeV3.restrictionsV2
-
-Type: `[GcodeRestrictionInfo!]!`
-
-#### GcodeV3.errors
-
-Type: `[GcodeError!]`
-
-Directive: `@deprecated(reason: "Use errorsV2 instead.")`
-
-#### GcodeV3.errorsV2
-
-Type: `[GcodeErrorV2!]`
-
-#### GcodeV3.materialId
-
-Type: `ID!`
-
-#### GcodeV3.printerId
-
-Type: `ID!`
-
-#### GcodeV3.materials
-
-Materials associated with this G-code.
-
-Type: `[GcodeMaterialInfo!]!`
-
-#### GcodeV3.insertedAt
+#### InputProbe.insertedAt
 
 Type: `DateTime!`
 
-#### GcodeV3.updatedAt
+#### InputProbe.updatedAt
 
 Type: `DateTime!`
 
-#### GcodeV3.gcodeUrl
+#### InputProbe.infoDownloadUrl
 
-One-hour download URL for the G-code file.
-
-Type: `String!`
-
-#### GcodeV3.material
-
-The primary material for this G-code (resolved from materialId). For multi-material G-codes this is the first material in the materials list.
-
-Type: `Material!`
-
-### AlternativeMaterialNames
-
-#### AlternativeMaterialNames.bambustudio
+Short-lived authenticated URL for the native metadata JSON.
 
 Type: `String`
-
-#### AlternativeMaterialNames.prusaslicer
-
-Type: `String`
-
-#### AlternativeMaterialNames.curaslicer
-
-Type: `String`
-
-#### AlternativeMaterialNames.crealityprint
-
-Type: `String`
-
-### AlternativePrinterNames
-
-#### AlternativePrinterNames.bambustudio
-
-Type: `String`
-
-#### AlternativePrinterNames.prusaslicer
-
-Type: `String`
-
-#### AlternativePrinterNames.curaslicer
-
-Type: `String`
-
-#### AlternativePrinterNames.crealityprint
-
-Type: `String`
-
-### SliceArtifactConnection
-
-#### SliceArtifactConnection.pageInfo
-
-Information to aid in pagination.
-
-Type: `PageInfo!`
-
-#### SliceArtifactConnection.edges
-
-A list of edges.
-
-Type: `[SliceArtifactEdge!]!`
-
-#### SliceArtifactConnection.nodes
-
-A list of nodes.
-
-Type: `[SliceArtifact!]!`
-
-### GcodeTiming
-
-#### GcodeTiming.id
-
-Type: `ID!`
-
-#### GcodeTiming.identity
-
-Type: `String!`
-
-#### GcodeTiming.slicingEngine
-
-Type: `SlicerEngine!`
-
-#### GcodeTiming.printerVendorBbl
-
-Type: `Boolean`
-
-#### GcodeTiming.status
-
-Type: `GcodeTimingStatus!`
-
-#### GcodeTiming.originalSha256
-
-Type: `String!`
-
-#### GcodeTiming.optimizedSha256
-
-Type: `String!`
-
-#### GcodeTiming.engineRevision
-
-Type: `String`
-
-#### GcodeTiming.originalSeconds
-
-Type: `Float`
-
-#### GcodeTiming.optimizedSeconds
-
-Type: `Float`
-
-#### GcodeTiming.deltaSeconds
-
-Optimized minus original seconds. Positive means longer; negative means shorter.
-
-Type: `Float`
-
-#### GcodeTiming.durationMs
-
-Worker elapsed milliseconds as a decimal 64-bit integer, not print time.
-
-Type: `String`
-
-#### GcodeTiming.errorCode
-
-Type: `String`
-
-#### GcodeTiming.errorString
-
-Type: `String`
-
-#### GcodeTiming.insertedAt
-
-Type: `DateTime!`
-
-#### GcodeTiming.updatedAt
-
-Type: `DateTime!`
-
-### SlicerProcess
-
-#### SlicerProcess.id
-
-Type: `ID!`
-
-#### SlicerProcess.engine
-
-Type: `SlicerEngine!`
-
-#### SlicerProcess.name
-
-Type: `String!`
-
-#### SlicerProcess.path
-
-Type: `String!`
-
-#### SlicerProcess.vendor
-
-Type: `String!`
-
-#### SlicerProcess.settingId
-
-Type: `String`
-
-#### SlicerProcess.inherits
-
-Type: `String`
-
-#### SlicerProcess.description
-
-Type: `String`
-
-#### SlicerProcess.compatibleMachines
-
-Type: `[String!]!`
-
-#### SlicerProcess.forSlicerVersion
-
-Type: `String!`
-
-### PaginatedSlices
-
-#### PaginatedSlices.page
-
-Type: `Int!`
-
-#### PaginatedSlices.pageSize
-
-Type: `Int!`
-
-#### PaginatedSlices.pageInfo
-
-Type: `SlicingPageInfo!`
-
-#### PaginatedSlices.objects
-
-Type: `[Slice!]!`
-
-### SimulationFeedback
-
-#### SimulationFeedback.id
-
-Type: `ID!`
-
-#### SimulationFeedback.simulationId
-
-Type: `ID!`
-
-#### SimulationFeedback.rating
-
-Type: `Float!`
-
-#### SimulationFeedback.comment
-
-Type: `String`
-
-### Printer
-
-#### Printer.id
-
-Type: `ID!`
-
-#### Printer.name
-
-Type: `String!`
-
-#### Printer.brand
-
-Type: `PrinterBrand!`
-
-#### Printer.alternativeNames
-
-Type: `AlternativePrinterNames!`
-
-#### Printer.isBambuSupported
-
-Type: `Boolean!`
-
-#### Printer.insertedAt
-
-Type: `DateTime!`
-
-#### Printer.updatedAt
-
-Type: `DateTime!`
-
-#### Printer.nozzleDiameter
-
-Type: `Float!`
-
-#### Printer.heatedBed
-
-Type: `Boolean!`
-
-#### Printer.heatedChamber
-
-Type: `Boolean!`
-
-#### Printer.maxExtruderFlowRate
-
-Type: `Float!`
-
-#### Printer.minExtruderFlowRate
-
-Type: `Float!`
-
-#### Printer.minHardwarePrintSpeed
-
-Type: `Float!`
-
-#### Printer.maxHardwarePrintSpeed
-
-Type: `Float!`
-
-#### Printer.chamberType
-
-Type: `ChamberType!`
-
-#### Printer.numberOfNozzles
-
-Type: `Int!`
-
-#### Printer.nNodes
-
-Type: `Int!`
-
-#### Printer.maxHardwareExtrusionTemp
-
-Maximum hardware extrusion temperature (in Kelvin)
-
-Type: `Float!`
-
-#### Printer.minHardwareExtrusionTemp
-
-Minimum hardware extrusion temperature (in Kelvin)
-
-Type: `Float!`
-
-### VerifyUserEmailUpdateOtpV2Response
-
-#### VerifyUserEmailUpdateOtpV2Response.success
-
-Type: `Boolean!`
-
-#### VerifyUserEmailUpdateOtpV2Response.error
-
-Type: `String`
-
-#### VerifyUserEmailUpdateOtpV2Response.user
-
-Type: `User`
-
-#### VerifyUserEmailUpdateOtpV2Response.outcome
-
-Type: `UserEmailUpdateOutcome`
-
-#### VerifyUserEmailUpdateOtpV2Response.requestId
-
-Type: `String!`
-
-#### VerifyUserEmailUpdateOtpV2Response.consolidationId
-
-Type: `String`
-
-#### VerifyUserEmailUpdateOtpV2Response.consolidationStatus
-
-Type: `UserAccountConsolidationStatus`
-
-### SliceConnection
-
-#### SliceConnection.pageInfo
-
-Information to aid in pagination.
-
-Type: `PageInfo!`
-
-#### SliceConnection.edges
-
-A list of edges.
-
-Type: `[SliceEdge!]!`
-
-#### SliceConnection.nodes
-
-A list of nodes.
-
-Type: `[Slice!]!`
-
-### PersonalAccessToken
-
-A personal access token belonging to a user. Note: the raw token value is never exposed here — only the prefix.
-
-#### PersonalAccessToken.id
-
-Type: `ID!`
-
-#### PersonalAccessToken.name
-
-Type: `String!`
-
-#### PersonalAccessToken.prefix
-
-Type: `String!`
-
-#### PersonalAccessToken.expiresOn
-
-Type: `DateTime!`
-
-#### PersonalAccessToken.insertedAt
-
-Type: `DateTime!`
 
 ### PaginatedMaterials
 
@@ -3516,113 +1954,31 @@ Type: `PageInfo!`
 
 Type: `[Material!]!`
 
-### Event
+### PrinterBrand
 
-An upcoming or past industry event.
-
-#### Event.id
+#### PrinterBrand.id
 
 Type: `ID!`
 
-#### Event.name
+#### PrinterBrand.name
 
 Type: `String!`
 
-#### Event.location
+#### PrinterBrand.logoUrl
 
-Type: `String!`
+Type: `String`
 
-#### Event.startDate
+#### PrinterBrand.description
+
+Type: `String`
+
+#### PrinterBrand.insertedAt
 
 Type: `DateTime!`
 
-#### Event.endDate
+#### PrinterBrand.updatedAt
 
 Type: `DateTime!`
-
-#### Event.link
-
-Type: `String`
-
-#### Event.isUpcoming
-
-Type: `Boolean!`
-
-#### Event.insertedAt
-
-Type: `DateTime!`
-
-#### Event.updatedAt
-
-Type: `DateTime!`
-
-### PaginatedGcodesV3
-
-#### PaginatedGcodesV3.pages
-
-Total number of pages for the current page size.
-
-Type: `Int!`
-
-#### PaginatedGcodesV3.pageInfo
-
-Type: `PageInfo!`
-
-#### PaginatedGcodesV3.objects
-
-Type: `[GcodeV3!]!`
-
-### Faq
-
-A single FAQ entry.
-
-#### Faq.id
-
-Type: `ID!`
-
-#### Faq.category
-
-Type: `FaqCategory!`
-
-#### Faq.insertedAt
-
-Type: `DateTime!`
-
-#### Faq.updatedAt
-
-Type: `DateTime!`
-
-#### Faq.question
-
-Type: `String`
-
-#### Faq.answer
-
-Type: `String`
-
-#### Faq.questionEnUs
-
-Type: `String`
-
-Directive: `@deprecated(reason: "Use question with Accept-Language: en instead.")`
-
-#### Faq.questionZhCn
-
-Type: `String`
-
-Directive: `@deprecated(reason: "Use question with Accept-Language: zh-CN instead.")`
-
-#### Faq.answerEnUs
-
-Type: `String`
-
-Directive: `@deprecated(reason: "Use answer with Accept-Language: en instead.")`
-
-#### Faq.answerZhCn
-
-Type: `String`
-
-Directive: `@deprecated(reason: "Use answer with Accept-Language: zh-CN instead.")`
 
 ### StoreExperimentDecision
 
@@ -3654,369 +2010,21 @@ Type: `PublicStoreExperimentKind`
 
 Type: `[StoreExperimentAssignedPrice!]!`
 
-### PrinterSummary
+### PaginatedGcodesV3
 
-#### PrinterSummary.count
+#### PaginatedGcodesV3.pages
+
+Total number of pages for the current page size.
 
 Type: `Int!`
 
-### GcodeV2
-
-A single-material G-code.
-
-#### GcodeV2.id
-
-Type: `ID!`
-
-#### GcodeV2.name
-
-Type: `String!`
-
-#### GcodeV2.status
-
-Type: `GcodeStatus!`
-
-#### GcodeV2.progress
-
-Type: `Float!`
-
-#### GcodeV2.sizeKb
-
-Type: `Float`
-
-#### GcodeV2.height
-
-Type: `Float`
-
-#### GcodeV2.width
-
-Type: `Float`
-
-#### GcodeV2.depth
-
-Type: `Float`
-
-#### GcodeV2.weight
-
-Type: `Float`
-
-#### GcodeV2.platformTemperature
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.nozzleTemperatureMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.nozzleTemperatureMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.gcodeKey
-
-Uploaded G-code object key. Use \`gcodeUrl\` for a download URL.
-
-Type: `String`
-
-#### GcodeV2.roadWidthMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.roadWidthMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.layerHeightMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.layerHeightMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.speedMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.speedMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.fanSpeedMin
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.fanSpeedMax
-
-Type: `GcodeCustomFloat`
-
-#### GcodeV2.numberOfLayers
-
-Type: `Int`
-
-#### GcodeV2.slicer
-
-Type: `Slicer`
-
-#### GcodeV2.flowRatio
-
-Type: `Float`
-
-#### GcodeV2.overrideGcodeParams
-
-Type: `OverrideGcodeParams`
-
-#### GcodeV2.isSingleShell
-
-Type: `Boolean!`
-
-#### GcodeV2.maxFlowRate
-
-Type: `Float`
-
-#### GcodeV2.layerHeightMode
-
-Type: `Float`
-
-#### GcodeV2.lineWidthMode
-
-Type: `Float`
-
-#### GcodeV2.restrictions
-
-Type: `[GcodeRestriction!]`
-
-#### GcodeV2.restrictionsV2
-
-Type: `[GcodeRestrictionInfo!]!`
-
-#### GcodeV2.errors
-
-Type: `[GcodeError!]`
-
-Directive: `@deprecated(reason: "Use errorsV2 instead.")`
-
-#### GcodeV2.errorsV2
-
-Type: `[GcodeErrorV2!]`
-
-#### GcodeV2.materialId
-
-Type: `ID!`
-
-#### GcodeV2.printerId
-
-Type: `ID!`
-
-#### GcodeV2.insertedAt
-
-Type: `DateTime!`
-
-#### GcodeV2.updatedAt
-
-Type: `DateTime!`
-
-#### GcodeV2.gcodeUrl
-
-One-hour download URL for the G-code file.
-
-Type: `String!`
-
-#### GcodeV2.material
-
-Type: `Material!`
-
-Directive: `@deprecated(reason: "Use GcodeV3 with the materials field for multi-material support.")`
-
-#### GcodeV2.printer
-
-Type: `Printer!`
-
-### NewsArticleFeedback
-
-Feedback (reaction) from a user on a news article.
-
-#### NewsArticleFeedback.id
-
-Type: `ID!`
-
-#### NewsArticleFeedback.userId
-
-Type: `String!`
-
-#### NewsArticleFeedback.user
-
-Type: `User`
-
-#### NewsArticleFeedback.isLike
-
-Type: `Boolean!`
-
-#### NewsArticleFeedback.isNotImportant
-
-Type: `Boolean!`
-
-#### NewsArticleFeedback.isNiceToHave
-
-Type: `Boolean!`
-
-#### NewsArticleFeedback.isImportant
-
-Type: `Boolean!`
-
-#### NewsArticleFeedback.isCritical
-
-Type: `Boolean!`
-
-#### NewsArticleFeedback.insertedAt
-
-Type: `DateTime!`
-
-#### NewsArticleFeedback.updatedAt
-
-Type: `DateTime!`
-
-### SliceArtifactEdge
-
-An edge in a connection.
-
-#### SliceArtifactEdge.node
-
-The item at the end of the edge
-
-Type: `SliceArtifact!`
-
-#### SliceArtifactEdge.cursor
-
-A cursor for use in pagination
-
-Type: `String!`
-
-### PaginatedTransactionHistories
-
-A paginated list of transaction history records.
-
-#### PaginatedTransactionHistories.pages
-
-Type: `Int!`
-
-#### PaginatedTransactionHistories.pageInfo
+#### PaginatedGcodesV3.pageInfo
 
 Type: `PageInfo!`
 
-#### PaginatedTransactionHistories.objects
+#### PaginatedGcodesV3.objects
 
-Type: `[TransactionHistory!]!`
-
-### UploadedFileEdge
-
-An edge in a connection.
-
-#### UploadedFileEdge.node
-
-The item at the end of the edge
-
-Type: `UploadedFile!`
-
-#### UploadedFileEdge.cursor
-
-A cursor for use in pagination
-
-Type: `String!`
-
-### GcodeTimingEdge
-
-An edge in a connection.
-
-#### GcodeTimingEdge.node
-
-The item at the end of the edge
-
-Type: `GcodeTiming!`
-
-#### GcodeTimingEdge.cursor
-
-A cursor for use in pagination
-
-Type: `String!`
-
-### PaginatedPrinters
-
-#### PaginatedPrinters.pages
-
-Type: `Int!`
-
-#### PaginatedPrinters.pageInfo
-
-Type: `PageInfo!`
-
-#### PaginatedPrinters.objects
-
-Type: `[Printer!]!`
-
-### Login
-
-A historical login record for a user.
-
-#### Login.id
-
-Type: `ID!`
-
-#### Login.loginType
-
-Type: `LoginType!`
-
-#### Login.upUsername
-
-Type: `String`
-
-#### Login.upPassword
-
-Type: `String`
-
-#### Login.auth0UserId
-
-Type: `String`
-
-#### Login.auth0Email
-
-Type: `String`
-
-#### Login.auth0EmailVerified
-
-Type: `Boolean`
-
-#### Login.ipAddress
-
-Type: `String`
-
-#### Login.userAgent
-
-Type: `String`
-
-#### Login.insertedAt
-
-Type: `DateTime!`
-
-### GcodeTimingConnection
-
-#### GcodeTimingConnection.pageInfo
-
-Information to aid in pagination.
-
-Type: `PageInfo!`
-
-#### GcodeTimingConnection.edges
-
-A list of edges.
-
-Type: `[GcodeTimingEdge!]!`
-
-#### GcodeTimingConnection.nodes
-
-A list of nodes.
-
-Type: `[GcodeTiming!]!`
+Type: `[GcodeV3!]!`
 
 ### HelioSubscription
 
@@ -4074,259 +2082,95 @@ Type: `DateTime!`
 
 Type: `DateTime!`
 
-### UploadedFileConnection
+### Login
 
-#### UploadedFileConnection.pageInfo
+A historical login record for a user.
 
-Information to aid in pagination.
-
-Type: `PageInfo!`
-
-#### UploadedFileConnection.edges
-
-A list of edges.
-
-Type: `[UploadedFileEdge!]!`
-
-#### UploadedFileConnection.nodes
-
-A list of nodes.
-
-Type: `[UploadedFile!]!`
-
-### OverrideGcodeParams
-
-Overrides applied to the G-code. Temperatures are in Celsius; lengths are in millimetres.
-
-#### OverrideGcodeParams.overrideConstantNozzleTemperature
-
-Type: `Float`
-
-#### OverrideGcodeParams.overrideConstantLayerHeight
-
-Type: `Float`
-
-#### OverrideGcodeParams.overrideConstantRoadWidth
-
-Type: `Float`
-
-#### OverrideGcodeParams.overrideConstantPlatformTemperature
-
-Type: `Float`
-
-### Caveat
-
-#### Caveat.caveatType
-
-Type: `CaveatType!`
-
-#### Caveat.description
-
-Type: `String!`
-
-### ThermalIndexStatistics
-
-#### ThermalIndexStatistics.thermalIndexCount
-
-Type: `Int`
-
-#### ThermalIndexStatistics.thermalIndexMean
-
-Type: `Float`
-
-#### ThermalIndexStatistics.thermalIndexStd
-
-Type: `Float`
-
-#### ThermalIndexStatistics.thermalIndexMin
-
-Type: `Float`
-
-#### ThermalIndexStatistics.thermalIndex25
-
-Type: `Float`
-
-#### ThermalIndexStatistics.thermalIndex50
-
-Type: `Float`
-
-#### ThermalIndexStatistics.thermalIndex75
-
-Type: `Float`
-
-#### ThermalIndexStatistics.thermalIndexMax
-
-Type: `Float`
-
-### RecordStoreExperimentEventPayload
-
-#### RecordStoreExperimentEventPayload.eventId
+#### Login.id
 
 Type: `ID!`
 
-#### RecordStoreExperimentEventPayload.recorded
+#### Login.loginType
 
-Type: `Boolean!`
+Type: `LoginType!`
 
-### SendUserEmailUpdateOtpV2Response
-
-#### SendUserEmailUpdateOtpV2Response.success
-
-Type: `Boolean!`
-
-#### SendUserEmailUpdateOtpV2Response.message
-
-Type: `String!`
-
-#### SendUserEmailUpdateOtpV2Response.messageId
+#### Login.upUsername
 
 Type: `String`
 
-#### SendUserEmailUpdateOtpV2Response.error
+#### Login.upPassword
 
 Type: `String`
 
-#### SendUserEmailUpdateOtpV2Response.action
-
-Type: `UserEmailUpdateAction`
-
-#### SendUserEmailUpdateOtpV2Response.requestId
+#### Login.auth0UserId
 
 Type: `String`
 
-### PaginatedSubscriptionAddOns
+#### Login.auth0Email
 
-A paginated list of subscription add-ons.
+Type: `String`
 
-#### PaginatedSubscriptionAddOns.pages
+#### Login.auth0EmailVerified
 
-Total number of pages available.
+Type: `Boolean`
+
+#### Login.ipAddress
+
+Type: `String`
+
+#### Login.userAgent
+
+Type: `String`
+
+#### Login.insertedAt
+
+Type: `DateTime!`
+
+### PaginatedUploadedFiles
+
+#### PaginatedUploadedFiles.page
 
 Type: `Int!`
 
-#### PaginatedSubscriptionAddOns.pageInfo
+#### PaginatedUploadedFiles.pageSize
 
-Type: `PageInfo!`
+Type: `Int!`
 
-#### PaginatedSubscriptionAddOns.objects
+#### PaginatedUploadedFiles.pageInfo
 
-Type: `[SubscriptionAddOn!]!`
+Type: `SlicingPageInfo!`
 
-### SimulationSettings
+#### PaginatedUploadedFiles.objects
 
-#### SimulationSettings.airTemperatureAboveBuildPlate
+Type: `[UploadedFile!]!`
 
-Type: `Float!`
+### AnonymousPatTokenResponse
 
-#### SimulationSettings.temperatureStabilizationHeight
+Returned by \`createAnonymousPatToken\`. The \`pat\` value is the plaintext token — show it once and do not store it.
 
-Type: `Float!`
-
-#### SimulationSettings.stabilizedAirTemperature
-
-Type: `Float!`
-
-#### SimulationSettings.constantFanSpeed
-
-Type: `Float`
-
-#### SimulationSettings.constantPlatformTemperature
-
-Type: `Float`
-
-#### SimulationSettings.constantNozzleTemperature
-
-Type: `Float`
-
-#### SimulationSettings.temperatureHistoryDatapointsPerElement
-
-Type: `Int`
-
-#### SimulationSettings.temperatureHistoryLengthMultiplier
-
-Type: `Int`
-
-### PrintPriorityOption
-
-#### PrintPriorityOption.value
-
-Type: `PrintPriority!`
-
-#### PrintPriorityOption.label
+#### AnonymousPatTokenResponse.pat
 
 Type: `String!`
 
-#### PrintPriorityOption.description
+### VerifyOtpResponse
 
-Type: `String!`
+Response returned after verifying an OTP.
 
-#### PrintPriorityOption.isAvailable
+#### VerifyOtpResponse.success
 
 Type: `Boolean!`
 
-### SlicingIssue
-
-#### SlicingIssue.code
-
-Type: `String!`
-
-#### SlicingIssue.field
+#### VerifyOtpResponse.token
 
 Type: `String`
 
-#### SlicingIssue.message
+#### VerifyOtpResponse.error
 
-Type: `String!`
+Type: `String`
 
-#### SlicingIssue.action
+#### VerifyOtpResponse.linkingEvent
 
-Stable action identifier; clients can explain it in the user's language.
-
-Type: `String!`
-
-### SimulationAsset
-
-#### SimulationAsset.assetType
-
-Type: `SimulationAssetType!`
-
-#### SimulationAsset.url
-
-Type: `String!`
-
-### OptimizedThermalIndexStatistics
-
-#### OptimizedThermalIndexStatistics.optimizedThermalIndexCount
-
-Type: `Int`
-
-#### OptimizedThermalIndexStatistics.optimizedThermalIndexMean
-
-Type: `Float`
-
-#### OptimizedThermalIndexStatistics.optimizedThermalIndexStd
-
-Type: `Float`
-
-#### OptimizedThermalIndexStatistics.optimizedThermalIndexMin
-
-Type: `Float`
-
-#### OptimizedThermalIndexStatistics.optimizedThermalIndex25
-
-Type: `Float`
-
-#### OptimizedThermalIndexStatistics.optimizedThermalIndex50
-
-Type: `Float`
-
-#### OptimizedThermalIndexStatistics.optimizedThermalIndex75
-
-Type: `Float`
-
-#### OptimizedThermalIndexStatistics.optimizedThermalIndexMax
-
-Type: `Float`
+Type: `LinkingEventType`
 
 ### User
 
@@ -4512,159 +2356,653 @@ Type: `String`
 
 Type: `[Login!]!`
 
-### Simulation
+### ThermalIndexStatistics
 
-#### Simulation.id
+#### ThermalIndexStatistics.thermalIndexCount
 
-Type: `ID!`
+Type: `Int`
 
-#### Simulation.name
+#### ThermalIndexStatistics.thermalIndexMean
+
+Type: `Float`
+
+#### ThermalIndexStatistics.thermalIndexStd
+
+Type: `Float`
+
+#### ThermalIndexStatistics.thermalIndexMin
+
+Type: `Float`
+
+#### ThermalIndexStatistics.thermalIndex25
+
+Type: `Float`
+
+#### ThermalIndexStatistics.thermalIndex50
+
+Type: `Float`
+
+#### ThermalIndexStatistics.thermalIndex75
+
+Type: `Float`
+
+#### ThermalIndexStatistics.thermalIndexMax
+
+Type: `Float`
+
+### PublicPricingCatalog
+
+#### PublicPricingCatalog.subscriptions
+
+Type: `[PublicPricingOffer!]!`
+
+#### PublicPricingCatalog.addOns
+
+Type: `[PublicPricingOffer!]!`
+
+### CreatePatTokenResponse
+
+Response returned after creating a new personal access token. The \`token\` field contains the full plaintext token and is only ever returned once — subsequent fetches will only expose the prefix.
+
+#### CreatePatTokenResponse.name
 
 Type: `String!`
 
-#### Simulation.progress
+#### CreatePatTokenResponse.token
+
+Type: `String!`
+
+#### CreatePatTokenResponse.expiresOn
+
+Type: `DateTime!`
+
+#### CreatePatTokenResponse.personalAccessToken
+
+Type: `PersonalAccessToken!`
+
+### Summary
+
+#### Summary.simulationCount
+
+Type: `Int!`
+
+#### Summary.materialCount
+
+Type: `Int!`
+
+#### Summary.printerCount
+
+Type: `Int!`
+
+### PresignedUrl
+
+#### PresignedUrl.mimeType
+
+MIME type inferred from the file extension.
+
+Type: `String!`
+
+#### PresignedUrl.url
+
+Presigned PUT URL for direct S3 upload.
+
+Type: `String!`
+
+#### PresignedUrl.key
+
+S3 object key — pass back when referencing the uploaded file.
+
+Type: `String!`
+
+### UploadedFile
+
+#### UploadedFile.id
+
+Type: `ID!`
+
+#### UploadedFile.name
+
+User-editable display name; independent of the stored object key.
+
+Type: `String`
+
+#### UploadedFile.inputType
+
+Type: `SliceInputType!`
+
+#### UploadedFile.inputKey
+
+Type: `String!`
+
+#### UploadedFile.inputVersionId
+
+Type: `String`
+
+#### UploadedFile.sha256
+
+Type: `String!`
+
+#### UploadedFile.probeId
+
+Type: `ID!`
+
+#### UploadedFile.insertedAt
+
+Type: `DateTime!`
+
+#### UploadedFile.probe
+
+Type: `InputProbe!`
+
+### McpRun
+
+Stable receipt. Fetch current run details through the existing run queries.
+
+#### McpRun.name
+
+Type: `String!`
+
+#### McpRun.operation
+
+Type: `McpOperation!`
+
+#### McpRun.runId
+
+Type: `ID!`
+
+### Faq
+
+A single FAQ entry.
+
+#### Faq.id
+
+Type: `ID!`
+
+#### Faq.category
+
+Type: `FaqCategory!`
+
+#### Faq.insertedAt
+
+Type: `DateTime!`
+
+#### Faq.updatedAt
+
+Type: `DateTime!`
+
+#### Faq.question
+
+Type: `String`
+
+#### Faq.answer
+
+Type: `String`
+
+#### Faq.questionEnUs
+
+Type: `String`
+
+Directive: `@deprecated(reason: "Use question with Accept-Language: en instead.")`
+
+#### Faq.questionZhCn
+
+Type: `String`
+
+Directive: `@deprecated(reason: "Use question with Accept-Language: zh-CN instead.")`
+
+#### Faq.answerEnUs
+
+Type: `String`
+
+Directive: `@deprecated(reason: "Use answer with Accept-Language: en instead.")`
+
+#### Faq.answerZhCn
+
+Type: `String`
+
+Directive: `@deprecated(reason: "Use answer with Accept-Language: zh-CN instead.")`
+
+### OptimizationReductionStrategySettings
+
+Flat representation of reduction strategy settings as stored on an Optimization record. The field names use the \`optimizationReduction\*\` prefix to match the old API contract.
+
+#### OptimizationReductionStrategySettings.optimizationReductionStrategy
+
+Type: `OptimizationReductionStrategy`
+
+#### OptimizationReductionStrategySettings.optimizationReductionAutolinearDoCriticality
+
+Type: `Boolean`
+
+#### OptimizationReductionStrategySettings.optimizationReductionAutolinearDoFitness
+
+Type: `Boolean`
+
+#### OptimizationReductionStrategySettings.optimizationReductionAutolinearDoInterpolation
+
+Type: `Boolean`
+
+#### OptimizationReductionStrategySettings.optimizationReductionAutolinearCriticalityMaxNodesDensity
+
+Type: `Float`
+
+#### OptimizationReductionStrategySettings.optimizationReductionAutolinearCriticalityThreshold
+
+Type: `Float`
+
+#### OptimizationReductionStrategySettings.optimizationReductionAutolinearFitnessMaxNodesDensity
+
+Type: `Float`
+
+#### OptimizationReductionStrategySettings.optimizationReductionAutolinearFitnessThreshold
+
+Type: `Float`
+
+#### OptimizationReductionStrategySettings.optimizationReductionAutolinearInterpolationLevels
+
+Type: `Int`
+
+#### OptimizationReductionStrategySettings.optimizationReductionLinearNodesLimit
+
+Type: `Int`
+
+### GcodeV2
+
+A single-material G-code.
+
+#### GcodeV2.id
+
+Type: `ID!`
+
+#### GcodeV2.name
+
+Type: `String!`
+
+#### GcodeV2.status
+
+Type: `GcodeStatus!`
+
+#### GcodeV2.progress
 
 Type: `Float!`
 
-#### Simulation.status
-
-Type: `SimulationStatus!`
-
-#### Simulation.meshUrl
-
-Type: `SimulationAsset`
-
-#### Simulation.meshExtraUrl
-
-Extra mesh asset URL. Access is granted only to select individuals.
-
-Type: `SimulationAsset`
-
-#### Simulation.reportJsonUrl
-
-Type: `String`
-
-#### Simulation.thermalIndexGcodeUrl
-
-Type: `String`
-
-#### Simulation.overviewImageUrl
-
-Presigned GET URL for the overview image generated by dragon-postprocess. \`None\` while the postprocessor is still running or has not produced an image.
-
-Type: `String`
-
-#### Simulation.estimatedSimulationDurationSeconds
+#### GcodeV2.sizeKb
 
 Type: `Float`
 
-#### Simulation.simulationSettings
-
-Type: `SimulationSettings!`
-
-#### Simulation.thermalIndexStatistics
-
-Type: `ThermalIndexStatistics!`
-
-#### Simulation.featureFlagsUsed
-
-Type: `SimulationFeatureFlags!`
-
-#### Simulation.materialId
-
-Type: `ID!`
-
-#### Simulation.printerId
-
-Type: `ID!`
-
-#### Simulation.printInfo
-
-Type: `PrintInfo`
-
-#### Simulation.speedFactor
+#### GcodeV2.height
 
 Type: `Float`
 
-#### Simulation.suggestedFixes
+#### GcodeV2.width
 
-Type: `[SuggestedFix!]!`
+Type: `Float`
 
-#### Simulation.updatedAt
+#### GcodeV2.depth
+
+Type: `Float`
+
+#### GcodeV2.weight
+
+Type: `Float`
+
+#### GcodeV2.platformTemperature
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.nozzleTemperatureMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.nozzleTemperatureMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.gcodeKey
+
+Uploaded G-code object key. Use \`gcodeUrl\` for a download URL.
+
+Type: `String`
+
+#### GcodeV2.roadWidthMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.roadWidthMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.layerHeightMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.layerHeightMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.speedMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.speedMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.fanSpeedMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.fanSpeedMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV2.numberOfLayers
+
+Type: `Int`
+
+#### GcodeV2.slicer
+
+Type: `Slicer`
+
+#### GcodeV2.flowRatio
+
+Type: `Float`
+
+#### GcodeV2.overrideGcodeParams
+
+Type: `OverrideGcodeParams`
+
+#### GcodeV2.isSingleShell
+
+Type: `Boolean!`
+
+#### GcodeV2.maxFlowRate
+
+Type: `Float`
+
+#### GcodeV2.layerHeightMode
+
+Type: `Float`
+
+#### GcodeV2.lineWidthMode
+
+Type: `Float`
+
+#### GcodeV2.restrictions
+
+Type: `[GcodeRestriction!]`
+
+#### GcodeV2.restrictionsV2
+
+Type: `[GcodeRestrictionInfo!]!`
+
+#### GcodeV2.errors
+
+Type: `[GcodeError!]`
+
+Directive: `@deprecated(reason: "Use errorsV2 instead.")`
+
+#### GcodeV2.errorsV2
+
+Type: `[GcodeErrorV2!]`
+
+#### GcodeV2.materialId
+
+Type: `ID!`
+
+#### GcodeV2.printerId
+
+Type: `ID!`
+
+#### GcodeV2.insertedAt
 
 Type: `DateTime!`
 
-#### Simulation.insertedAt
+#### GcodeV2.updatedAt
 
 Type: `DateTime!`
 
-#### Simulation.gcode
+#### GcodeV2.gcodeUrl
 
-Type: `GcodeV2!`
+One-hour download URL for the G-code file.
 
-#### Simulation.material
+Type: `String!`
+
+#### GcodeV2.material
 
 Type: `Material!`
 
-#### Simulation.printer
+Directive: `@deprecated(reason: "Use GcodeV3 with the materials field for multi-material support.")`
+
+#### GcodeV2.printer
 
 Type: `Printer!`
 
-### SimulationFeatureFlags
+### AccountPasskey
 
-#### SimulationFeatureFlags.warpageAnalysisWasEnabled
+#### AccountPasskey.id
 
-Type: `Boolean!`
+Type: `ID!`
 
-#### SimulationFeatureFlags.bridgeSpeedSmoothingWasEnabled
+#### AccountPasskey.displayName
 
-Type: `Boolean!`
+Type: `String`
 
-#### SimulationFeatureFlags.aboveBridgeOptimizationWasEnabled
+#### AccountPasskey.createdAt
 
-Type: `Boolean!`
+Type: `DateTime!`
 
-#### SimulationFeatureFlags.fanSpeedOptimizationWasEnabled
+#### AccountPasskey.lastUsedAt
 
-Type: `Boolean!`
+Type: `DateTime`
 
-#### SimulationFeatureFlags.gpuWasUsed
+### ReductionStrategySettings
 
-Type: `Boolean!`
+#### ReductionStrategySettings.strategy
 
-#### SimulationFeatureFlags.coreAssetsOnlyExportWasEnabled
+Type: `OptimizationReductionStrategy!`
 
-Type: `Boolean!`
+#### ReductionStrategySettings.linearNodesLimit
 
-#### SimulationFeatureFlags.optimumNozzleTemperatureCapWasEnabled
+Type: `Int!`
 
-Type: `Boolean!`
-
-#### SimulationFeatureFlags.fanSpeedRampUpWasEnabled
+#### ReductionStrategySettings.autolinearDoCriticality
 
 Type: `Boolean!`
 
-#### SimulationFeatureFlags.verticalSupportInterfacePreservationWasEnabled
+#### ReductionStrategySettings.autolinearDoFitness
 
 Type: `Boolean!`
 
-#### SimulationFeatureFlags.elementsActiveRangeWasEnabled
+#### ReductionStrategySettings.autolinearDoInterpolation
 
 Type: `Boolean!`
 
-#### SimulationFeatureFlags.optimizationForLayersUnableToReachTargetWasEnabled
+#### ReductionStrategySettings.autolinearCriticalityMaxNodesDensity
 
-Type: `Boolean!`
+Type: `Float!`
 
-### OptimizationImprovementResult
+#### ReductionStrategySettings.autolinearCriticalityThreshold
 
-#### OptimizationImprovementResult.improvement
+Type: `Float!`
 
-Type: `OptimizationImprovement!`
+#### ReductionStrategySettings.autolinearFitnessMaxNodesDensity
 
-#### OptimizationImprovementResult.description
+Type: `Float!`
+
+#### ReductionStrategySettings.autolinearFitnessThreshold
+
+Type: `Float!`
+
+#### ReductionStrategySettings.autolinearInterpolationLevels
+
+Type: `Int!`
+
+### PaginatedGcodes
+
+#### PaginatedGcodes.pages
+
+Total number of pages for the current page size.
+
+Type: `Int!`
+
+#### PaginatedGcodes.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedGcodes.objects
+
+Type: `[GcodeV2!]!`
+
+### Printer
+
+#### Printer.id
+
+Type: `ID!`
+
+#### Printer.name
 
 Type: `String!`
+
+#### Printer.brand
+
+Type: `PrinterBrand!`
+
+#### Printer.alternativeNames
+
+Type: `AlternativePrinterNames!`
+
+#### Printer.isBambuSupported
+
+Type: `Boolean!`
+
+#### Printer.insertedAt
+
+Type: `DateTime!`
+
+#### Printer.updatedAt
+
+Type: `DateTime!`
+
+#### Printer.nozzleDiameter
+
+Type: `Float!`
+
+#### Printer.heatedBed
+
+Type: `Boolean!`
+
+#### Printer.heatedChamber
+
+Type: `Boolean!`
+
+#### Printer.maxExtruderFlowRate
+
+Type: `Float!`
+
+#### Printer.minExtruderFlowRate
+
+Type: `Float!`
+
+#### Printer.minHardwarePrintSpeed
+
+Type: `Float!`
+
+#### Printer.maxHardwarePrintSpeed
+
+Type: `Float!`
+
+#### Printer.chamberType
+
+Type: `ChamberType!`
+
+#### Printer.numberOfNozzles
+
+Type: `Int!`
+
+#### Printer.nNodes
+
+Type: `Int!`
+
+#### Printer.maxHardwareExtrusionTemp
+
+Maximum hardware extrusion temperature (in Kelvin)
+
+Type: `Float!`
+
+#### Printer.minHardwareExtrusionTemp
+
+Minimum hardware extrusion temperature (in Kelvin)
+
+Type: `Float!`
+
+### SimulationFeedback
+
+#### SimulationFeedback.id
+
+Type: `ID!`
+
+#### SimulationFeedback.simulationId
+
+Type: `ID!`
+
+#### SimulationFeedback.rating
+
+Type: `Float!`
+
+#### SimulationFeedback.comment
+
+Type: `String`
+
+### LayerRange
+
+#### LayerRange.fromLayer
+
+Type: `Int!`
+
+#### LayerRange.toLayer
+
+Type: `Int!`
+
+### Event
+
+An upcoming or past industry event.
+
+#### Event.id
+
+Type: `ID!`
+
+#### Event.name
+
+Type: `String!`
+
+#### Event.location
+
+Type: `String!`
+
+#### Event.startDate
+
+Type: `DateTime!`
+
+#### Event.endDate
+
+Type: `DateTime!`
+
+#### Event.link
+
+Type: `String`
+
+#### Event.isUpcoming
+
+Type: `Boolean!`
+
+#### Event.insertedAt
+
+Type: `DateTime!`
+
+#### Event.updatedAt
+
+Type: `DateTime!`
 
 ### Gcode
 
@@ -4802,43 +3140,865 @@ Type: `DateTime!`
 
 Type: `String!`
 
-### SlicerFilament
+### PageInfo
 
-#### SlicerFilament.id
+Pagination metadata.
 
-Type: `ID!`
+#### PageInfo.hasPreviousPage
 
-#### SlicerFilament.engine
+When paginating backwards, are there more items?
 
-Type: `SlicerEngine!`
+Type: `Boolean!`
 
-#### SlicerFilament.name
+#### PageInfo.hasNextPage
+
+When paginating forwards, are there more items?
+
+Type: `Boolean!`
+
+### McpRunArtifact
+
+#### McpRunArtifact.identity
 
 Type: `String!`
 
-#### SlicerFilament.path
+#### McpRunArtifact.operation
 
-Type: `String!`
+Type: `McpOperation!`
 
-#### SlicerFilament.vendor
+#### McpRunArtifact.status
 
-Type: `String!`
+Type: `McpArtifactStatus!`
 
-#### SlicerFilament.settingId
+#### McpRunArtifact.url
 
 Type: `String`
 
-#### SlicerFilament.inherits
+### SuggestedFix
 
-Type: `String`
+#### SuggestedFix.orderIndex
 
-#### SlicerFilament.compatibleMachines
+Type: `Int`
+
+#### SuggestedFix.category
+
+Type: `SuggestedFixCategory!`
+
+#### SuggestedFix.fix
+
+Type: `String!`
+
+#### SuggestedFix.extraDetails
 
 Type: `[String!]!`
 
-#### SlicerFilament.forSlicerVersion
+### SimulationSettings
+
+#### SimulationSettings.requiredConfirmations
+
+Type: `[McpConfirmation!]!`
+
+#### SimulationSettings.warnings
+
+Type: `[String!]!`
+
+#### SimulationSettings.airTemperatureAboveBuildPlate
+
+Type: `Float!`
+
+#### SimulationSettings.temperatureStabilizationHeight
+
+Type: `Float!`
+
+#### SimulationSettings.stabilizedAirTemperature
+
+Type: `Float!`
+
+#### SimulationSettings.constantFanSpeed
+
+Type: `Float`
+
+#### SimulationSettings.constantPlatformTemperature
+
+Type: `Float`
+
+#### SimulationSettings.constantNozzleTemperature
+
+Type: `Float`
+
+#### SimulationSettings.temperatureHistoryDatapointsPerElement
+
+Type: `Int`
+
+#### SimulationSettings.temperatureHistoryLengthMultiplier
+
+Type: `Int`
+
+### SlicePlate
+
+#### SlicePlate.plateIndex
+
+Type: `Int!`
+
+#### SlicePlate.status
+
+Type: `PlateJobStatus!`
+
+#### SlicePlate.progress
+
+Type: `Float!`
+
+#### SlicePlate.errorString
+
+Type: `String`
+
+#### SlicePlate.returnCode
+
+Native result code, absent if the worker failed before producing a report.
+
+Type: `Int`
+
+#### SlicePlate.durationMs
+
+Type: `String`
+
+### SlicerProcess
+
+#### SlicerProcess.id
+
+Type: `ID!`
+
+#### SlicerProcess.engine
+
+Type: `SlicerEngine!`
+
+#### SlicerProcess.name
 
 Type: `String!`
+
+#### SlicerProcess.path
+
+Type: `String!`
+
+#### SlicerProcess.vendor
+
+Type: `String!`
+
+#### SlicerProcess.settingId
+
+Type: `String`
+
+#### SlicerProcess.inherits
+
+Type: `String`
+
+#### SlicerProcess.description
+
+Type: `String`
+
+#### SlicerProcess.compatibleMachines
+
+Type: `[String!]!`
+
+#### SlicerProcess.forSlicerVersion
+
+Type: `String!`
+
+### PaginatedTransactionHistories
+
+A paginated list of transaction history records.
+
+#### PaginatedTransactionHistories.pages
+
+Type: `Int!`
+
+#### PaginatedTransactionHistories.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedTransactionHistories.objects
+
+Type: `[TransactionHistory!]!`
+
+### SubscriptionCode
+
+A redeemed subscription code.
+
+#### SubscriptionCode.id
+
+Type: `ID!`
+
+#### SubscriptionCode.code
+
+Type: `String!`
+
+#### SubscriptionCode.isUsed
+
+Type: `Boolean!`
+
+#### SubscriptionCode.subscription
+
+Type: `HelioSubscription!`
+
+#### SubscriptionCode.user
+
+Type: `User`
+
+#### SubscriptionCode.redeemedAt
+
+Type: `DateTime`
+
+#### SubscriptionCode.insertedAt
+
+Type: `DateTime!`
+
+#### SubscriptionCode.updatedAt
+
+Type: `DateTime!`
+
+### SliceArtifact
+
+#### SliceArtifact.id
+
+Type: `ID!`
+
+#### SliceArtifact.kind
+
+Type: `SliceArtifactKind!`
+
+#### SliceArtifact.plateIndex
+
+Type: `Int`
+
+#### SliceArtifact.sizeBytes
+
+Object size in bytes, encoded as a decimal 64-bit integer.
+
+Type: `String!`
+
+#### SliceArtifact.sha256
+
+Type: `String!`
+
+#### SliceArtifact.state
+
+Type: `SliceArtifactState!`
+
+#### SliceArtifact.insertedAt
+
+Type: `DateTime!`
+
+#### SliceArtifact.updatedAt
+
+Type: `DateTime!`
+
+#### SliceArtifact.downloadUrl
+
+Short-lived authenticated URL. Null while the object is unavailable.
+
+Type: `String`
+
+### PersonalAccessToken
+
+A personal access token belonging to a user. Note: the raw token value is never exposed here — only the prefix.
+
+#### PersonalAccessToken.id
+
+Type: `ID!`
+
+#### PersonalAccessToken.name
+
+Type: `String!`
+
+#### PersonalAccessToken.prefix
+
+Type: `String!`
+
+#### PersonalAccessToken.expiresOn
+
+Type: `DateTime!`
+
+#### PersonalAccessToken.insertedAt
+
+Type: `DateTime!`
+
+### MaterialBrand
+
+#### MaterialBrand.id
+
+Type: `ID!`
+
+#### MaterialBrand.name
+
+Type: `String!`
+
+#### MaterialBrand.logoUrl
+
+Type: `String`
+
+#### MaterialBrand.description
+
+Type: `String`
+
+#### MaterialBrand.insertedAt
+
+Type: `DateTime!`
+
+#### MaterialBrand.updatedAt
+
+Type: `DateTime!`
+
+### FreeTrialCode
+
+A redeemable free trial code.
+
+#### FreeTrialCode.id
+
+Type: `ID!`
+
+#### FreeTrialCode.code
+
+Type: `String!`
+
+#### FreeTrialCode.isUsed
+
+Type: `Boolean!`
+
+#### FreeTrialCode.group
+
+Type: `FreeTrialCodeGroup!`
+
+#### FreeTrialCode.user
+
+Type: `User`
+
+#### FreeTrialCode.redeemedAt
+
+Type: `DateTime`
+
+#### FreeTrialCode.insertedAt
+
+Type: `DateTime!`
+
+#### FreeTrialCode.updatedAt
+
+Type: `DateTime!`
+
+### FreeTrialClaim
+
+A record of a user claiming their free trial.
+
+#### FreeTrialClaim.id
+
+Type: `ID!`
+
+#### FreeTrialClaim.userId
+
+Type: `String!`
+
+#### FreeTrialClaim.claimedEmail
+
+Type: `String`
+
+#### FreeTrialClaim.startsAt
+
+Type: `DateTime!`
+
+#### FreeTrialClaim.claimedAt
+
+Type: `DateTime!`
+
+#### FreeTrialClaim.endsAt
+
+Type: `DateTime!`
+
+#### FreeTrialClaim.cooldownUntil
+
+Type: `DateTime`
+
+#### FreeTrialClaim.source
+
+Type: `String!`
+
+#### FreeTrialClaim.convertedToPaid
+
+Type: `Boolean!`
+
+#### FreeTrialClaim.convertedAt
+
+Type: `DateTime`
+
+#### FreeTrialClaim.isActive
+
+Type: `Boolean!`
+
+#### FreeTrialClaim.retiredAt
+
+Type: `DateTime`
+
+#### FreeTrialClaim.retirementReason
+
+Type: `FreeTrialClaimRetirementReason`
+
+#### FreeTrialClaim.retiredByConsolidationId
+
+Type: `String`
+
+#### FreeTrialClaim.retiredToUserId
+
+Type: `String`
+
+#### FreeTrialClaim.retiredTrialQuotaToExclude
+
+Type: `Int!`
+
+#### FreeTrialClaim.insertedAt
+
+Type: `DateTime!`
+
+#### FreeTrialClaim.updatedAt
+
+Type: `DateTime!`
+
+### SendOtpResponse
+
+Response returned after requesting an OTP be sent.
+
+#### SendOtpResponse.success
+
+Type: `Boolean!`
+
+#### SendOtpResponse.message
+
+Type: `String!`
+
+#### SendOtpResponse.messageId
+
+Type: `String`
+
+#### SendOtpResponse.error
+
+Type: `String`
+
+### PaginatedNewsArticles
+
+A paginated list of news articles.
+
+#### PaginatedNewsArticles.pages
+
+Total number of pages available.
+
+Type: `Int!`
+
+#### PaginatedNewsArticles.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedNewsArticles.objects
+
+Type: `[NewsArticle!]!`
+
+### PrintPriorityOption
+
+#### PrintPriorityOption.value
+
+Type: `PrintPriority!`
+
+#### PrintPriorityOption.label
+
+Type: `String!`
+
+#### PrintPriorityOption.description
+
+Type: `String!`
+
+#### PrintPriorityOption.isAvailable
+
+Type: `Boolean!`
+
+### OptimizationResidualStrategySettings
+
+Flat representation of residual strategy settings as stored on an Optimization record.
+
+#### OptimizationResidualStrategySettings.optimizationResidualStrategy
+
+Type: `OptimizationResidualStrategy`
+
+#### OptimizationResidualStrategySettings.optimizationResidualExponentialPenaltyLow
+
+Type: `Float`
+
+#### OptimizationResidualStrategySettings.optimizationResidualExponentialPenaltyHigh
+
+Type: `Float`
+
+### Caveat
+
+#### Caveat.caveatType
+
+Type: `CaveatType!`
+
+#### Caveat.description
+
+Type: `String!`
+
+### InputProbeConnection
+
+#### InputProbeConnection.pageInfo
+
+Information to aid in pagination.
+
+Type: `PageInfo!`
+
+#### InputProbeConnection.edges
+
+A list of edges.
+
+Type: `[InputProbeEdge!]!`
+
+#### InputProbeConnection.nodes
+
+A list of nodes.
+
+Type: `[InputProbe!]!`
+
+### GcodeTimingConnection
+
+#### GcodeTimingConnection.pageInfo
+
+Information to aid in pagination.
+
+Type: `PageInfo!`
+
+#### GcodeTimingConnection.edges
+
+A list of edges.
+
+Type: `[GcodeTimingEdge!]!`
+
+#### GcodeTimingConnection.nodes
+
+A list of nodes.
+
+Type: `[GcodeTiming!]!`
+
+### SlicingPageInfo
+
+#### SlicingPageInfo.hasPreviousPage
+
+Type: `Boolean!`
+
+#### SlicingPageInfo.hasNextPage
+
+Type: `Boolean!`
+
+### UploadedFileConnection
+
+#### UploadedFileConnection.pageInfo
+
+Information to aid in pagination.
+
+Type: `PageInfo!`
+
+#### UploadedFileConnection.edges
+
+A list of edges.
+
+Type: `[UploadedFileEdge!]!`
+
+#### UploadedFileConnection.nodes
+
+A list of nodes.
+
+Type: `[UploadedFile!]!`
+
+### SendUserEmailUpdateOtpV2Response
+
+#### SendUserEmailUpdateOtpV2Response.success
+
+Type: `Boolean!`
+
+#### SendUserEmailUpdateOtpV2Response.message
+
+Type: `String!`
+
+#### SendUserEmailUpdateOtpV2Response.messageId
+
+Type: `String`
+
+#### SendUserEmailUpdateOtpV2Response.error
+
+Type: `String`
+
+#### SendUserEmailUpdateOtpV2Response.action
+
+Type: `UserEmailUpdateAction`
+
+#### SendUserEmailUpdateOtpV2Response.requestId
+
+Type: `String`
+
+### RecordStoreExperimentEventPayload
+
+#### RecordStoreExperimentEventPayload.eventId
+
+Type: `ID!`
+
+#### RecordStoreExperimentEventPayload.recorded
+
+Type: `Boolean!`
+
+### PublicPricingOffer
+
+#### PublicPricingOffer.id
+
+Type: `ID!`
+
+#### PublicPricingOffer.name
+
+Type: `String!`
+
+#### PublicPricingOffer.category
+
+Type: `String!`
+
+#### PublicPricingOffer.price
+
+Type: `String!`
+
+#### PublicPricingOffer.paddlePriceId
+
+Type: `String`
+
+#### PublicPricingOffer.features
+
+Type: `[String!]!`
+
+#### PublicPricingOffer.disclaimers
+
+Type: `[String!]!`
+
+#### PublicPricingOffer.button
+
+Type: `String`
+
+### SliceConnection
+
+#### SliceConnection.pageInfo
+
+Information to aid in pagination.
+
+Type: `PageInfo!`
+
+#### SliceConnection.edges
+
+A list of edges.
+
+Type: `[SliceEdge!]!`
+
+#### SliceConnection.nodes
+
+A list of nodes.
+
+Type: `[Slice!]!`
+
+### GcodeTiming
+
+#### GcodeTiming.id
+
+Type: `ID!`
+
+#### GcodeTiming.identity
+
+Type: `String!`
+
+#### GcodeTiming.slicingEngine
+
+Type: `SlicerEngine!`
+
+#### GcodeTiming.printerVendorBbl
+
+Type: `Boolean`
+
+#### GcodeTiming.status
+
+Type: `GcodeTimingStatus!`
+
+#### GcodeTiming.originalSha256
+
+Type: `String!`
+
+#### GcodeTiming.optimizedSha256
+
+Type: `String!`
+
+#### GcodeTiming.engineRevision
+
+Type: `String`
+
+#### GcodeTiming.originalSeconds
+
+Type: `Float`
+
+#### GcodeTiming.optimizedSeconds
+
+Type: `Float`
+
+#### GcodeTiming.deltaSeconds
+
+Optimized minus original seconds. Positive means longer; negative means shorter.
+
+Type: `Float`
+
+#### GcodeTiming.durationMs
+
+Worker elapsed milliseconds as a decimal 64-bit integer, not print time.
+
+Type: `String`
+
+#### GcodeTiming.errorCode
+
+Type: `String`
+
+#### GcodeTiming.errorString
+
+Type: `String`
+
+#### GcodeTiming.insertedAt
+
+Type: `DateTime!`
+
+#### GcodeTiming.updatedAt
+
+Type: `DateTime!`
+
+### UploadedFileEdge
+
+An edge in a connection.
+
+#### UploadedFileEdge.node
+
+The item at the end of the edge
+
+Type: `UploadedFile!`
+
+#### UploadedFileEdge.cursor
+
+A cursor for use in pagination
+
+Type: `String!`
+
+### GcodeErrorV2
+
+#### GcodeErrorV2.type
+
+Type: `GcodeError!`
+
+Directive: `@deprecated(reason: "Use errorCode instead.")`
+
+#### GcodeErrorV2.errorCode
+
+Type: `GcodeErrorCode!`
+
+#### GcodeErrorV2.line
+
+Type: `Int`
+
+#### GcodeErrorV2.received
+
+Type: `String`
+
+#### GcodeErrorV2.expected
+
+Type: `String`
+
+### NewsArticleComment
+
+A comment on a news article.
+
+#### NewsArticleComment.id
+
+Type: `ID!`
+
+#### NewsArticleComment.commentMarkdown
+
+Type: `String!`
+
+#### NewsArticleComment.userId
+
+Type: `String`
+
+#### NewsArticleComment.user
+
+Type: `User`
+
+#### NewsArticleComment.insertedAt
+
+Type: `DateTime!`
+
+#### NewsArticleComment.updatedAt
+
+Type: `DateTime!`
+
+### McpPlan
+
+#### McpPlan.name
+
+Type: `String!`
+
+#### McpPlan.gcodeId
+
+Type: `ID!`
+
+#### McpPlan.operation
+
+Type: `McpOperation!`
+
+#### McpPlan.schemaVersion
+
+Type: `Int!`
+
+#### McpPlan.input
+
+Complete prepare input, using the same GraphQL field and enum names.
+
+Type: `JSON!`
+
+#### McpPlan.runId
+
+Type: `ID`
+
+#### McpPlan.insertedAt
+
+Type: `DateTime!`
+
+#### McpPlan.updatedAt
+
+Type: `DateTime!`
+
+#### McpPlan.preparedResponse
+
+Complete v0.16.3 prepare\_dragon\_run response envelope.
+
+Type: `JSON!`
+
+#### McpPlan.runResponse
+
+Exact v0.16.3 get\_dragon\_run structured response.
+
+Type: `JSON!`
+
+#### McpPlan.simulationDefaults
+
+Resolve the saved environment choices and source facts on the backend.
+
+Type: `SimulationSettings!`
+
+#### McpPlan.optimizationDefaults
+
+Resolve Enhance limits and layer selection from the stored prepare input.
+
+Type: `OptimizationSettings`
 
 ### UserEntitlement
 
@@ -4888,91 +4048,343 @@ Type: `DateTime`
 
 Type: `DateTime`
 
-### FeatureFlagDefaults
+### GcodeMaterialInfo
 
-System-wide default values for all user feature flags.
+A material assigned to a multi-material G-code.
 
-#### FeatureFlagDefaults.enableFanSpeedRampUp
+#### GcodeMaterialInfo.materialId
 
-Type: `Boolean!`
+Material identifier.
 
-#### FeatureFlagDefaults.enableSupportInterfaceOptimization
+Type: `ID!`
 
-Type: `Boolean!`
+#### GcodeMaterialInfo.name
 
-#### FeatureFlagDefaults.enableKeepVerticalSupportInterface
+Optional display name provided at upload time.
 
-Type: `Boolean!`
+Type: `String`
 
-#### FeatureFlagDefaults.enableFanSpeedOptimization
+#### GcodeMaterialInfo.slotIndex
 
-Type: `Boolean!`
-
-#### FeatureFlagDefaults.enableAlwaysUseDragonGpu
-
-Type: `Boolean!`
-
-#### FeatureFlagDefaults.enableExcludeCoreAssets
-
-Type: `Boolean!`
-
-#### FeatureFlagDefaults.enableApplyOptimumNozzleTemp
-
-Type: `Boolean!`
-
-#### FeatureFlagDefaults.enableBridgeSpeedSmoothing
-
-Type: `Boolean!`
-
-#### FeatureFlagDefaults.enableOptimizeAboveBridge
-
-Type: `Boolean!`
-
-#### FeatureFlagDefaults.enableOptimizationForLayersUnableToReachTarget
-
-Type: `Boolean!`
-
-#### FeatureFlagDefaults.enableElementsActiveRange
-
-Type: `Boolean!`
-
-#### FeatureFlagDefaults.enableWarpageAnalysis
-
-Type: `Boolean!`
-
-### PaginatedOptimizations
-
-#### PaginatedOptimizations.pages
+Printer slot index for this material.
 
 Type: `Int!`
 
-#### PaginatedOptimizations.pageInfo
+#### GcodeMaterialInfo.nozzleIndex
 
-Type: `PageInfo!`
+Printer nozzle index for this material.
 
-#### PaginatedOptimizations.objects
+Type: `Int!`
 
-Type: `[Optimization!]!`
+#### GcodeMaterialInfo.material
 
-### SendOtpResponse
+The full material resolved from materialId.
 
-Response returned after requesting an OTP be sent.
+Type: `Material!`
 
-#### SendOtpResponse.success
+### Author
 
-Type: `Boolean!`
+A news article author.
 
-#### SendOtpResponse.message
+#### Author.id
+
+Type: `ID!`
+
+#### Author.name
 
 Type: `String!`
 
-#### SendOtpResponse.messageId
+#### Author.position
+
+Type: `String!`
+
+#### Author.avatarUrl
 
 Type: `String`
 
-#### SendOtpResponse.error
+#### Author.insertedAt
+
+Type: `DateTime!`
+
+#### Author.updatedAt
+
+Type: `DateTime!`
+
+### PrintInfo
+
+#### PrintInfo.printOutcome
+
+Type: `PrintOutcome!`
+
+#### PrintInfo.printOutcomeDescription
+
+Type: `String!`
+
+#### PrintInfo.temperatureDirection
+
+Type: `TemperatureDirection!`
+
+#### PrintInfo.temperatureDirectionDescription
+
+Type: `String!`
+
+#### PrintInfo.caveats
+
+Type: `[Caveat!]!`
+
+### SlicerMachine
+
+#### SlicerMachine.id
+
+Type: `ID!`
+
+#### SlicerMachine.engine
+
+Type: `SlicerEngine!`
+
+#### SlicerMachine.name
+
+Type: `String!`
+
+#### SlicerMachine.path
+
+Type: `String!`
+
+#### SlicerMachine.vendor
+
+Type: `String!`
+
+#### SlicerMachine.settingId
 
 Type: `String`
+
+#### SlicerMachine.inherits
+
+Type: `String`
+
+#### SlicerMachine.printerModel
+
+Type: `String`
+
+#### SlicerMachine.printerVariant
+
+Type: `String`
+
+#### SlicerMachine.nozzleDiameterMm
+
+Type: `Float`
+
+#### SlicerMachine.defaultFilaments
+
+Type: `[String!]!`
+
+#### SlicerMachine.defaultProcess
+
+Type: `String`
+
+#### SlicerMachine.defaultFilamentIds
+
+IDs of same-engine selectable filament defaults, in native order.
+
+Type: `[ID!]!`
+
+#### SlicerMachine.defaultProcessId
+
+ID of the same-engine selectable process default, when available.
+
+Type: `ID`
+
+#### SlicerMachine.forSlicerVersion
+
+Type: `String!`
+
+### PrinterSummary
+
+#### PrinterSummary.count
+
+Type: `Int!`
+
+### SlicerTokenLinkResult
+
+#### SlicerTokenLinkResult.status
+
+Type: `SlicerTokenLinkStatus!`
+
+#### SlicerTokenLinkResult.requestId
+
+Type: `String`
+
+### PaginatedSubscriptions
+
+A paginated list of Helio subscription plans.
+
+#### PaginatedSubscriptions.pages
+
+Total number of pages available.
+
+Type: `Int!`
+
+#### PaginatedSubscriptions.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedSubscriptions.objects
+
+Type: `[HelioSubscription!]!`
+
+### SliceEdge
+
+An edge in a connection.
+
+#### SliceEdge.node
+
+The item at the end of the edge
+
+Type: `Slice!`
+
+#### SliceEdge.cursor
+
+A cursor for use in pagination
+
+Type: `String!`
+
+### GcodeTimingEdge
+
+An edge in a connection.
+
+#### GcodeTimingEdge.node
+
+The item at the end of the edge
+
+Type: `GcodeTiming!`
+
+#### GcodeTimingEdge.cursor
+
+A cursor for use in pagination
+
+Type: `String!`
+
+### SlicingIssue
+
+#### SlicingIssue.code
+
+Type: `String!`
+
+#### SlicingIssue.field
+
+Type: `String`
+
+#### SlicingIssue.message
+
+Type: `String!`
+
+#### SlicingIssue.action
+
+Stable action identifier; clients can explain it in the user's language.
+
+Type: `String!`
+
+### SimulationFeatureFlags
+
+#### SimulationFeatureFlags.warpageAnalysisWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.bridgeSpeedSmoothingWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.aboveBridgeOptimizationWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.fanSpeedOptimizationWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.gpuWasUsed
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.coreAssetsOnlyExportWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.optimumNozzleTemperatureCapWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.fanSpeedRampUpWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.verticalSupportInterfacePreservationWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.elementsActiveRangeWasEnabled
+
+Type: `Boolean!`
+
+#### SimulationFeatureFlags.optimizationForLayersUnableToReachTargetWasEnabled
+
+Type: `Boolean!`
+
+### NewsArticle
+
+A news article.
+
+#### NewsArticle.id
+
+Type: `ID!`
+
+#### NewsArticle.title
+
+Type: `String!`
+
+#### NewsArticle.summary
+
+Type: `String!`
+
+#### NewsArticle.markdown
+
+Type: `String!`
+
+#### NewsArticle.coverUrl
+
+Type: `String`
+
+#### NewsArticle.status
+
+Type: `NewsArticleStatus!`
+
+#### NewsArticle.tags
+
+Type: `[NewsArticleTag!]!`
+
+#### NewsArticle.comments
+
+Type: `[NewsArticleComment!]!`
+
+#### NewsArticle.nLikes
+
+Type: `Int!`
+
+#### NewsArticle.nComments
+
+Type: `Int!`
+
+#### NewsArticle.author
+
+Type: `Author!`
+
+#### NewsArticle.insertedAt
+
+Type: `DateTime!`
+
+#### NewsArticle.updatedAt
+
+Type: `DateTime!`
 
 ### TransactionHistory
 
@@ -5078,81 +4490,1171 @@ Type: `DateTime!`
 
 Type: `DateTime!`
 
-### NewsArticle
+### GcodeCustomFloat
 
-A news article.
+#### GcodeCustomFloat.floatType
 
-#### NewsArticle.id
+Type: `FloatType!`
 
-Type: `ID!`
+#### GcodeCustomFloat.isOverriden
 
-#### NewsArticle.title
+\`true\` when a client-supplied override constant is in effect.
+
+Type: `Boolean!`
+
+#### GcodeCustomFloat.value
+
+Type: `Float`
+
+### PaginatedPrinters
+
+#### PaginatedPrinters.pages
+
+Type: `Int!`
+
+#### PaginatedPrinters.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedPrinters.objects
+
+Type: `[Printer!]!`
+
+### PaginatedFaqs
+
+Paginated list of FAQs.
+
+#### PaginatedFaqs.pages
+
+Total number of pages available.
+
+Type: `Int!`
+
+#### PaginatedFaqs.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedFaqs.faqs
+
+Type: `[Faq!]!`
+
+### UserAccountConsolidationStatusResponse
+
+#### UserAccountConsolidationStatusResponse.requestId
 
 Type: `String!`
 
-#### NewsArticle.summary
+#### UserAccountConsolidationStatusResponse.consolidationId
 
 Type: `String!`
 
-#### NewsArticle.markdown
+#### UserAccountConsolidationStatusResponse.status
 
-Type: `String!`
+Type: `UserAccountConsolidationStatus!`
 
-#### NewsArticle.coverUrl
+#### UserAccountConsolidationStatusResponse.user
+
+Type: `User`
+
+#### UserAccountConsolidationStatusResponse.error
 
 Type: `String`
 
-#### NewsArticle.status
+### PricingContext
 
-Type: `NewsArticleStatus!`
+Country context used for localized pricing previews.
 
-#### NewsArticle.tags
-
-Type: `[NewsArticleTag!]!`
-
-#### NewsArticle.comments
-
-Type: `[NewsArticleComment!]!`
-
-#### NewsArticle.nLikes
-
-Type: `Int!`
-
-#### NewsArticle.nComments
-
-Type: `Int!`
-
-#### NewsArticle.author
-
-Type: `Author!`
-
-#### NewsArticle.insertedAt
-
-Type: `DateTime!`
-
-#### NewsArticle.updatedAt
-
-Type: `DateTime!`
-
-### CreatePatTokenResponse
-
-Response returned after creating a new personal access token. The \`token\` field contains the full plaintext token and is only ever returned once — subsequent fetches will only expose the prefix.
-
-#### CreatePatTokenResponse.name
+#### PricingContext.countryCode
 
 Type: `String!`
 
-#### CreatePatTokenResponse.token
+#### PricingContext.source
 
 Type: `String!`
 
-#### CreatePatTokenResponse.expiresOn
+### PaddlePortalSessionResponse
+
+Response returned after creating a Paddle billing portal session.
+
+#### PaddlePortalSessionResponse.url
+
+The URL the user should be redirected to in order to manage their subscription in the Paddle billing portal.
+
+Type: `String!`
+
+#### PaddlePortalSessionResponse.error
+
+Error message if the portal session could not be created.
+
+Type: `String`
+
+### GcodeV3
+
+A multi-material G-code.
+
+#### GcodeV3.id
+
+Type: `ID!`
+
+#### GcodeV3.name
+
+Type: `String!`
+
+#### GcodeV3.status
+
+Type: `GcodeStatus!`
+
+#### GcodeV3.progress
+
+Type: `Float!`
+
+#### GcodeV3.sizeKb
+
+Type: `Float`
+
+#### GcodeV3.height
+
+Type: `Float`
+
+#### GcodeV3.width
+
+Type: `Float`
+
+#### GcodeV3.depth
+
+Type: `Float`
+
+#### GcodeV3.weight
+
+Type: `Float`
+
+#### GcodeV3.platformTemperature
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.nozzleTemperatureMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.nozzleTemperatureMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.gcodeKey
+
+Uploaded G-code object key. Use \`gcodeUrl\` for a download URL.
+
+Type: `String`
+
+#### GcodeV3.roadWidthMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.roadWidthMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.layerHeightMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.layerHeightMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.speedMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.speedMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.fanSpeedMin
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.fanSpeedMax
+
+Type: `GcodeCustomFloat`
+
+#### GcodeV3.numberOfLayers
+
+Type: `Int`
+
+#### GcodeV3.slicer
+
+Type: `Slicer`
+
+#### GcodeV3.flowRatio
+
+Type: `Float`
+
+#### GcodeV3.overrideGcodeParams
+
+Type: `OverrideGcodeParams`
+
+#### GcodeV3.isSingleShell
+
+Type: `Boolean!`
+
+#### GcodeV3.maxFlowRate
+
+Type: `Float`
+
+#### GcodeV3.layerHeightMode
+
+Type: `Float`
+
+#### GcodeV3.lineWidthMode
+
+Type: `Float`
+
+#### GcodeV3.restrictions
+
+Type: `[GcodeRestriction!]`
+
+#### GcodeV3.restrictionsV2
+
+Type: `[GcodeRestrictionInfo!]!`
+
+#### GcodeV3.errors
+
+Type: `[GcodeError!]`
+
+Directive: `@deprecated(reason: "Use errorsV2 instead.")`
+
+#### GcodeV3.errorsV2
+
+Type: `[GcodeErrorV2!]`
+
+#### GcodeV3.materialId
+
+Type: `ID!`
+
+#### GcodeV3.printerId
+
+Type: `ID!`
+
+#### GcodeV3.materials
+
+Materials associated with this G-code.
+
+Type: `[GcodeMaterialInfo!]!`
+
+#### GcodeV3.insertedAt
 
 Type: `DateTime!`
 
-#### CreatePatTokenResponse.personalAccessToken
+#### GcodeV3.updatedAt
 
-Type: `PersonalAccessToken!`
+Type: `DateTime!`
+
+#### GcodeV3.gcodeUrl
+
+One-hour download URL for the G-code file.
+
+Type: `String!`
+
+#### GcodeV3.material
+
+The primary material for this G-code (resolved from materialId). For multi-material G-codes this is the first material in the materials list.
+
+Type: `Material!`
+
+### FeatureFlagDefaults
+
+System-wide default values for all user feature flags.
+
+#### FeatureFlagDefaults.enableFanSpeedRampUp
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableSupportInterfaceOptimization
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableKeepVerticalSupportInterface
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableFanSpeedOptimization
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableAlwaysUseDragonGpu
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableExcludeCoreAssets
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableApplyOptimumNozzleTemp
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableBridgeSpeedSmoothing
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableOptimizeAboveBridge
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableOptimizationForLayersUnableToReachTarget
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableElementsActiveRange
+
+Type: `Boolean!`
+
+#### FeatureFlagDefaults.enableWarpageAnalysis
+
+Type: `Boolean!`
+
+### ResidualStrategySettings
+
+#### ResidualStrategySettings.strategy
+
+Type: `OptimizationResidualStrategy!`
+
+#### ResidualStrategySettings.exponentialPenaltyLow
+
+Type: `Float!`
+
+#### ResidualStrategySettings.exponentialPenaltyHigh
+
+Type: `Float!`
+
+### OptimizationImprovementResult
+
+#### OptimizationImprovementResult.improvement
+
+Type: `OptimizationImprovement!`
+
+#### OptimizationImprovementResult.description
+
+Type: `String!`
+
+### MaterialSummary
+
+#### MaterialSummary.count
+
+Type: `Int!`
+
+#### MaterialSummary.brands
+
+Type: `Int!`
+
+#### MaterialSummary.desktopMaterials
+
+Type: `Int!`
+
+#### MaterialSummary.lfamMaterials
+
+Type: `Int!`
+
+#### MaterialSummary.experimentalMaterials
+
+Type: `Int!`
+
+### SlicerFilament
+
+#### SlicerFilament.id
+
+Type: `ID!`
+
+#### SlicerFilament.engine
+
+Type: `SlicerEngine!`
+
+#### SlicerFilament.name
+
+Type: `String!`
+
+#### SlicerFilament.path
+
+Type: `String!`
+
+#### SlicerFilament.vendor
+
+Type: `String!`
+
+#### SlicerFilament.settingId
+
+Type: `String`
+
+#### SlicerFilament.inherits
+
+Type: `String`
+
+#### SlicerFilament.compatibleMachines
+
+Type: `[String!]!`
+
+#### SlicerFilament.forSlicerVersion
+
+Type: `String!`
+
+### SliceArtifactEdge
+
+An edge in a connection.
+
+#### SliceArtifactEdge.node
+
+The item at the end of the edge
+
+Type: `SliceArtifact!`
+
+#### SliceArtifactEdge.cursor
+
+A cursor for use in pagination
+
+Type: `String!`
+
+### NewsArticleFeedback
+
+Feedback (reaction) from a user on a news article.
+
+#### NewsArticleFeedback.id
+
+Type: `ID!`
+
+#### NewsArticleFeedback.userId
+
+Type: `String!`
+
+#### NewsArticleFeedback.user
+
+Type: `User`
+
+#### NewsArticleFeedback.isLike
+
+Type: `Boolean!`
+
+#### NewsArticleFeedback.isNotImportant
+
+Type: `Boolean!`
+
+#### NewsArticleFeedback.isNiceToHave
+
+Type: `Boolean!`
+
+#### NewsArticleFeedback.isImportant
+
+Type: `Boolean!`
+
+#### NewsArticleFeedback.isCritical
+
+Type: `Boolean!`
+
+#### NewsArticleFeedback.insertedAt
+
+Type: `DateTime!`
+
+#### NewsArticleFeedback.updatedAt
+
+Type: `DateTime!`
+
+### PaginatedOptimizations
+
+#### PaginatedOptimizations.pages
+
+Type: `Int!`
+
+#### PaginatedOptimizations.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedOptimizations.objects
+
+Type: `[Optimization!]!`
+
+### PaginatedSlices
+
+#### PaginatedSlices.page
+
+Type: `Int!`
+
+#### PaginatedSlices.pageSize
+
+Type: `Int!`
+
+#### PaginatedSlices.pageInfo
+
+Type: `SlicingPageInfo!`
+
+#### PaginatedSlices.objects
+
+Type: `[Slice!]!`
+
+### VerifyUserEmailUpdateOtpV2Response
+
+#### VerifyUserEmailUpdateOtpV2Response.success
+
+Type: `Boolean!`
+
+#### VerifyUserEmailUpdateOtpV2Response.error
+
+Type: `String`
+
+#### VerifyUserEmailUpdateOtpV2Response.user
+
+Type: `User`
+
+#### VerifyUserEmailUpdateOtpV2Response.outcome
+
+Type: `UserEmailUpdateOutcome`
+
+#### VerifyUserEmailUpdateOtpV2Response.requestId
+
+Type: `String!`
+
+#### VerifyUserEmailUpdateOtpV2Response.consolidationId
+
+Type: `String`
+
+#### VerifyUserEmailUpdateOtpV2Response.consolidationStatus
+
+Type: `UserAccountConsolidationStatus`
+
+### AlternativeMaterialNames
+
+#### AlternativeMaterialNames.bambustudio
+
+Type: `String`
+
+#### AlternativeMaterialNames.prusaslicer
+
+Type: `String`
+
+#### AlternativeMaterialNames.curaslicer
+
+Type: `String`
+
+#### AlternativeMaterialNames.crealityprint
+
+Type: `String`
+
+### Simulation
+
+#### Simulation.id
+
+Type: `ID!`
+
+#### Simulation.name
+
+Type: `String!`
+
+#### Simulation.progress
+
+Type: `Float!`
+
+#### Simulation.status
+
+Type: `SimulationStatus!`
+
+#### Simulation.meshUrl
+
+Type: `SimulationAsset`
+
+#### Simulation.meshExtraUrl
+
+Extra mesh asset URL. Access is granted only to select individuals.
+
+Type: `SimulationAsset`
+
+#### Simulation.reportJsonUrl
+
+Type: `String`
+
+#### Simulation.thermalIndexGcodeUrl
+
+Type: `String`
+
+#### Simulation.overviewImageUrl
+
+Presigned GET URL for the overview image generated by dragon-postprocess. \`None\` while the postprocessor is still running or has not produced an image.
+
+Type: `String`
+
+#### Simulation.estimatedSimulationDurationSeconds
+
+Type: `Float`
+
+#### Simulation.simulationSettings
+
+Type: `SimulationSettings!`
+
+#### Simulation.thermalIndexStatistics
+
+Type: `ThermalIndexStatistics!`
+
+#### Simulation.featureFlagsUsed
+
+Type: `SimulationFeatureFlags!`
+
+#### Simulation.materialId
+
+Type: `ID!`
+
+#### Simulation.printerId
+
+Type: `ID!`
+
+#### Simulation.printInfo
+
+Type: `PrintInfo`
+
+#### Simulation.speedFactor
+
+Type: `Float`
+
+#### Simulation.suggestedFixes
+
+Type: `[SuggestedFix!]!`
+
+#### Simulation.updatedAt
+
+Type: `DateTime!`
+
+#### Simulation.insertedAt
+
+Type: `DateTime!`
+
+#### Simulation.gcode
+
+Type: `GcodeV2!`
+
+#### Simulation.material
+
+Type: `Material!`
+
+#### Simulation.printer
+
+Type: `Printer!`
+
+### SettingsValidation
+
+#### SettingsValidation.valid
+
+Type: `Boolean!`
+
+#### SettingsValidation.issues
+
+Type: `[SlicingIssue!]!`
+
+### Slice
+
+#### Slice.id
+
+Type: `ID!`
+
+#### Slice.name
+
+User-editable display name; absent on older unnamed records.
+
+Type: `String`
+
+#### Slice.fileId
+
+Type: `ID`
+
+#### Slice.progress
+
+Overall completion percentage, from 0 through 100.
+
+Type: `Float!`
+
+#### Slice.status
+
+Terminal worker status. Null while the slice is queued or running.
+
+Type: `SliceJobStatus`
+
+#### Slice.plateProgress
+
+Completion percentage for the plate currently being sliced.
+
+Type: `Float`
+
+#### Slice.currentPlate
+
+Type: `Int`
+
+#### Slice.totalPlates
+
+Type: `Int`
+
+#### Slice.progressMessage
+
+Type: `String`
+
+#### Slice.progressStep
+
+Type: `String`
+
+#### Slice.durationMs
+
+End-to-end worker duration in milliseconds, encoded as a decimal 64-bit integer.
+
+Type: `String`
+
+#### Slice.userId
+
+Type: `ID!`
+
+#### Slice.insertedAt
+
+Type: `DateTime!`
+
+#### Slice.updatedAt
+
+Type: `DateTime!`
+
+#### Slice.issues
+
+Structured pre-dispatch issues. No plate jobs are created for these failures.
+
+Type: `[SlicingIssue!]!`
+
+#### Slice.slicingEngine
+
+Type: `SlicerEngine`
+
+#### Slice.inputType
+
+Type: `SliceInputType!`
+
+#### Slice.inputKey
+
+Type: `String!`
+
+#### Slice.plates
+
+Type: `[SlicePlate!]!`
+
+#### Slice.artifacts
+
+Generated files and diagnostic payloads published for this slice.
+
+Type: `[SliceArtifact!]!`
+
+### FreeTrialCodeGroup
+
+A group of free trial codes associated with a subscription.
+
+#### FreeTrialCodeGroup.id
+
+Type: `ID!`
+
+#### FreeTrialCodeGroup.subscription
+
+Type: `HelioSubscription!`
+
+#### FreeTrialCodeGroup.company
+
+Type: `String!`
+
+#### FreeTrialCodeGroup.name
+
+Type: `String!`
+
+#### FreeTrialCodeGroup.expirationDate
+
+Type: `DateTime!`
+
+#### FreeTrialCodeGroup.quantityOfCodes
+
+Type: `Int!`
+
+#### FreeTrialCodeGroup.isExpired
+
+Type: `Boolean!`
+
+#### FreeTrialCodeGroup.insertedAt
+
+Type: `DateTime!`
+
+#### FreeTrialCodeGroup.updatedAt
+
+Type: `DateTime!`
+
+### AlternativePrinterNames
+
+#### AlternativePrinterNames.bambustudio
+
+Type: `String`
+
+#### AlternativePrinterNames.prusaslicer
+
+Type: `String`
+
+#### AlternativePrinterNames.curaslicer
+
+Type: `String`
+
+#### AlternativePrinterNames.crealityprint
+
+Type: `String`
+
+### OverrideGcodeParams
+
+Overrides applied to the G-code. Temperatures are in Celsius; lengths are in millimetres.
+
+#### OverrideGcodeParams.overrideConstantNozzleTemperature
+
+Type: `Float`
+
+#### OverrideGcodeParams.overrideConstantLayerHeight
+
+Type: `Float`
+
+#### OverrideGcodeParams.overrideConstantRoadWidth
+
+Type: `Float`
+
+#### OverrideGcodeParams.overrideConstantPlatformTemperature
+
+Type: `Float`
+
+### Material
+
+#### Material.id
+
+Type: `ID!`
+
+#### Material.name
+
+Type: `String!`
+
+#### Material.brand
+
+Type: `MaterialBrand!`
+
+#### Material.alternativeNames
+
+Type: `AlternativeMaterialNames!`
+
+#### Material.description
+
+Type: `String`
+
+#### Material.insertedAt
+
+Type: `DateTime!`
+
+#### Material.updatedAt
+
+Type: `DateTime!`
+
+#### Material.density
+
+Type: `Float!`
+
+#### Material.capacity
+
+Type: `Float!`
+
+#### Material.conductivityX
+
+Type: `Float!`
+
+#### Material.conductivityY
+
+Type: `Float`
+
+#### Material.conductivityZ
+
+Type: `Float`
+
+#### Material.emissivity
+
+Type: `Float!`
+
+#### Material.dryingTimeHours
+
+Type: `Float`
+
+#### Material.heatedChamberRequirement
+
+Type: `HeatedChamberRequirement`
+
+#### Material.applicationAreas
+
+Type: `[ApplicationArea!]!`
+
+#### Material.feedstock
+
+Type: `Feedstock!`
+
+#### Material.emailToBuy
+
+Type: `String`
+
+#### Material.tg
+
+Glass transition temperature (in Kelvin)
+
+Type: `Float!`
+
+#### Material.maxExtrusionTemp
+
+Maximum extrusion temperature (in Kelvin)
+
+Type: `Float`
+
+#### Material.minExtrusionTemp
+
+Minimum extrusion temperature (in Kelvin)
+
+Type: `Float`
+
+#### Material.dryingTemp
+
+Drying temperature (in Kelvin)
+
+Type: `Float`
+
+#### Material.bedTempMin
+
+Minimum bed temperature (in Kelvin)
+
+Type: `Float`
+
+#### Material.bedTempMax
+
+Maximum bed temperature (in Kelvin)
+
+Type: `Float`
+
+### PaginatedSimulations
+
+#### PaginatedSimulations.pages
+
+Type: `Int!`
+
+#### PaginatedSimulations.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedSimulations.objects
+
+Type: `[Simulation!]!`
+
+### VerifyUserEmailUpdateOtpResponse
+
+Response returned after verifying an email update OTP.
+
+#### VerifyUserEmailUpdateOtpResponse.success
+
+Type: `Boolean!`
+
+#### VerifyUserEmailUpdateOtpResponse.error
+
+Type: `String`
+
+#### VerifyUserEmailUpdateOtpResponse.user
+
+Type: `User`
+
+### StoreExperimentAssignedPrice
+
+#### StoreExperimentAssignedPrice.mappingId
+
+Type: `ID!`
+
+#### StoreExperimentAssignedPrice.targetKind
+
+Type: `StoreExperimentPriceTargetKind!`
+
+#### StoreExperimentAssignedPrice.targetId
+
+Type: `ID!`
+
+#### StoreExperimentAssignedPrice.paddlePriceId
+
+Type: `String!`
+
+### SliceArtifactConnection
+
+#### SliceArtifactConnection.pageInfo
+
+Information to aid in pagination.
+
+Type: `PageInfo!`
+
+#### SliceArtifactConnection.edges
+
+A list of edges.
+
+Type: `[SliceArtifactEdge!]!`
+
+#### SliceArtifactConnection.nodes
+
+A list of nodes.
+
+Type: `[SliceArtifact!]!`
+
+### PaginatedEvents
+
+A paginated list of events.
+
+#### PaginatedEvents.pages
+
+Total number of pages available.
+
+Type: `Int!`
+
+#### PaginatedEvents.pageInfo
+
+Type: `PageInfo!`
+
+#### PaginatedEvents.objects
+
+Type: `[Event!]!`
+
+### OptimizationSettings
+
+#### OptimizationSettings.requiredConfirmations
+
+Type: `[McpConfirmation!]!`
+
+#### OptimizationSettings.warnings
+
+Type: `[String!]!`
+
+#### OptimizationSettings.printPriority
+
+Type: `PrintPriority`
+
+#### OptimizationSettings.minVelocity
+
+Type: `Float!`
+
+#### OptimizationSettings.maxVelocity
+
+Type: `Float!`
+
+#### OptimizationSettings.minVelocityIncrement
+
+Type: `Float!`
+
+#### OptimizationSettings.minExtruderFlowRate
+
+Type: `Float!`
+
+#### OptimizationSettings.maxExtruderFlowRate
+
+Type: `Float!`
+
+#### OptimizationSettings.tolerance
+
+Type: `Float!`
+
+#### OptimizationSettings.maxIterations
+
+Type: `Int!`
+
+#### OptimizationSettings.nNodes
+
+Type: `Int!`
+
+#### OptimizationSettings.optimizeOuterwall
+
+Type: `Boolean!`
+
+#### OptimizationSettings.optimizer
+
+Type: `Optimizer!`
+
+#### OptimizationSettings.reductionStrategySettings
+
+Type: `ReductionStrategySettings!`
+
+#### OptimizationSettings.residualStrategySettings
+
+Type: `ResidualStrategySettings!`
+
+#### OptimizationSettings.layersToOptimize
+
+Type: `[LayerRange!]!`
+
+### OptimizationFeatureFlags
+
+#### OptimizationFeatureFlags.warpageAnalysisWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.bridgeSpeedSmoothingWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.aboveBridgeOptimizationWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.fanSpeedOptimizationWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.gpuWasUsed
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.coreAssetsOnlyExportWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.optimumNozzleTemperatureCapWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.fanSpeedRampUpWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.verticalSupportInterfacePreservationWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.elementsActiveRangeWasEnabled
+
+Type: `Boolean!`
+
+#### OptimizationFeatureFlags.optimizationForLayersUnableToReachTargetWasEnabled
+
+Type: `Boolean!`
+
+### SimulationAsset
+
+#### SimulationAsset.assetType
+
+Type: `SimulationAssetType!`
+
+#### SimulationAsset.url
+
+Type: `String!`
+
+### OptimizationFeedback
+
+#### OptimizationFeedback.id
+
+Type: `ID!`
+
+#### OptimizationFeedback.optimizationId
+
+Type: `ID!`
+
+#### OptimizationFeedback.rating
+
+Type: `Float!`
+
+#### OptimizationFeedback.comment
+
+Type: `String`
 
 ### Optimization
 
@@ -5384,155 +5886,163 @@ Type: `Material!`
 
 Type: `Printer!`
 
-### SliceEdge
+### InputProbeEdge
 
 An edge in a connection.
 
-#### SliceEdge.node
+#### InputProbeEdge.node
 
 The item at the end of the edge
 
-Type: `Slice!`
+Type: `InputProbe!`
 
-#### SliceEdge.cursor
+#### InputProbeEdge.cursor
 
 A cursor for use in pagination
 
 Type: `String!`
 
-### OptimizationFeedback
+### Suggestion
 
-#### OptimizationFeedback.id
+A user-submitted suggestion for the L-FAM platform (legacy type).
 
-Type: `ID!`
-
-#### OptimizationFeedback.optimizationId
+#### Suggestion.id
 
 Type: `ID!`
 
-#### OptimizationFeedback.rating
+#### Suggestion.user
 
-Type: `Float!`
+Type: `User`
 
-#### OptimizationFeedback.comment
-
-Type: `String`
-
-### Author
-
-A news article author.
-
-#### Author.id
-
-Type: `ID!`
-
-#### Author.name
+#### Suggestion.content
 
 Type: `String!`
 
-#### Author.position
-
-Type: `String!`
-
-#### Author.avatarUrl
-
-Type: `String`
-
-#### Author.insertedAt
+#### Suggestion.insertedAt
 
 Type: `DateTime!`
 
-#### Author.updatedAt
+#### Suggestion.updatedAt
 
 Type: `DateTime!`
 
-### FreeTrialClaim
+### PaginatedSubscriptionAddOns
 
-A record of a user claiming their free trial.
+A paginated list of subscription add-ons.
 
-#### FreeTrialClaim.id
+#### PaginatedSubscriptionAddOns.pages
 
-Type: `ID!`
-
-#### FreeTrialClaim.userId
-
-Type: `String!`
-
-#### FreeTrialClaim.claimedEmail
-
-Type: `String`
-
-#### FreeTrialClaim.startsAt
-
-Type: `DateTime!`
-
-#### FreeTrialClaim.claimedAt
-
-Type: `DateTime!`
-
-#### FreeTrialClaim.endsAt
-
-Type: `DateTime!`
-
-#### FreeTrialClaim.cooldownUntil
-
-Type: `DateTime`
-
-#### FreeTrialClaim.source
-
-Type: `String!`
-
-#### FreeTrialClaim.convertedToPaid
-
-Type: `Boolean!`
-
-#### FreeTrialClaim.convertedAt
-
-Type: `DateTime`
-
-#### FreeTrialClaim.isActive
-
-Type: `Boolean!`
-
-#### FreeTrialClaim.retiredAt
-
-Type: `DateTime`
-
-#### FreeTrialClaim.retirementReason
-
-Type: `FreeTrialClaimRetirementReason`
-
-#### FreeTrialClaim.retiredByConsolidationId
-
-Type: `String`
-
-#### FreeTrialClaim.retiredToUserId
-
-Type: `String`
-
-#### FreeTrialClaim.retiredTrialQuotaToExclude
+Total number of pages available.
 
 Type: `Int!`
 
-#### FreeTrialClaim.insertedAt
+#### PaginatedSubscriptionAddOns.pageInfo
 
-Type: `DateTime!`
+Type: `PageInfo!`
 
-#### FreeTrialClaim.updatedAt
+#### PaginatedSubscriptionAddOns.objects
 
-Type: `DateTime!`
+Type: `[SubscriptionAddOn!]!`
 
 ## Inputs
 
-### RedeemFreeTrialCodeInput
+### GcodeMaterialInput
 
-Input for the \`redeemFreeTrialCode\` mutation.
+Per-material entry for V3 multi-material G-code creation.
 
-#### RedeemFreeTrialCodeInput.code
+#### GcodeMaterialInput.materialId
 
-Free trial code to redeem.
+Type: `ID!`
+
+#### GcodeMaterialInput.name
+
+Type: `String`
+
+#### GcodeMaterialInput.slotIndex
+
+Type: `Int!`
+
+#### GcodeMaterialInput.nozzleIndex
+
+Type: `Int!`
+
+### SaveMcpPlanInput
+
+#### SaveMcpPlanInput.name
 
 Type: `String!`
+
+#### SaveMcpPlanInput.gcodeId
+
+Type: `ID!`
+
+#### SaveMcpPlanInput.operation
+
+Type: `McpOperation!`
+
+#### SaveMcpPlanInput.requestedLimits
+
+Type: `McpLimitsMode`
+
+#### SaveMcpPlanInput.requestedLayers
+
+Type: `LayerRangeInput`
+
+#### SaveMcpPlanInput.requestedPrintPriority
+
+Type: `PrintPriority`
+
+#### SaveMcpPlanInput.environmentOverrideC
+
+Type: `Float`
+
+#### SaveMcpPlanInput.facts
+
+Type: `McpPlanFactsInput!`
+
+#### SaveMcpPlanInput.acknowledgedConfirmations
+
+Type: `[McpConfirmation!]`
+
+#### SaveMcpPlanInput.preparation
+
+Original v0.16.3 preparation input. Preserves descriptive provenance and requested identities.
+
+Type: `JSON`
+
+### CreateOptimizationInput
+
+#### CreateOptimizationInput.fromMcp
+
+Type: `Boolean`
+
+#### CreateOptimizationInput.mcpContext
+
+Type: `McpDefaultsContextInput`
+
+#### CreateOptimizationInput.acknowledgedConfirmations
+
+Type: `[McpConfirmation!]`
+
+#### CreateOptimizationInput.name
+
+Type: `String!`
+
+#### CreateOptimizationInput.gcodeId
+
+Type: `ID!`
+
+#### CreateOptimizationInput.simulationSettings
+
+Settings related to the simulation environment and initial conditions.
+
+Type: `SimulationSettingsInput`
+
+#### CreateOptimizationInput.optimizationSettings
+
+Optimization settings. When omitted, sensible defaults are applied.
+
+Type: `OptimizationSettingsInput`
 
 ### CreateGcodeInputV2
 
@@ -5596,904 +6106,6 @@ Override platform temperature in \*\*Kelvin\*\*.
 
 Type: `Float`
 
-### Filter
-
-#### Filter.stringFilter
-
-Type: `StringFilter`
-
-#### Filter.intFilter
-
-Type: `IntFilter`
-
-#### Filter.floatFilter
-
-Type: `FloatFilter`
-
-#### Filter.booleanFilter
-
-Type: `BooleanFilter`
-
-### CreateSuggestionInput
-
-Input for submitting a new L-FAM platform suggestion.
-
-#### CreateSuggestionInput.content
-
-Type: `String`
-
-### CreateSimulationInput
-
-#### CreateSimulationInput.name
-
-Type: `String!`
-
-#### CreateSimulationInput.gcodeId
-
-Type: `ID!`
-
-#### CreateSimulationInput.simulationSettings
-
-Settings related to the simulation environment and parameters.
-
-Type: `SimulationSettingsInput`
-
-### BooleanFilter
-
-#### BooleanFilter.equalTo
-
-Type: `Boolean`
-
-#### BooleanFilter.notEqualTo
-
-Type: `Boolean`
-
-### CreateOptimizationInputV2
-
-#### CreateOptimizationInputV2.name
-
-Type: `String!`
-
-#### CreateOptimizationInputV2.gcodeId
-
-Type: `ID!`
-
-#### CreateOptimizationInputV2.simulationSettings
-
-Settings related to the simulation environment and initial conditions.
-
-Type: `SimulationSettingsInputV2`
-
-#### CreateOptimizationInputV2.optimizationSettings
-
-Optimization settings. When omitted, sensible defaults are applied.
-
-Type: `OptimizationSettingsInput`
-
-### UpdateGcodeInputV2
-
-Input for updating a single-material G-code.
-
-#### UpdateGcodeInputV2.name
-
-Type: `String!`
-
-#### UpdateGcodeInputV2.materialId
-
-Type: `ID!`
-
-#### UpdateGcodeInputV2.printerId
-
-Type: `ID!`
-
-#### UpdateGcodeInputV2.isSingleShell
-
-Type: `Boolean!`
-
-#### UpdateGcodeInputV2.overrideConstantLayerHeight
-
-Override layer height in \*\*metres\*\*.
-
-Type: `Float`
-
-#### UpdateGcodeInputV2.overrideConstantLineWidth
-
-Override line (road) width in \*\*metres\*\*.
-
-Type: `Float`
-
-#### UpdateGcodeInputV2.overrideConstantPlatformTemperature
-
-Override platform temperature in \*\*Kelvin\*\*.
-
-Type: `Float`
-
-#### UpdateGcodeInputV2.overrideConstantNozzleTemperature
-
-Override nozzle temperature in \*\*Kelvin\*\*.
-
-Type: `Float`
-
-### CreateUploadedFileInput
-
-#### CreateUploadedFileInput.name
-
-Optional display name; defaults to the uploaded object's filename.
-
-Type: `String`
-
-#### CreateUploadedFileInput.inputType
-
-Type: `SliceInputType!`
-
-#### CreateUploadedFileInput.inputKey
-
-Type: `String!`
-
-#### CreateUploadedFileInput.inputVersionId
-
-Type: `String`
-
-### SimulationFeedbackInput
-
-#### SimulationFeedbackInput.simulationId
-
-Type: `ID!`
-
-#### SimulationFeedbackInput.rating
-
-Type: `Float!`
-
-#### SimulationFeedbackInput.comment
-
-Type: `String`
-
-### ClaimFreeTrialInput
-
-Input for the \`claimFreeTrial\` mutation. The optional Store visit ID lets the trusted claim workflow attribute a successful Store trial without accepting that outcome from browser events.
-
-#### ClaimFreeTrialInput.source
-
-The source from which the trial is being claimed (STORE, WEBSITE or DASHBOARD).
-
-Type: `TrialSource!`
-
-#### ClaimFreeTrialInput.storeVisitId
-
-Store experiment visit to attribute a successful Store trial claim to.
-
-Type: `ID`
-
-### ReductionStrategySettingsInput
-
-#### ReductionStrategySettingsInput.strategy
-
-Type: `OptimizationReductionStrategy`
-
-#### ReductionStrategySettingsInput.linearNodesLimit
-
-Type: `Int`
-
-#### ReductionStrategySettingsInput.autolinearDoCriticality
-
-Type: `Boolean`
-
-#### ReductionStrategySettingsInput.autolinearDoFitness
-
-Type: `Boolean`
-
-#### ReductionStrategySettingsInput.autolinearDoInterpolation
-
-Type: `Boolean`
-
-#### ReductionStrategySettingsInput.autolinearCriticalityMaxNodesDensity
-
-Type: `Float`
-
-#### ReductionStrategySettingsInput.autolinearCriticalityThreshold
-
-Type: `Float`
-
-#### ReductionStrategySettingsInput.autolinearFitnessMaxNodesDensity
-
-Type: `Float`
-
-#### ReductionStrategySettingsInput.autolinearFitnessThreshold
-
-Type: `Float`
-
-#### ReductionStrategySettingsInput.autolinearInterpolationLevels
-
-Type: `Int`
-
-### StringFilter
-
-#### StringFilter.equalTo
-
-Type: `String`
-
-#### StringFilter.notEqualTo
-
-Type: `String`
-
-#### StringFilter.caseSensitiveContains
-
-Type: `String`
-
-#### StringFilter.caseInsensitiveContains
-
-Type: `String`
-
-#### StringFilter.caseSensitiveStartsWith
-
-Type: `String`
-
-#### StringFilter.caseInsensitiveStartsWith
-
-Type: `String`
-
-#### StringFilter.caseSensitiveEndsWith
-
-Type: `String`
-
-#### StringFilter.caseInsensitiveEndsWith
-
-Type: `String`
-
-#### StringFilter.notCaseSensitiveContains
-
-Type: `String`
-
-#### StringFilter.notCaseInsensitiveContains
-
-Type: `String`
-
-#### StringFilter.notCaseSensitiveStartsWith
-
-Type: `String`
-
-#### StringFilter.notCaseInsensitiveStartsWith
-
-Type: `String`
-
-#### StringFilter.notCaseSensitiveEndsWith
-
-Type: `String`
-
-#### StringFilter.notCaseInsensitiveEndsWith
-
-Type: `String`
-
-### GcodeMaterialInput
-
-Per-material entry for V3 multi-material G-code creation.
-
-#### GcodeMaterialInput.materialId
-
-Type: `ID!`
-
-#### GcodeMaterialInput.name
-
-Type: `String`
-
-#### GcodeMaterialInput.slotIndex
-
-Type: `Int!`
-
-#### GcodeMaterialInput.nozzleIndex
-
-Type: `Int!`
-
-### SlicingCreatedAtFilter
-
-Creation-time bounds for caller-owned slicing history (insertedAt).
-
-#### SlicingCreatedAtFilter.atOrAfter
-
-Type: `DateTime`
-
-#### SlicingCreatedAtFilter.before
-
-Type: `DateTime`
-
-### SimulationSettingsInput
-
-#### SimulationSettingsInput.enableWarpingAnalysis
-
-Override warpage analysis for this run; omission preserves the user feature flag.
-
-Type: `Boolean`
-
-#### SimulationSettingsInput.engineSideElementMerge
-
-Request Engine-side element merging for this job on nightly.
-
-Type: `Boolean`
-
-#### SimulationSettingsInput.roomTemperature
-
-Type: `Float`
-
-#### SimulationSettingsInput.airTemperatureAboveBuildPlate
-
-Type: `Float`
-
-#### SimulationSettingsInput.temperatureStabilizationHeight
-
-Type: `Float`
-
-#### SimulationSettingsInput.stabilizedAirTemperature
-
-Type: `Float`
-
-#### SimulationSettingsInput.constantFanSpeed
-
-Type: `Float`
-
-#### SimulationSettingsInput.constantPlatformTemperature
-
-Type: `Float`
-
-#### SimulationSettingsInput.constantNozzleTemperature
-
-Type: `Float`
-
-### SliceFilter
-
-#### SliceFilter.name
-
-Type: `SlicingNameFilter`
-
-#### SliceFilter.fileId
-
-Type: `ID`
-
-#### SliceFilter.status
-
-Type: `SliceListStatus`
-
-### UpdateFeatureFlags
-
-Input for updating the authenticated user's feature flag settings.
-
-#### UpdateFeatureFlags.enableFanSpeedRampUp
-
-Type: `Boolean`
-
-#### UpdateFeatureFlags.enableSupportInterfaceOptimization
-
-Type: `Boolean`
-
-#### UpdateFeatureFlags.enableAlwaysUseDragonGpu
-
-Type: `Boolean`
-
-#### UpdateFeatureFlags.enableApplyOptimumNozzleTemp
-
-Type: `Boolean`
-
-#### UpdateFeatureFlags.enableBridgeSpeedSmoothing
-
-Type: `Boolean`
-
-#### UpdateFeatureFlags.enableFanSpeedOptimization
-
-Type: `Boolean`
-
-#### UpdateFeatureFlags.enableOptimizeAboveBridge
-
-Type: `Boolean`
-
-#### UpdateFeatureFlags.enableWarpageAnalysis
-
-Type: `Boolean`
-
-### CreateGcodeInputV3
-
-Input for creating a multi-material G-code.
-
-#### CreateGcodeInputV3.name
-
-Type: `String!`
-
-#### CreateGcodeInputV3.description
-
-Type: `String`
-
-#### CreateGcodeInputV3.materials
-
-Ordered materials; the first entry is the primary material.
-
-Type: `[GcodeMaterialInput!]!`
-
-#### CreateGcodeInputV3.printerId
-
-Type: `ID!`
-
-#### CreateGcodeInputV3.gcodeKey
-
-Object key returned after uploading the G-code file.
-
-Type: `String!`
-
-#### CreateGcodeInputV3.isSingleShell
-
-Type: `Boolean!`
-
-#### CreateGcodeInputV3.isMultiMaterial
-
-Type: `Boolean`
-
-#### CreateGcodeInputV3.isMultiColor
-
-Type: `Boolean`
-
-#### CreateGcodeInputV3.overrideConstantNozzleTemperature
-
-Override nozzle temperature in \*\*Kelvin\*\*.
-
-Type: `Float`
-
-#### CreateGcodeInputV3.overrideConstantLayerHeight
-
-Override layer height in \*\*metres\*\*.
-
-Type: `Float`
-
-#### CreateGcodeInputV3.overrideConstantLineWidth
-
-Override line (road) width in \*\*metres\*\*.
-
-Type: `Float`
-
-#### CreateGcodeInputV3.overrideConstantPlatformTemperature
-
-Override platform temperature in \*\*Kelvin\*\*.
-
-Type: `Float`
-
-### CreateInputProbeInput
-
-#### CreateInputProbeInput.name
-
-Optional display name when registering a new file; does not rename an existing file.
-
-Type: `String`
-
-#### CreateInputProbeInput.fileId
-
-Reuse a registered file, or supply inputType and inputKey to register an upload.
-
-Type: `ID`
-
-#### CreateInputProbeInput.inputType
-
-Type: `SliceInputType`
-
-#### CreateInputProbeInput.inputKey
-
-Type: `String`
-
-#### CreateInputProbeInput.inputVersionId
-
-Type: `String`
-
-### SlicePresetOverridesInput
-
-#### SlicePresetOverridesInput.machineId
-
-Type: `ID!`
-
-#### SlicePresetOverridesInput.processId
-
-Type: `ID`
-
-#### SlicePresetOverridesInput.filamentIds
-
-Type: `[ID!]`
-
-### SliceMetadataInput
-
-One metadata entry of the sliced 3MF. Names and values may not contain \`;\`.
-
-#### SliceMetadataInput.name
-
-Type: `String!`
-
-#### SliceMetadataInput.value
-
-Type: `String!`
-
-### FloatFilter
-
-#### FloatFilter.equalTo
-
-Type: `Float`
-
-#### FloatFilter.notEqualTo
-
-Type: `Float`
-
-#### FloatFilter.greaterThan
-
-Type: `Float`
-
-#### FloatFilter.greaterThanOrEqualTo
-
-Type: `Float`
-
-#### FloatFilter.lessThan
-
-Type: `Float`
-
-#### FloatFilter.lessThanOrEqualTo
-
-Type: `Float`
-
-#### FloatFilter.inList
-
-Type: `[Float!]`
-
-#### FloatFilter.notInList
-
-Type: `[Float!]`
-
-### NewsArticleFeedbackInput
-
-Input for creating or updating news article feedback. All fields are optional — only the provided fields are applied during an update. Fields left as \`None\` are left unchanged.
-
-#### NewsArticleFeedbackInput.isLike
-
-Type: `Boolean`
-
-#### NewsArticleFeedbackInput.isNotImportant
-
-Type: `Boolean`
-
-#### NewsArticleFeedbackInput.isNiceToHave
-
-Type: `Boolean`
-
-#### NewsArticleFeedbackInput.isImportant
-
-Type: `Boolean`
-
-#### NewsArticleFeedbackInput.isCritical
-
-Type: `Boolean`
-
-### OptimizationSettingsInput
-
-#### OptimizationSettingsInput.minVelocity
-
-Type: `Float`
-
-#### OptimizationSettingsInput.maxVelocity
-
-Type: `Float`
-
-#### OptimizationSettingsInput.minVelocityIncrement
-
-Type: `Float`
-
-#### OptimizationSettingsInput.minExtruderFlowRate
-
-Type: `Float`
-
-#### OptimizationSettingsInput.maxExtruderFlowRate
-
-Type: `Float`
-
-#### OptimizationSettingsInput.tolerance
-
-Type: `Float`
-
-#### OptimizationSettingsInput.maxIterations
-
-Type: `Int`
-
-#### OptimizationSettingsInput.optimizer
-
-Type: `Optimizer`
-
-#### OptimizationSettingsInput.printPriority
-
-Type: `PrintPriority`
-
-#### OptimizationSettingsInput.reductionStrategySettings
-
-Type: `ReductionStrategySettingsInput`
-
-#### OptimizationSettingsInput.residualStrategySettings
-
-Type: `ResidualStrategySettingsInput`
-
-#### OptimizationSettingsInput.layersToOptimize
-
-Type: `[LayerRangeInput!]`
-
-#### OptimizationSettingsInput.useBridgeSpeedSmoothing
-
-Type: `Boolean`
-
-#### OptimizationSettingsInput.useOptimizeAboveBridge
-
-Type: `Boolean`
-
-#### OptimizationSettingsInput.useFanSpeedOptimization
-
-Type: `Boolean`
-
-#### OptimizationSettingsInput.optimizeOuterwall
-
-Deprecated: use \`print\_priority\` instead. \`true\` → \`PrintPriority::SpeedAndStrength\` \`false\` → \`PrintPriority::PreserveSurfaceFinish\`
-
-Type: `Boolean`
-
-### UpdateFeatureFlagsV3
-
-Input for updating the authenticated user's feature flag settings (V3).
-
-#### UpdateFeatureFlagsV3.enableBridgeSpeedSmoothing
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV3.enableOptimizeAboveBridge
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV3.enableFanSpeedOptimization
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV3.enableAlwaysUseDragonGpu
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV3.enableApplyOptimumNozzleTemp
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV3.enableFanSpeedRampUp
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV3.enableKeepVerticalSupportInterface
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV3.enableOptimizationForLayersUnableToReachTarget
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV3.enableWarpageAnalysis
-
-Type: `Boolean`
-
-### GcodeFilter
-
-#### GcodeFilter.field
-
-Type: `GcodeField!`
-
-#### GcodeFilter.filter
-
-Type: `Filter!`
-
-### UpdateFeatureFlagsV2
-
-Input for updating the authenticated user's feature flag settings (V2). Extends \`UpdateFeatureFlagsInput\` with support for the vertical support interface optimisation flag.
-
-#### UpdateFeatureFlagsV2.enableFanSpeedRampUp
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableSupportInterfaceOptimization
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableKeepVerticalSupportInterface
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableFanSpeedOptimization
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableAlwaysUseDragonGpu
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableExcludeCoreAssets
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableApplyOptimumNozzleTemp
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableBridgeSpeedSmoothing
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableOptimizeAboveBridge
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableElementsActiveRange
-
-Type: `Boolean`
-
-#### UpdateFeatureFlagsV2.enableWarpageAnalysis
-
-Type: `Boolean`
-
-### CreateSimulationInputV2
-
-#### CreateSimulationInputV2.name
-
-Type: `String!`
-
-#### CreateSimulationInputV2.gcodeId
-
-Type: `ID!`
-
-#### CreateSimulationInputV2.simulationSettings
-
-Settings related to the simulation environment and parameters.
-
-Type: `SimulationSettingsInputV2`
-
-### ResidualStrategySettingsInput
-
-#### ResidualStrategySettingsInput.strategy
-
-Type: `OptimizationResidualStrategy`
-
-#### ResidualStrategySettingsInput.exponentialPenaltyLow
-
-Type: `Float`
-
-#### ResidualStrategySettingsInput.exponentialPenaltyHigh
-
-Type: `Float`
-
-### UpdateUserInput
-
-Input for updating the authenticated user's feature flags. Deprecated — use \`UpdateFeatureFlagsInput\` instead.
-
-#### UpdateUserInput.enableFanSpeedRampUp
-
-Type: `Boolean`
-
-#### UpdateUserInput.enableSupportInterfaceOptimization
-
-Type: `Boolean`
-
-#### UpdateUserInput.enableAlwaysUseDragonGpu
-
-Type: `Boolean`
-
-#### UpdateUserInput.enableBridgeSpeedSmoothing
-
-Type: `Boolean`
-
-#### UpdateUserInput.enableFanSpeedOptimization
-
-Type: `Boolean`
-
-#### UpdateUserInput.enableOptimizeAboveBridge
-
-Type: `Boolean`
-
-#### UpdateUserInput.enableWarpageAnalysis
-
-Type: `Boolean`
-
-### MaterialFilter
-
-#### MaterialFilter.field
-
-Type: `MaterialField!`
-
-#### MaterialFilter.filter
-
-Type: `Filter!`
-
-### OptimizationFeedbackInput
-
-#### OptimizationFeedbackInput.optimizationId
-
-Type: `ID!`
-
-#### OptimizationFeedbackInput.rating
-
-Type: `Float!`
-
-#### OptimizationFeedbackInput.comment
-
-Type: `String`
-
-### RecordStoreExperimentEventInput
-
-#### RecordStoreExperimentEventInput.visitId
-
-Type: `ID!`
-
-#### RecordStoreExperimentEventInput.eventType
-
-Type: `PublicStoreExperimentEventType!`
-
-#### RecordStoreExperimentEventInput.idempotencyKey
-
-Type: `String!`
-
-#### RecordStoreExperimentEventInput.selectedTab
-
-Type: `StoreExperimentPlanTab`
-
-#### RecordStoreExperimentEventInput.planKey
-
-Type: `String`
-
-#### RecordStoreExperimentEventInput.paddlePriceId
-
-Type: `String`
-
-#### RecordStoreExperimentEventInput.checkoutAttemptId
-
-Type: `String`
-
-#### RecordStoreExperimentEventInput.trialEligible
-
-Type: `Boolean`
-
-#### RecordStoreExperimentEventInput.locale
-
-Type: `String`
-
-#### RecordStoreExperimentEventInput.pricingCountryCode
-
-Type: `String`
-
-#### RecordStoreExperimentEventInput.pricingCountrySource
-
-Type: `String`
-
-#### RecordStoreExperimentEventInput.currencyCode
-
-Type: `String`
-
-#### RecordStoreExperimentEventInput.storeRelease
-
-Type: `String`
-
-### CreateGcodeTimingInput
-
-#### CreateGcodeTimingInput.identity
-
-Stable UUID for this pair and context. Reuse unchanged after an ambiguous response.
-
-Type: `String!`
-
-#### CreateGcodeTimingInput.slicingEngine
-
-Type: `SlicerEngine!`
-
-#### CreateGcodeTimingInput.printerVendorBbl
-
-Required for Orca and Snapmaker from the original printer context. Omit for Bambu.
-
-Type: `Boolean`
-
-#### CreateGcodeTimingInput.original
-
-Type: `GcodeTimingInputFile!`
-
-#### CreateGcodeTimingInput.optimized
-
-Type: `GcodeTimingInputFile!`
-
 ### SlicerFilamentFilter
 
 #### SlicerFilamentFilter.engine
@@ -6516,103 +6128,27 @@ Type: `String`
 
 Type: `String`
 
-### SimulationFilter
+### McpDefaultsContextInput
 
-#### SimulationFilter.field
+Raw original-file facts absent from the current ms-gcodes internal contract. Supply these from source metadata; do not infer an object-layer count from total layers.
 
-Type: `SimulationField!`
+#### McpDefaultsContextInput.objectLayerCount
 
-#### SimulationFilter.filter
+Type: `Int`
 
-Type: `Filter!`
+#### McpDefaultsContextInput.nozzleDiameterMm
 
-### SlicerMachineFilter
-
-#### SlicerMachineFilter.engine
-
-Type: `SlicerEngine`
-
-#### SlicerMachineFilter.search
-
-Type: `String`
-
-#### SlicerMachineFilter.vendor
-
-Type: `String`
-
-#### SlicerMachineFilter.nozzleDiameterMm
+Original printer nozzle diameter in millimetres.
 
 Type: `Float`
 
-#### SlicerMachineFilter.forSlicerVersion
+#### McpDefaultsContextInput.speedMmS
 
-Type: `String`
+Type: `McpRangeInput`
 
-### OptimizationFilter
+#### McpDefaultsContextInput.flowMm3S
 
-#### OptimizationFilter.field
-
-Type: `OptimizationField!`
-
-#### OptimizationFilter.filter
-
-Type: `Filter!`
-
-### LayerRangeInput
-
-#### LayerRangeInput.fromLayer
-
-Type: `Int!`
-
-#### LayerRangeInput.toLayer
-
-Type: `Int!`
-
-### CreateOptimizationInput
-
-#### CreateOptimizationInput.name
-
-Type: `String!`
-
-#### CreateOptimizationInput.gcodeId
-
-Type: `ID!`
-
-#### CreateOptimizationInput.simulationSettings
-
-Settings related to the simulation environment and initial conditions.
-
-Type: `SimulationSettingsInput`
-
-#### CreateOptimizationInput.optimizationSettings
-
-Optimization settings. When omitted, sensible defaults are applied.
-
-Type: `OptimizationSettingsInput`
-
-### SlicingNameFilter
-
-Name comparisons use the shared database filtering semantics.
-
-#### SlicingNameFilter.equalTo
-
-Type: `String`
-
-#### SlicingNameFilter.notEqualTo
-
-Type: `String`
-
-#### SlicingNameFilter.contains
-
-Type: `String`
-
-#### SlicingNameFilter.startsWith
-
-Type: `String`
-
-#### SlicingNameFilter.endsWith
-
-Type: `String`
+Type: `McpRangeInput`
 
 ### CreateSliceInput
 
@@ -6854,25 +6390,201 @@ Type: `String`
 
 Type: `Boolean`
 
-### UploadedFileFilter
+### SimulationFeedbackInput
 
-#### UploadedFileFilter.name
+#### SimulationFeedbackInput.simulationId
 
-Type: `SlicingNameFilter`
+Type: `ID!`
 
-#### UploadedFileFilter.inputType
+#### SimulationFeedbackInput.rating
 
-Type: `SliceInputType`
+Type: `Float!`
 
-### RedeemSubscriptionCodeInput
+#### SimulationFeedbackInput.comment
 
-Input for the \`redeemSubscriptionCode\` mutation.
+Type: `String`
 
-#### RedeemSubscriptionCodeInput.code
+### SlicePresetOverridesInput
 
-Subscription code to redeem.
+#### SlicePresetOverridesInput.machineId
 
-Type: `String!`
+Type: `ID!`
+
+#### SlicePresetOverridesInput.processId
+
+Type: `ID`
+
+#### SlicePresetOverridesInput.filamentIds
+
+Type: `[ID!]`
+
+### UpdateUserInput
+
+Input for updating the authenticated user's feature flags. Deprecated — use \`UpdateFeatureFlagsInput\` instead.
+
+#### UpdateUserInput.enableFanSpeedRampUp
+
+Type: `Boolean`
+
+#### UpdateUserInput.enableSupportInterfaceOptimization
+
+Type: `Boolean`
+
+#### UpdateUserInput.enableAlwaysUseDragonGpu
+
+Type: `Boolean`
+
+#### UpdateUserInput.enableBridgeSpeedSmoothing
+
+Type: `Boolean`
+
+#### UpdateUserInput.enableFanSpeedOptimization
+
+Type: `Boolean`
+
+#### UpdateUserInput.enableOptimizeAboveBridge
+
+Type: `Boolean`
+
+#### UpdateUserInput.enableWarpageAnalysis
+
+Type: `Boolean`
+
+### OptimizationFeedbackInput
+
+#### OptimizationFeedbackInput.optimizationId
+
+Type: `ID!`
+
+#### OptimizationFeedbackInput.rating
+
+Type: `Float!`
+
+#### OptimizationFeedbackInput.comment
+
+Type: `String`
+
+### SlicerMachineFilter
+
+#### SlicerMachineFilter.engine
+
+Type: `SlicerEngine`
+
+#### SlicerMachineFilter.search
+
+Type: `String`
+
+#### SlicerMachineFilter.vendor
+
+Type: `String`
+
+#### SlicerMachineFilter.nozzleDiameterMm
+
+Type: `Float`
+
+#### SlicerMachineFilter.forSlicerVersion
+
+Type: `String`
+
+### ReductionStrategySettingsInput
+
+#### ReductionStrategySettingsInput.strategy
+
+Type: `OptimizationReductionStrategy`
+
+#### ReductionStrategySettingsInput.linearNodesLimit
+
+Type: `Int`
+
+#### ReductionStrategySettingsInput.autolinearDoCriticality
+
+Type: `Boolean`
+
+#### ReductionStrategySettingsInput.autolinearDoFitness
+
+Type: `Boolean`
+
+#### ReductionStrategySettingsInput.autolinearDoInterpolation
+
+Type: `Boolean`
+
+#### ReductionStrategySettingsInput.autolinearCriticalityMaxNodesDensity
+
+Type: `Float`
+
+#### ReductionStrategySettingsInput.autolinearCriticalityThreshold
+
+Type: `Float`
+
+#### ReductionStrategySettingsInput.autolinearFitnessMaxNodesDensity
+
+Type: `Float`
+
+#### ReductionStrategySettingsInput.autolinearFitnessThreshold
+
+Type: `Float`
+
+#### ReductionStrategySettingsInput.autolinearInterpolationLevels
+
+Type: `Int`
+
+### SimulationSettingsInput
+
+#### SimulationSettingsInput.enableWarpingAnalysis
+
+Override warpage analysis for this run; omission preserves the user feature flag.
+
+Type: `Boolean`
+
+#### SimulationSettingsInput.enableBambuTemperatureAlignment
+
+Override Bambu temperature alignment for this job. Omission uses the user default.
+
+Type: `Boolean`
+
+#### SimulationSettingsInput.engineSideElementMerge
+
+Request Engine-side element merging for this job on nightly.
+
+Type: `Boolean`
+
+#### SimulationSettingsInput.roomTemperature
+
+Type: `Float`
+
+#### SimulationSettingsInput.airTemperatureAboveBuildPlate
+
+Type: `Float`
+
+#### SimulationSettingsInput.temperatureStabilizationHeight
+
+Type: `Float`
+
+#### SimulationSettingsInput.stabilizedAirTemperature
+
+Type: `Float`
+
+#### SimulationSettingsInput.constantFanSpeed
+
+Type: `Float`
+
+#### SimulationSettingsInput.constantPlatformTemperature
+
+Type: `Float`
+
+#### SimulationSettingsInput.constantNozzleTemperature
+
+Type: `Float`
+
+### McpRangeInput
+
+#### McpRangeInput.min
+
+Type: `Float!`
+
+#### McpRangeInput.max
+
+Type: `Float!`
 
 ### GcodeTimingInputFile
 
@@ -6891,6 +6603,160 @@ Type: `String`
 SHA-256 of the complete original bytes, verified when retaining the upload.
 
 Type: `String!`
+
+### SliceMetadataInput
+
+One metadata entry of the sliced 3MF. Names and values may not contain \`;\`.
+
+#### SliceMetadataInput.name
+
+Type: `String!`
+
+#### SliceMetadataInput.value
+
+Type: `String!`
+
+### SlicerProcessFilter
+
+#### SlicerProcessFilter.engine
+
+Type: `SlicerEngine`
+
+#### SlicerProcessFilter.search
+
+Type: `String`
+
+#### SlicerProcessFilter.vendor
+
+Type: `String`
+
+#### SlicerProcessFilter.compatibleMachine
+
+Type: `String`
+
+#### SlicerProcessFilter.forSlicerVersion
+
+Type: `String`
+
+### CreateUserInput
+
+Input for creating a new user account.
+
+#### CreateUserInput.email
+
+Type: `String`
+
+#### CreateUserInput.firstName
+
+Type: `String`
+
+#### CreateUserInput.lastName
+
+Type: `String`
+
+### ResidualStrategySettingsInput
+
+#### ResidualStrategySettingsInput.strategy
+
+Type: `OptimizationResidualStrategy`
+
+#### ResidualStrategySettingsInput.exponentialPenaltyLow
+
+Type: `Float`
+
+#### ResidualStrategySettingsInput.exponentialPenaltyHigh
+
+Type: `Float`
+
+### RecordStoreExperimentEventInput
+
+#### RecordStoreExperimentEventInput.visitId
+
+Type: `ID!`
+
+#### RecordStoreExperimentEventInput.eventType
+
+Type: `PublicStoreExperimentEventType!`
+
+#### RecordStoreExperimentEventInput.idempotencyKey
+
+Type: `String!`
+
+#### RecordStoreExperimentEventInput.selectedTab
+
+Type: `StoreExperimentPlanTab`
+
+#### RecordStoreExperimentEventInput.planKey
+
+Type: `String`
+
+#### RecordStoreExperimentEventInput.paddlePriceId
+
+Type: `String`
+
+#### RecordStoreExperimentEventInput.checkoutAttemptId
+
+Type: `String`
+
+#### RecordStoreExperimentEventInput.trialEligible
+
+Type: `Boolean`
+
+#### RecordStoreExperimentEventInput.locale
+
+Type: `String`
+
+#### RecordStoreExperimentEventInput.pricingCountryCode
+
+Type: `String`
+
+#### RecordStoreExperimentEventInput.pricingCountrySource
+
+Type: `String`
+
+#### RecordStoreExperimentEventInput.currencyCode
+
+Type: `String`
+
+#### RecordStoreExperimentEventInput.storeRelease
+
+Type: `String`
+
+### LayerRangeInput
+
+#### LayerRangeInput.fromLayer
+
+Type: `Int!`
+
+#### LayerRangeInput.toLayer
+
+Type: `Int!`
+
+### CreateGcodeTimingInput
+
+#### CreateGcodeTimingInput.identity
+
+Stable UUID for this pair and context. Reuse unchanged after an ambiguous response.
+
+Type: `String!`
+
+#### CreateGcodeTimingInput.slicingEngine
+
+Type: `SlicerEngine!`
+
+#### CreateGcodeTimingInput.printerVendorBbl
+
+Required for Orca and Snapmaker from the original printer context. Omit for Bambu.
+
+Type: `Boolean`
+
+#### CreateGcodeTimingInput.original
+
+Type: `GcodeTimingInputFile!`
+
+#### CreateGcodeTimingInput.optimized
+
+Type: `GcodeTimingInputFile!`
 
 ### SliceNozzlesInput
 
@@ -6980,99 +6846,27 @@ The smart filament assignment that needs the filament switcher, \`1\` or \`0\`. 
 
 Type: `String`
 
-### SimulationStatusFilter
+### CreateSuggestionInput
 
-Filter for simulation status values.
+Input for submitting a new L-FAM platform suggestion.
 
-#### SimulationStatusFilter.equalTo
-
-Type: `SimulationStatus`
-
-#### SimulationStatusFilter.notEqualTo
-
-Type: `SimulationStatus`
-
-### SlicerProcessFilter
-
-#### SlicerProcessFilter.engine
-
-Type: `SlicerEngine`
-
-#### SlicerProcessFilter.search
+#### CreateSuggestionInput.content
 
 Type: `String`
 
-#### SlicerProcessFilter.vendor
+### SliceFilter
 
-Type: `String`
+#### SliceFilter.name
 
-#### SlicerProcessFilter.compatibleMachine
+Type: `SlicingNameFilter`
 
-Type: `String`
+#### SliceFilter.fileId
 
-#### SlicerProcessFilter.forSlicerVersion
+Type: `ID`
 
-Type: `String`
+#### SliceFilter.status
 
-### PrinterFilter
-
-#### PrinterFilter.field
-
-Type: `PrinterField!`
-
-#### PrinterFilter.filter
-
-Type: `Filter!`
-
-### SliceSimplifyInput
-
-The desktop Simplify tool, headless. Exactly one of \`level\`, \`ratio\` or \`triangles\` chooses how far to reduce.
-
-#### SliceSimplifyInput.level
-
-Detail level of the dialog's slider; MEDIUM is the tool's default.
-
-Type: `SimplifyLevel`
-
-#### SliceSimplifyInput.ratio
-
-Share of each part's triangles to remove, above 0 and below 100.
-
-Type: `Float`
-
-#### SliceSimplifyInput.triangles
-
-Reduce each part to about this many triangles; a part at or under it is left as it is.
-
-Type: `Int`
-
-#### SliceSimplifyInput.objects
-
-Simplify only these 3MF object ids; omitted, every object.
-
-Type: `[Int!]`
-
-#### SliceSimplifyInput.keepPaint
-
-Carry painted colours, supports, seams and fuzzy skin onto the reduced mesh, as the desktop's "preserve painting" does. Off, the paint is cleared. The Snapmaker engine refuses it.
-
-Type: `Boolean`
-
-### CreateUserInput
-
-Input for creating a new user account.
-
-#### CreateUserInput.email
-
-Type: `String`
-
-#### CreateUserInput.firstName
-
-Type: `String`
-
-#### CreateUserInput.lastName
-
-Type: `String`
+Type: `SliceListStatus`
 
 ### IntFilter
 
@@ -7108,11 +6902,677 @@ Type: `[Int!]`
 
 Type: `[Int!]`
 
+### SliceSimplifyInput
+
+The desktop Simplify tool, headless. Exactly one of \`level\`, \`ratio\` or \`triangles\` chooses how far to reduce.
+
+#### SliceSimplifyInput.level
+
+Detail level of the dialog's slider; MEDIUM is the tool's default.
+
+Type: `SimplifyLevel`
+
+#### SliceSimplifyInput.ratio
+
+Share of each part's triangles to remove, above 0 and below 100.
+
+Type: `Float`
+
+#### SliceSimplifyInput.triangles
+
+Reduce each part to about this many triangles; a part at or under it is left as it is.
+
+Type: `Int`
+
+#### SliceSimplifyInput.objects
+
+Simplify only these 3MF object ids; omitted, every object.
+
+Type: `[Int!]`
+
+#### SliceSimplifyInput.keepPaint
+
+Carry painted colours, supports, seams and fuzzy skin onto the reduced mesh, as the desktop's "preserve painting" does. Off, the paint is cleared. The Snapmaker engine refuses it.
+
+Type: `Boolean`
+
+### CreateSimulationInput
+
+#### CreateSimulationInput.fromMcp
+
+Type: `Boolean`
+
+#### CreateSimulationInput.mcpContext
+
+Type: `McpDefaultsContextInput`
+
+#### CreateSimulationInput.acknowledgedConfirmations
+
+Type: `[McpConfirmation!]`
+
+#### CreateSimulationInput.name
+
+Type: `String!`
+
+#### CreateSimulationInput.gcodeId
+
+Type: `ID!`
+
+#### CreateSimulationInput.simulationSettings
+
+Settings related to the simulation environment and parameters.
+
+Type: `SimulationSettingsInput`
+
+### CreateGcodeInputV3
+
+Input for creating a multi-material G-code.
+
+#### CreateGcodeInputV3.name
+
+Type: `String!`
+
+#### CreateGcodeInputV3.description
+
+Type: `String`
+
+#### CreateGcodeInputV3.materials
+
+Ordered materials; the first entry is the primary material.
+
+Type: `[GcodeMaterialInput!]!`
+
+#### CreateGcodeInputV3.printerId
+
+Type: `ID!`
+
+#### CreateGcodeInputV3.gcodeKey
+
+Object key returned after uploading the G-code file.
+
+Type: `String!`
+
+#### CreateGcodeInputV3.isSingleShell
+
+Type: `Boolean!`
+
+#### CreateGcodeInputV3.isMultiMaterial
+
+Type: `Boolean`
+
+#### CreateGcodeInputV3.isMultiColor
+
+Type: `Boolean`
+
+#### CreateGcodeInputV3.overrideConstantNozzleTemperature
+
+Override nozzle temperature in \*\*Kelvin\*\*.
+
+Type: `Float`
+
+#### CreateGcodeInputV3.overrideConstantLayerHeight
+
+Override layer height in \*\*metres\*\*.
+
+Type: `Float`
+
+#### CreateGcodeInputV3.overrideConstantLineWidth
+
+Override line (road) width in \*\*metres\*\*.
+
+Type: `Float`
+
+#### CreateGcodeInputV3.overrideConstantPlatformTemperature
+
+Override platform temperature in \*\*Kelvin\*\*.
+
+Type: `Float`
+
+### ClaimFreeTrialInput
+
+Input for the \`claimFreeTrial\` mutation. The optional Store visit ID lets the trusted claim workflow attribute a successful Store trial without accepting that outcome from browser events.
+
+#### ClaimFreeTrialInput.source
+
+The source from which the trial is being claimed (STORE, WEBSITE or DASHBOARD).
+
+Type: `TrialSource!`
+
+#### ClaimFreeTrialInput.storeVisitId
+
+Store experiment visit to attribute a successful Store trial claim to.
+
+Type: `ID`
+
+### UpdateFeatureFlagsV2
+
+Input for updating the authenticated user's feature flag settings (V2). Extends \`UpdateFeatureFlagsInput\` with support for the vertical support interface optimisation flag.
+
+#### UpdateFeatureFlagsV2.enableFanSpeedRampUp
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableSupportInterfaceOptimization
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableKeepVerticalSupportInterface
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableFanSpeedOptimization
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableAlwaysUseDragonGpu
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableExcludeCoreAssets
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableApplyOptimumNozzleTemp
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableBridgeSpeedSmoothing
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableOptimizeAboveBridge
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableElementsActiveRange
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV2.enableWarpageAnalysis
+
+Type: `Boolean`
+
+### NewsArticleFeedbackInput
+
+Input for creating or updating news article feedback. All fields are optional — only the provided fields are applied during an update. Fields left as \`None\` are left unchanged.
+
+#### NewsArticleFeedbackInput.isLike
+
+Type: `Boolean`
+
+#### NewsArticleFeedbackInput.isNotImportant
+
+Type: `Boolean`
+
+#### NewsArticleFeedbackInput.isNiceToHave
+
+Type: `Boolean`
+
+#### NewsArticleFeedbackInput.isImportant
+
+Type: `Boolean`
+
+#### NewsArticleFeedbackInput.isCritical
+
+Type: `Boolean`
+
+### SlicingNameFilter
+
+Name comparisons use the shared database filtering semantics.
+
+#### SlicingNameFilter.equalTo
+
+Type: `String`
+
+#### SlicingNameFilter.notEqualTo
+
+Type: `String`
+
+#### SlicingNameFilter.contains
+
+Type: `String`
+
+#### SlicingNameFilter.startsWith
+
+Type: `String`
+
+#### SlicingNameFilter.endsWith
+
+Type: `String`
+
+### SlicingCreatedAtFilter
+
+Creation-time bounds for caller-owned slicing history (insertedAt).
+
+#### SlicingCreatedAtFilter.atOrAfter
+
+Type: `DateTime`
+
+#### SlicingCreatedAtFilter.before
+
+Type: `DateTime`
+
+### McpRoleTimeInput
+
+#### McpRoleTimeInput.role
+
+Type: `String!`
+
+#### McpRoleTimeInput.timeS
+
+Type: `Float!`
+
+### Filter
+
+#### Filter.stringFilter
+
+Type: `StringFilter`
+
+#### Filter.intFilter
+
+Type: `IntFilter`
+
+#### Filter.floatFilter
+
+Type: `FloatFilter`
+
+#### Filter.booleanFilter
+
+Type: `BooleanFilter`
+
+### McpPlanFactsInput
+
+Original source measurements. Lengths here are millimetres, temperatures Celsius.
+
+#### McpPlanFactsInput.nozzleDiameterMm
+
+Type: `Float`
+
+#### McpPlanFactsInput.objectLayerCount
+
+Type: `Int`
+
+#### McpPlanFactsInput.speedMmS
+
+Type: `McpRangeInput`
+
+#### McpPlanFactsInput.flowMm3S
+
+Type: `McpRangeInput`
+
+#### McpPlanFactsInput.processLayerHeightMm
+
+Type: `Float`
+
+#### McpPlanFactsInput.slot0FirstLayerBedTemperatureC
+
+Type: `Float`
+
+#### McpPlanFactsInput.infillCombination
+
+Type: `Boolean`
+
+#### McpPlanFactsInput.totalTimeS
+
+Type: `Float`
+
+#### McpPlanFactsInput.roleTimesS
+
+Type: `[McpRoleTimeInput!]`
+
+#### McpPlanFactsInput.heatedChamber
+
+Type: `Boolean`
+
+#### McpPlanFactsInput.supportChamber
+
+Type: `Boolean`
+
+#### McpPlanFactsInput.heatedBed
+
+Type: `Boolean`
+
+### UpdateFeatureFlags
+
+Input for updating the authenticated user's feature flag settings.
+
+#### UpdateFeatureFlags.enableFanSpeedRampUp
+
+Type: `Boolean`
+
+#### UpdateFeatureFlags.enableSupportInterfaceOptimization
+
+Type: `Boolean`
+
+#### UpdateFeatureFlags.enableAlwaysUseDragonGpu
+
+Type: `Boolean`
+
+#### UpdateFeatureFlags.enableApplyOptimumNozzleTemp
+
+Type: `Boolean`
+
+#### UpdateFeatureFlags.enableBridgeSpeedSmoothing
+
+Type: `Boolean`
+
+#### UpdateFeatureFlags.enableFanSpeedOptimization
+
+Type: `Boolean`
+
+#### UpdateFeatureFlags.enableOptimizeAboveBridge
+
+Type: `Boolean`
+
+#### UpdateFeatureFlags.enableWarpageAnalysis
+
+Type: `Boolean`
+
+### SimulationFilter
+
+#### SimulationFilter.field
+
+Type: `SimulationField!`
+
+#### SimulationFilter.filter
+
+Type: `Filter!`
+
+### CreateUploadedFileInput
+
+#### CreateUploadedFileInput.name
+
+Optional display name; defaults to the uploaded object's filename.
+
+Type: `String`
+
+#### CreateUploadedFileInput.inputType
+
+Type: `SliceInputType!`
+
+#### CreateUploadedFileInput.inputKey
+
+Type: `String!`
+
+#### CreateUploadedFileInput.inputVersionId
+
+Type: `String`
+
+### GcodeFilter
+
+#### GcodeFilter.field
+
+Type: `GcodeField!`
+
+#### GcodeFilter.filter
+
+Type: `Filter!`
+
+### UploadedFileFilter
+
+#### UploadedFileFilter.name
+
+Type: `SlicingNameFilter`
+
+#### UploadedFileFilter.inputType
+
+Type: `SliceInputType`
+
+### OptimizationFilter
+
+#### OptimizationFilter.field
+
+Type: `OptimizationField!`
+
+#### OptimizationFilter.filter
+
+Type: `Filter!`
+
+### OptimizationSettingsInput
+
+#### OptimizationSettingsInput.minVelocity
+
+Type: `Float`
+
+#### OptimizationSettingsInput.maxVelocity
+
+Type: `Float`
+
+#### OptimizationSettingsInput.minVelocityIncrement
+
+Type: `Float`
+
+#### OptimizationSettingsInput.minExtruderFlowRate
+
+Type: `Float`
+
+#### OptimizationSettingsInput.maxExtruderFlowRate
+
+Type: `Float`
+
+#### OptimizationSettingsInput.tolerance
+
+Type: `Float`
+
+#### OptimizationSettingsInput.maxIterations
+
+Type: `Int`
+
+#### OptimizationSettingsInput.optimizer
+
+Type: `Optimizer`
+
+#### OptimizationSettingsInput.printPriority
+
+Type: `PrintPriority`
+
+#### OptimizationSettingsInput.reductionStrategySettings
+
+Type: `ReductionStrategySettingsInput`
+
+#### OptimizationSettingsInput.residualStrategySettings
+
+Type: `ResidualStrategySettingsInput`
+
+#### OptimizationSettingsInput.layersToOptimize
+
+Type: `[LayerRangeInput!]`
+
+#### OptimizationSettingsInput.useBridgeSpeedSmoothing
+
+Type: `Boolean`
+
+#### OptimizationSettingsInput.useOptimizeAboveBridge
+
+Type: `Boolean`
+
+#### OptimizationSettingsInput.useFanSpeedOptimization
+
+Type: `Boolean`
+
+#### OptimizationSettingsInput.optimizeOuterwall
+
+Deprecated: use \`print\_priority\` instead. \`true\` → \`PrintPriority::SpeedAndStrength\` \`false\` → \`PrintPriority::PreserveSurfaceFinish\`
+
+Type: `Boolean`
+
+### StringFilter
+
+#### StringFilter.equalTo
+
+Type: `String`
+
+#### StringFilter.notEqualTo
+
+Type: `String`
+
+#### StringFilter.caseSensitiveContains
+
+Type: `String`
+
+#### StringFilter.caseInsensitiveContains
+
+Type: `String`
+
+#### StringFilter.caseSensitiveStartsWith
+
+Type: `String`
+
+#### StringFilter.caseInsensitiveStartsWith
+
+Type: `String`
+
+#### StringFilter.caseSensitiveEndsWith
+
+Type: `String`
+
+#### StringFilter.caseInsensitiveEndsWith
+
+Type: `String`
+
+#### StringFilter.notCaseSensitiveContains
+
+Type: `String`
+
+#### StringFilter.notCaseInsensitiveContains
+
+Type: `String`
+
+#### StringFilter.notCaseSensitiveStartsWith
+
+Type: `String`
+
+#### StringFilter.notCaseInsensitiveStartsWith
+
+Type: `String`
+
+#### StringFilter.notCaseSensitiveEndsWith
+
+Type: `String`
+
+#### StringFilter.notCaseInsensitiveEndsWith
+
+Type: `String`
+
+### CreateInputProbeInput
+
+#### CreateInputProbeInput.name
+
+Optional display name when registering a new file; does not rename an existing file.
+
+Type: `String`
+
+#### CreateInputProbeInput.fileId
+
+Reuse a registered file, or supply inputType and inputKey to register an upload.
+
+Type: `ID`
+
+#### CreateInputProbeInput.inputType
+
+Type: `SliceInputType`
+
+#### CreateInputProbeInput.inputKey
+
+Type: `String`
+
+#### CreateInputProbeInput.inputVersionId
+
+Type: `String`
+
+### RedeemFreeTrialCodeInput
+
+Input for the \`redeemFreeTrialCode\` mutation.
+
+#### RedeemFreeTrialCodeInput.code
+
+Free trial code to redeem.
+
+Type: `String!`
+
+### CreateSimulationInputV2
+
+#### CreateSimulationInputV2.fromMcp
+
+Type: `Boolean`
+
+#### CreateSimulationInputV2.mcpContext
+
+Type: `McpDefaultsContextInput`
+
+#### CreateSimulationInputV2.acknowledgedConfirmations
+
+Type: `[McpConfirmation!]`
+
+#### CreateSimulationInputV2.name
+
+Type: `String!`
+
+#### CreateSimulationInputV2.gcodeId
+
+Type: `ID!`
+
+#### CreateSimulationInputV2.simulationSettings
+
+Settings related to the simulation environment and parameters.
+
+Type: `SimulationSettingsInputV2`
+
+### FloatFilter
+
+#### FloatFilter.equalTo
+
+Type: `Float`
+
+#### FloatFilter.notEqualTo
+
+Type: `Float`
+
+#### FloatFilter.greaterThan
+
+Type: `Float`
+
+#### FloatFilter.greaterThanOrEqualTo
+
+Type: `Float`
+
+#### FloatFilter.lessThan
+
+Type: `Float`
+
+#### FloatFilter.lessThanOrEqualTo
+
+Type: `Float`
+
+#### FloatFilter.inList
+
+Type: `[Float!]`
+
+#### FloatFilter.notInList
+
+Type: `[Float!]`
+
+### PrinterFilter
+
+#### PrinterFilter.field
+
+Type: `PrinterField!`
+
+#### PrinterFilter.filter
+
+Type: `Filter!`
+
 ### SimulationSettingsInputV2
 
 #### SimulationSettingsInputV2.enableWarpingAnalysis
 
 Override warpage analysis for this run; omission preserves the user feature flag.
+
+Type: `Boolean`
+
+#### SimulationSettingsInputV2.enableBambuTemperatureAlignment
+
+Override Bambu temperature alignment for this job. Omission uses the user default.
 
 Type: `Boolean`
 
@@ -7170,207 +7630,173 @@ Type: `Int`
 
 Type: `Int`
 
+### MaterialFilter
+
+#### MaterialFilter.field
+
+Type: `MaterialField!`
+
+#### MaterialFilter.filter
+
+Type: `Filter!`
+
+### CreateOptimizationInputV2
+
+#### CreateOptimizationInputV2.fromMcp
+
+Type: `Boolean`
+
+#### CreateOptimizationInputV2.mcpContext
+
+Type: `McpDefaultsContextInput`
+
+#### CreateOptimizationInputV2.acknowledgedConfirmations
+
+Type: `[McpConfirmation!]`
+
+#### CreateOptimizationInputV2.name
+
+Type: `String!`
+
+#### CreateOptimizationInputV2.gcodeId
+
+Type: `ID!`
+
+#### CreateOptimizationInputV2.simulationSettings
+
+Settings related to the simulation environment and initial conditions.
+
+Type: `SimulationSettingsInputV2`
+
+#### CreateOptimizationInputV2.optimizationSettings
+
+Optimization settings. When omitted, sensible defaults are applied.
+
+Type: `OptimizationSettingsInput`
+
+### BooleanFilter
+
+#### BooleanFilter.equalTo
+
+Type: `Boolean`
+
+#### BooleanFilter.notEqualTo
+
+Type: `Boolean`
+
+### SimulationStatusFilter
+
+Filter for simulation status values.
+
+#### SimulationStatusFilter.equalTo
+
+Type: `SimulationStatus`
+
+#### SimulationStatusFilter.notEqualTo
+
+Type: `SimulationStatus`
+
+### RedeemSubscriptionCodeInput
+
+Input for the \`redeemSubscriptionCode\` mutation.
+
+#### RedeemSubscriptionCodeInput.code
+
+Subscription code to redeem.
+
+Type: `String!`
+
+### UpdateGcodeInputV2
+
+Input for updating a single-material G-code.
+
+#### UpdateGcodeInputV2.name
+
+Type: `String!`
+
+#### UpdateGcodeInputV2.materialId
+
+Type: `ID!`
+
+#### UpdateGcodeInputV2.printerId
+
+Type: `ID!`
+
+#### UpdateGcodeInputV2.isSingleShell
+
+Type: `Boolean!`
+
+#### UpdateGcodeInputV2.overrideConstantLayerHeight
+
+Override layer height in \*\*metres\*\*.
+
+Type: `Float`
+
+#### UpdateGcodeInputV2.overrideConstantLineWidth
+
+Override line (road) width in \*\*metres\*\*.
+
+Type: `Float`
+
+#### UpdateGcodeInputV2.overrideConstantPlatformTemperature
+
+Override platform temperature in \*\*Kelvin\*\*.
+
+Type: `Float`
+
+#### UpdateGcodeInputV2.overrideConstantNozzleTemperature
+
+Override nozzle temperature in \*\*Kelvin\*\*.
+
+Type: `Float`
+
+### UpdateFeatureFlagsV3
+
+Input for updating the authenticated user's feature flag settings (V3).
+
+#### UpdateFeatureFlagsV3.enableBridgeSpeedSmoothing
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV3.enableOptimizeAboveBridge
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV3.enableFanSpeedOptimization
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV3.enableAlwaysUseDragonGpu
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV3.enableApplyOptimumNozzleTemp
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV3.enableFanSpeedRampUp
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV3.enableKeepVerticalSupportInterface
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV3.enableOptimizationForLayersUnableToReachTarget
+
+Type: `Boolean`
+
+#### UpdateFeatureFlagsV3.enableWarpageAnalysis
+
+Type: `Boolean`
+
 ## Enums
 
-### Slicer
+### McpLimitsMode
 
-#### Slicer.SIMPLIFY3D
+#### McpLimitsMode.HELIO\_DEFAULT
 
-#### Slicer.IDEAMAKER
-
-#### Slicer.CURA
-
-#### Slicer.BAMBU\_LABS
-
-#### Slicer.SUPERSLICER
-
-#### Slicer.SLIC3R
-
-#### Slicer.FUSION360
-
-#### Slicer.BAAM
-
-#### Slicer.MW
-
-#### Slicer.CEAD\_BAAM
-
-#### Slicer.KRAUSS\_MAFFEI
-
-#### Slicer.PIOCREATE
-
-#### Slicer.KUYING
-
-#### Slicer.CEAD
-
-#### Slicer.AI\_BUILD
-
-#### Slicer.AI\_BUILD\_GCODE
-
-#### Slicer.AI\_BUILD\_SRC
-
-#### Slicer.ADAONE
-
-#### Slicer.PRUSA\_SLICER
-
-#### Slicer.SIGNIFY
-
-#### Slicer.ORCA\_SLICER
-
-#### Slicer.CARACOL
-
-#### Slicer.CREALITY\_PRINT
-
-#### Slicer.UNKNOWN
-
-An unrecognized slicer.
-
-### GcodeError
-
-#### GcodeError.NOZZLE\_TEMPERATURE\_NOT\_FOUND
-
-#### GcodeError.PLATFORM\_TEMPERATURE\_NOT\_FOUND
-
-#### GcodeError.LAYER\_HEIGHT\_NOT\_FOUND
-
-#### GcodeError.LINE\_WIDTH\_NOT\_FOUND
-
-#### GcodeError.INVALID\_GCODE
-
-#### GcodeError.HAS\_NEGATIVE\_Z\_COORDINATES
-
-#### GcodeError.HAS\_NO\_COMMANDS
-
-#### GcodeError.HAS\_UNCERTAIN\_ENCODING
-
-#### GcodeError.HAS\_ZERO\_SPEED
-
-#### GcodeError.HAS\_MULTI\_MATERIAL\_PRINTING
-
-#### GcodeError.COMMAND\_FORMAT\_ERROR
-
-#### GcodeError.COMMENT\_FORMAT\_ERROR
-
-#### GcodeError.VALUE\_ERROR
-
-#### GcodeError.INTERNAL\_ERROR
-
-#### GcodeError.MULTI\_MATERIAL\_UNABLE\_TO\_DETECT\_MATERIAL\_SWITCH
-
-### SlicingSortField
-
-#### SlicingSortField.NAME
-
-#### SlicingSortField.INSERTED\_AT
-
-### HeatedChamberRequirement
-
-#### HeatedChamberRequirement.NOT\_REQUIRED
-
-#### HeatedChamberRequirement.OPTIONAL
-
-#### HeatedChamberRequirement.REQUIRED
-
-### UserEmailUpdateAction
-
-#### UserEmailUpdateAction.EMAIL\_CHANGE
-
-#### UserEmailUpdateAction.ACCOUNT\_CONSOLIDATION
-
-### SuggestedFixCategory
-
-#### SuggestedFixCategory.QUICK
-
-#### SuggestedFixCategory.ADVANCED
-
-#### SuggestedFixCategory.EXPERT
-
-### SimulationStatus
-
-#### SimulationStatus.PENDING
-
-#### SimulationStatus.INITIALIZING
-
-#### SimulationStatus.SIMULATING
-
-#### SimulationStatus.ARCHIVING
-
-#### SimulationStatus.FINISHED
-
-#### SimulationStatus.FAILED
-
-#### SimulationStatus.STOPPED
-
-### SortDirection
-
-#### SortDirection.ASCENDING
-
-#### SortDirection.DESCENDING
-
-### OptimizationResidualStrategy
-
-#### OptimizationResidualStrategy.LINEAR
-
-#### OptimizationResidualStrategy.EXPONENTIAL
-
-### SimulationField
-
-#### SimulationField.NAME
-
-#### SimulationField.STATUS
-
-#### SimulationField.PROGRESS
-
-### GcodeErrorCode
-
-#### GcodeErrorCode.NOZZLE\_TEMPERATURE\_NOT\_FOUND
-
-#### GcodeErrorCode.PLATFORM\_TEMPERATURE\_NOT\_FOUND
-
-#### GcodeErrorCode.LAYER\_HEIGHT\_NOT\_FOUND
-
-#### GcodeErrorCode.LINE\_WIDTH\_NOT\_FOUND
-
-#### GcodeErrorCode.INVALID\_GCODE
-
-#### GcodeErrorCode.INTERNAL\_ERROR
-
-#### GcodeErrorCode.HAS\_NEGATIVE\_Z\_COORDINATES
-
-#### GcodeErrorCode.HAS\_NO\_COMMANDS
-
-#### GcodeErrorCode.HAS\_NO\_LAYERS
-
-#### GcodeErrorCode.HAS\_UNCERTAIN\_ENCODING
-
-#### GcodeErrorCode.HAS\_ZERO\_SPEED
-
-#### GcodeErrorCode.HAS\_MULTI\_MATERIAL\_PRINTING
-
-#### GcodeErrorCode.COMMAND\_FORMAT\_ERROR
-
-#### GcodeErrorCode.COMMENT\_FORMAT\_ERROR
-
-#### GcodeErrorCode.VALUE\_ERROR
-
-#### GcodeErrorCode.MULTI\_MATERIAL\_UNABLE\_TO\_DETECT\_MATERIAL\_SWITCH
-
-#### GcodeErrorCode.NOZZLE\_INDEX\_MISMATCH
-
-#### GcodeErrorCode.SLOT\_INDEX\_MISMATCH
-
-### PrintOutcome
-
-#### PrintOutcome.WILL\_PRINT
-
-#### PrintOutcome.MAY\_PRINT
-
-#### PrintOutcome.LIKELY\_FAIL
-
-### GcodeRestriction
-
-#### GcodeRestriction.SIZE\_TOO\_LARGE
-
-#### GcodeRestriction.WEIGHT\_TOO\_HEAVY
+#### McpLimitsMode.SLICER\_DEFAULT
 
 ### MaterialField
 
@@ -7426,6 +7852,508 @@ An unrecognized slicer.
 
 #### MaterialField.ALTERNATIVE\_NAME\_CREALITYPRINT
 
+### SimulationField
+
+#### SimulationField.NAME
+
+#### SimulationField.STATUS
+
+#### SimulationField.PROGRESS
+
+### McpArtifactStatus
+
+#### McpArtifactStatus.READY
+
+#### McpArtifactStatus.DENIED
+
+#### McpArtifactStatus.NOT\_AVAILABLE
+
+### ApplicationArea
+
+#### ApplicationArea.SCULPTURE
+
+#### ApplicationArea.LOW\_TEMP\_MOLD
+
+#### ApplicationArea.MED\_TEMP\_MOLD
+
+#### ApplicationArea.HIGH\_TEMP\_MOLD
+
+#### ApplicationArea.INTERIOR\_DESIGN
+
+#### ApplicationArea.EXTERIOR\_DESIGN
+
+#### ApplicationArea.AUTOMOTIVE
+
+#### ApplicationArea.AEROSPACE
+
+#### ApplicationArea.INDUSTRIAL\_PROTOTYPING
+
+#### ApplicationArea.ENGINEERING\_PROTOTYPING
+
+#### ApplicationArea.GENERAL\_PROTOTYPING
+
+#### ApplicationArea.TOOLING\_MANUFACTURING
+
+#### ApplicationArea.MANUFACTURING\_AIDS
+
+#### ApplicationArea.CONSTRUCTION\_ARCHITECTURE
+
+#### ApplicationArea.LIGHTING\_EQUIPMENT
+
+#### ApplicationArea.ELECTRONICS
+
+#### ApplicationArea.ELECTRICAL
+
+#### ApplicationArea.CONSUMER\_PRODUCTS
+
+#### ApplicationArea.OUTDOOR\_EQUIPMENT
+
+#### ApplicationArea.MARINE
+
+#### ApplicationArea.MEDICAL
+
+#### ApplicationArea.ART
+
+#### ApplicationArea.EDUCATION
+
+#### ApplicationArea.MATERIAL\_RESEARCH
+
+#### ApplicationArea.RECYCLING
+
+#### ApplicationArea.ECO\_SUSTAINABILITY
+
+#### ApplicationArea.LARGE\_SCALE\_PROTOTYPING
+
+#### ApplicationArea.ROBOTICS
+
+#### ApplicationArea.DRONES
+
+#### ApplicationArea.HOBBY
+
+#### ApplicationArea.WEARABLES
+
+### SimulationAssetType
+
+#### SimulationAssetType.PARQUET
+
+#### SimulationAssetType.JSON
+
+### NewsArticleStatus
+
+#### NewsArticleStatus.UNDER\_CONSIDERATION
+
+#### NewsArticleStatus.IN\_DEVELOPMENT
+
+#### NewsArticleStatus.RECENTLY\_RELEASED
+
+### LoginType
+
+The authentication method used for a login record.
+
+#### LoginType.USERNAME\_PASSWORD
+
+User logs in using a username and password combination.
+
+#### LoginType.AUTH\_0
+
+User logs in using Auth0.
+
+### Slicer
+
+#### Slicer.SIMPLIFY3D
+
+#### Slicer.IDEAMAKER
+
+#### Slicer.CURA
+
+#### Slicer.BAMBU\_LABS
+
+#### Slicer.SUPERSLICER
+
+#### Slicer.SLIC3R
+
+#### Slicer.FUSION360
+
+#### Slicer.BAAM
+
+#### Slicer.MW
+
+#### Slicer.CEAD\_BAAM
+
+#### Slicer.KRAUSS\_MAFFEI
+
+#### Slicer.PIOCREATE
+
+#### Slicer.KUYING
+
+#### Slicer.CEAD
+
+#### Slicer.AI\_BUILD
+
+#### Slicer.AI\_BUILD\_GCODE
+
+#### Slicer.AI\_BUILD\_SRC
+
+#### Slicer.ADAONE
+
+#### Slicer.PRUSA\_SLICER
+
+#### Slicer.SIGNIFY
+
+#### Slicer.ORCA\_SLICER
+
+#### Slicer.CARACOL
+
+#### Slicer.CREALITY\_PRINT
+
+#### Slicer.UNKNOWN
+
+An unrecognized slicer.
+
+### InputProbeStatus
+
+#### InputProbeStatus.PENDING
+
+#### InputProbeStatus.SUCCEEDED
+
+#### InputProbeStatus.FAILED
+
+### FloatType
+
+#### FloatType.NEG\_INF
+
+#### FloatType.POS\_INF
+
+#### FloatType.NAN
+
+#### FloatType.VALUE
+
+### ChamberType
+
+#### ChamberType.HEATED\_CHAMBER
+
+#### ChamberType.NO\_CHAMBER
+
+#### ChamberType.UNHEATED\_CHAMBER
+
+### Optimizer
+
+#### Optimizer.FULL
+
+#### Optimizer.HYBRID
+
+### CaveatType
+
+#### CaveatType.OVERCOOLING\_WITH\_SEVERE\_OVERHEATED\_LAYERS
+
+#### CaveatType.OVERCOOLING\_WITH\_OVERHEATED\_LAYERS
+
+#### CaveatType.OVERHEATING\_WITH\_SEVERE\_OVERCOOLED\_LAYERS
+
+#### CaveatType.OVERHEATING\_WITH\_OVERCOOLED\_LAYERS
+
+#### CaveatType.OVERCOOLING\_WITH\_SEVERE\_OVERCOOLED\_LAYERS
+
+#### CaveatType.OVERCOOLING\_WITH\_OVERCOOLED\_LAYERS
+
+#### CaveatType.OVERHEATING\_WITH\_SEVERE\_OVERHEATED\_LAYERS
+
+#### CaveatType.OVERHEATING\_WITH\_OVERHEATED\_LAYERS
+
+#### CaveatType.OVERCOOLED\_LAYERS
+
+#### CaveatType.SEVERE\_OVERCOOLED\_LAYERS
+
+#### CaveatType.OVERHEATED\_LAYERS
+
+#### CaveatType.SEVERE\_OVERHEATED\_LAYERS
+
+### PlateJobStatus
+
+#### PlateJobStatus.PENDING
+
+#### PlateJobStatus.RUNNING
+
+#### PlateJobStatus.SUCCEEDED
+
+#### PlateJobStatus.FAILED
+
+### StoreExperimentSurface
+
+#### StoreExperimentSurface.STORE\_PRICING
+
+#### StoreExperimentSurface.WEBSITE\_PRICING
+
+### Feedstock
+
+#### Feedstock.FILAMENT
+
+#### Feedstock.PELLET
+
+### SortDirection
+
+#### SortDirection.ASCENDING
+
+#### SortDirection.DESCENDING
+
+### GcodeRestriction
+
+#### GcodeRestriction.SIZE\_TOO\_LARGE
+
+#### GcodeRestriction.WEIGHT\_TOO\_HEAVY
+
+### McpArtifactVariant
+
+#### McpArtifactVariant.ORIGINAL
+
+#### McpArtifactVariant.OPTIMIZED
+
+### HeatedChamberRequirement
+
+#### HeatedChamberRequirement.NOT\_REQUIRED
+
+#### HeatedChamberRequirement.OPTIONAL
+
+#### HeatedChamberRequirement.REQUIRED
+
+### TemperatureDirection
+
+#### TemperatureDirection.NONE
+
+#### TemperatureDirection.OVERCOOLING
+
+#### TemperatureDirection.OVERHEATING
+
+### StoreExperimentPriceTargetKind
+
+#### StoreExperimentPriceTargetKind.SUBSCRIPTION
+
+#### StoreExperimentPriceTargetKind.ADD\_ON
+
+### SliceArtifactState
+
+Availability state of a generated slice artifact.
+
+#### SliceArtifactState.PENDING
+
+#### SliceArtifactState.READY
+
+#### SliceArtifactState.ARCHIVING
+
+#### SliceArtifactState.ARCHIVED
+
+### PrintPriority
+
+#### PrintPriority.SPEED\_AND\_STRENGTH
+
+#### PrintPriority.PRESERVE\_SURFACE\_FINISH
+
+#### PrintPriority.ENHANCE\_SURFACE\_GLOSS
+
+#### PrintPriority.ENHANCE\_TRANSPARENCY
+
+### SuggestedFixCategory
+
+#### SuggestedFixCategory.QUICK
+
+#### SuggestedFixCategory.ADVANCED
+
+#### SuggestedFixCategory.EXPERT
+
+### UserAccountConsolidationStatus
+
+#### UserAccountConsolidationStatus.PENDING
+
+#### UserAccountConsolidationStatus.IN\_PROGRESS
+
+#### UserAccountConsolidationStatus.RETRYABLE\_FAILURE
+
+#### UserAccountConsolidationStatus.MANUAL\_REVIEW\_REQUIRED
+
+#### UserAccountConsolidationStatus.FAILED
+
+#### UserAccountConsolidationStatus.COMPLETED
+
+### OptimizationImprovement
+
+#### OptimizationImprovement.LOW
+
+#### OptimizationImprovement.MEDIUM
+
+#### OptimizationImprovement.HIGH
+
+### UserTrialStatus
+
+#### UserTrialStatus.ELIGIBLE
+
+#### UserTrialStatus.ACTIVE
+
+#### UserTrialStatus.USED
+
+#### UserTrialStatus.INELIGIBLE
+
+No prior trial, but account history or identity prevents claiming one.
+
+### PrinterField
+
+#### PrinterField.ID
+
+#### PrinterField.NAME
+
+#### PrinterField.BRAND\_NAME
+
+#### PrinterField.ALTERNATIVE\_NAME\_BAMBUSTUDIO
+
+#### PrinterField.ALTERNATIVE\_NAME\_PRUSASLICER
+
+#### PrinterField.ALTERNATIVE\_NAME\_CURASLICER
+
+#### PrinterField.ALTERNATIVE\_NAME\_CREALITYPRINT
+
+#### PrinterField.BRAND\_ID
+
+#### PrinterField.NOZZLE\_DIAMETER
+
+#### PrinterField.IS\_HEATED\_BED
+
+#### PrinterField.IS\_HEATED\_CHAMBER
+
+#### PrinterField.IS\_UNHEATED\_CHAMBER
+
+#### PrinterField.MAX\_EXTRUDER\_FLOW\_RATE
+
+#### PrinterField.MIN\_EXTRUDER\_FLOW\_RATE
+
+#### PrinterField.MAX\_HARDWARE\_PRINT\_SPEED
+
+#### PrinterField.MIN\_HARDWARE\_PRINT\_SPEED
+
+#### PrinterField.MAX\_HARDWARE\_EXTRUSION\_TEMP
+
+#### PrinterField.MIN\_HARDWARE\_EXTRUSION\_TEMP
+
+#### PrinterField.CHAMBER\_TYPE
+
+#### PrinterField.NUMBER\_OF\_NOZZLES
+
+#### PrinterField.N\_NODES
+
+### UserEmailUpdateOutcome
+
+#### UserEmailUpdateOutcome.EMAIL\_CHANGED
+
+#### UserEmailUpdateOutcome.ACCOUNTS\_CONSOLIDATED
+
+#### UserEmailUpdateOutcome.MANUAL\_REVIEW\_REQUIRED
+
+### UserEmailUpdateAction
+
+#### UserEmailUpdateAction.EMAIL\_CHANGE
+
+#### UserEmailUpdateAction.ACCOUNT\_CONSOLIDATION
+
+### NewsArticleTag
+
+#### NewsArticleTag.PRINTER
+
+#### NewsArticleTag.MATERIAL
+
+#### NewsArticleTag.GCODE
+
+#### NewsArticleTag.SIMULATION
+
+#### NewsArticleTag.COMPANY
+
+#### NewsArticleTag.UPDATES
+
+#### NewsArticleTag.MISC
+
+### GcodeTimingStatus
+
+#### GcodeTimingStatus.PENDING
+
+#### GcodeTimingStatus.SUCCEEDED
+
+#### GcodeTimingStatus.FAILED
+
+### TrialSource
+
+Source of the free trial claim.
+
+#### TrialSource.STORE
+
+Trial claimed from the store/pricing page.
+
+#### TrialSource.WEBSITE
+
+Trial claimed from the website account or welcome flow.
+
+#### TrialSource.DASHBOARD
+
+Trial claimed from the user dashboard.
+
+### SlicingSortField
+
+#### SlicingSortField.NAME
+
+#### SlicingSortField.INSERTED\_AT
+
+### SliceInputType
+
+#### SliceInputType.STL
+
+#### SliceInputType.OBJ
+
+#### SliceInputType.AMF
+
+#### SliceInputType.STEP
+
+#### SliceInputType.THREE\_MF
+
+A 3MF using embedded profiles or explicit preset overrides.
+
+#### SliceInputType.GLTF
+
+#### SliceInputType.GLB
+
+#### SliceInputType.FBX
+
+#### SliceInputType.SVG
+
+### OptimizationReductionStrategy
+
+#### OptimizationReductionStrategy.AUTOLINEAR
+
+#### OptimizationReductionStrategy.LINEAR
+
+#### OptimizationReductionStrategy.NO\_STRATEGY
+
+### PublicStoreExperimentKind
+
+#### PublicStoreExperimentKind.VISUAL
+
+#### PublicStoreExperimentKind.PRICING
+
+### FaqCategory
+
+Category of a FAQ entry.
+
+#### FaqCategory.PRINTER
+
+Printer-related FAQ.
+
+#### FaqCategory.MATERIAL
+
+Material-related FAQ.
+
+#### FaqCategory.GCODE
+
+G-code-related FAQ.
+
+#### FaqCategory.SIMULATION
+
+Simulation-related FAQ.
+
 ### UserType
 
 The type or role of a user in the system.
@@ -7446,13 +8374,101 @@ User uses 3D printing in a professional context.
 
 User is part of an industrial setting.
 
-### UserEmailUpdateOutcome
+### GcodeError
 
-#### UserEmailUpdateOutcome.EMAIL\_CHANGED
+#### GcodeError.NOZZLE\_TEMPERATURE\_NOT\_FOUND
 
-#### UserEmailUpdateOutcome.ACCOUNTS\_CONSOLIDATED
+#### GcodeError.PLATFORM\_TEMPERATURE\_NOT\_FOUND
 
-#### UserEmailUpdateOutcome.MANUAL\_REVIEW\_REQUIRED
+#### GcodeError.LAYER\_HEIGHT\_NOT\_FOUND
+
+#### GcodeError.LINE\_WIDTH\_NOT\_FOUND
+
+#### GcodeError.INVALID\_GCODE
+
+#### GcodeError.HAS\_NEGATIVE\_Z\_COORDINATES
+
+#### GcodeError.HAS\_NO\_COMMANDS
+
+#### GcodeError.HAS\_UNCERTAIN\_ENCODING
+
+#### GcodeError.HAS\_ZERO\_SPEED
+
+#### GcodeError.HAS\_MULTI\_MATERIAL\_PRINTING
+
+#### GcodeError.COMMAND\_FORMAT\_ERROR
+
+#### GcodeError.COMMENT\_FORMAT\_ERROR
+
+#### GcodeError.VALUE\_ERROR
+
+#### GcodeError.INTERNAL\_ERROR
+
+#### GcodeError.MULTI\_MATERIAL\_UNABLE\_TO\_DETECT\_MATERIAL\_SWITCH
+
+### FreeTrialClaimRetirementReason
+
+#### FreeTrialClaimRetirementReason.ACCOUNT\_CONSOLIDATION
+
+#### FreeTrialClaimRetirementReason.USER\_MISSING
+
+### McpOperation
+
+#### McpOperation.ASSESS
+
+#### McpOperation.ENHANCE
+
+### LinkingEventType
+
+The type of account linking event.
+
+#### LinkingEventType.NEW\_ACCOUNT
+
+User created a new account and linked their PAT token for the first time.
+
+#### LinkingEventType.DEVICE\_RELINKED
+
+User linked a new PAT token (new device) to their existing account.
+
+### SlicerEngine
+
+#### SlicerEngine.BAMBU
+
+#### SlicerEngine.ORCA
+
+#### SlicerEngine.SNAPMAKER
+
+### SliceArtifactKind
+
+Payload type of a generated slice artifact.
+
+#### SliceArtifactKind.GCODE
+
+#### SliceArtifactKind.RESULT\_JSON
+
+#### SliceArtifactKind.PROJECT\_3MF
+
+#### SliceArtifactKind.DIAGNOSTICS
+
+#### SliceArtifactKind.WARNINGS
+
+#### SliceArtifactKind.NOTES
+
+### SimulationStatus
+
+#### SimulationStatus.PENDING
+
+#### SimulationStatus.INITIALIZING
+
+#### SimulationStatus.SIMULATING
+
+#### SimulationStatus.ARCHIVING
+
+#### SimulationStatus.FINISHED
+
+#### SimulationStatus.FAILED
+
+#### SimulationStatus.STOPPED
 
 ### OptimizationField
 
@@ -7462,19 +8478,51 @@ User is part of an industrial setting.
 
 #### OptimizationField.PROGRESS
 
-### StoreExperimentPlanTab
+### SliceJobStatus
 
-#### StoreExperimentPlanTab.PERSONAL
+Terminal state reported by the slicing worker.
 
-#### StoreExperimentPlanTab.BUSINESS
+#### SliceJobStatus.SUCCEEDED
 
-### StoreExperimentDecisionMode
+#### SliceJobStatus.FAILED
 
-#### StoreExperimentDecisionMode.BASELINE
+### GcodeErrorCode
 
-#### StoreExperimentDecisionMode.ASSIGNED
+#### GcodeErrorCode.NOZZLE\_TEMPERATURE\_NOT\_FOUND
 
-#### StoreExperimentDecisionMode.QA\_PREVIEW
+#### GcodeErrorCode.PLATFORM\_TEMPERATURE\_NOT\_FOUND
+
+#### GcodeErrorCode.LAYER\_HEIGHT\_NOT\_FOUND
+
+#### GcodeErrorCode.LINE\_WIDTH\_NOT\_FOUND
+
+#### GcodeErrorCode.INVALID\_GCODE
+
+#### GcodeErrorCode.INTERNAL\_ERROR
+
+#### GcodeErrorCode.HAS\_NEGATIVE\_Z\_COORDINATES
+
+#### GcodeErrorCode.HAS\_NO\_COMMANDS
+
+#### GcodeErrorCode.HAS\_NO\_LAYERS
+
+#### GcodeErrorCode.HAS\_UNCERTAIN\_ENCODING
+
+#### GcodeErrorCode.HAS\_ZERO\_SPEED
+
+#### GcodeErrorCode.HAS\_MULTI\_MATERIAL\_PRINTING
+
+#### GcodeErrorCode.COMMAND\_FORMAT\_ERROR
+
+#### GcodeErrorCode.COMMENT\_FORMAT\_ERROR
+
+#### GcodeErrorCode.VALUE\_ERROR
+
+#### GcodeErrorCode.MULTI\_MATERIAL\_UNABLE\_TO\_DETECT\_MATERIAL\_SWITCH
+
+#### GcodeErrorCode.NOZZLE\_INDEX\_MISMATCH
+
+#### GcodeErrorCode.SLOT\_INDEX\_MISMATCH
 
 ### AnonymousSlicerType
 
@@ -7542,155 +8590,23 @@ Identifies which slicer is requesting an anonymous PAT token.
 
 #### GcodeField.NUMBER\_OF\_LAYERS
 
-### Feedstock
+### AccountDeletionStatus
 
-#### Feedstock.FILAMENT
+Receipt-only status exposed to the customer after their credentials have been revoked. It intentionally contains no account or provider data.
 
-#### Feedstock.PELLET
+#### AccountDeletionStatus.PENDING
 
-### SliceArtifactKind
+#### AccountDeletionStatus.COMPLETED
 
-Payload type of a generated slice artifact.
+#### AccountDeletionStatus.UNKNOWN
 
-#### SliceArtifactKind.GCODE
+### PrintOutcome
 
-#### SliceArtifactKind.RESULT\_JSON
+#### PrintOutcome.WILL\_PRINT
 
-#### SliceArtifactKind.PROJECT\_3MF
+#### PrintOutcome.MAY\_PRINT
 
-#### SliceArtifactKind.DIAGNOSTICS
-
-#### SliceArtifactKind.WARNINGS
-
-#### SliceArtifactKind.NOTES
-
-### SlicingSortDirection
-
-#### SlicingSortDirection.ASCENDING
-
-#### SlicingSortDirection.DESCENDING
-
-### TrialSource
-
-Source of the free trial claim.
-
-#### TrialSource.STORE
-
-Trial claimed from the store/pricing page.
-
-#### TrialSource.WEBSITE
-
-Trial claimed from the website account or welcome flow.
-
-#### TrialSource.DASHBOARD
-
-Trial claimed from the user dashboard.
-
-### ApplicationArea
-
-#### ApplicationArea.SCULPTURE
-
-#### ApplicationArea.LOW\_TEMP\_MOLD
-
-#### ApplicationArea.MED\_TEMP\_MOLD
-
-#### ApplicationArea.HIGH\_TEMP\_MOLD
-
-#### ApplicationArea.INTERIOR\_DESIGN
-
-#### ApplicationArea.EXTERIOR\_DESIGN
-
-#### ApplicationArea.AUTOMOTIVE
-
-#### ApplicationArea.AEROSPACE
-
-#### ApplicationArea.INDUSTRIAL\_PROTOTYPING
-
-#### ApplicationArea.ENGINEERING\_PROTOTYPING
-
-#### ApplicationArea.GENERAL\_PROTOTYPING
-
-#### ApplicationArea.TOOLING\_MANUFACTURING
-
-#### ApplicationArea.MANUFACTURING\_AIDS
-
-#### ApplicationArea.CONSTRUCTION\_ARCHITECTURE
-
-#### ApplicationArea.LIGHTING\_EQUIPMENT
-
-#### ApplicationArea.ELECTRONICS
-
-#### ApplicationArea.ELECTRICAL
-
-#### ApplicationArea.CONSUMER\_PRODUCTS
-
-#### ApplicationArea.OUTDOOR\_EQUIPMENT
-
-#### ApplicationArea.MARINE
-
-#### ApplicationArea.MEDICAL
-
-#### ApplicationArea.ART
-
-#### ApplicationArea.EDUCATION
-
-#### ApplicationArea.MATERIAL\_RESEARCH
-
-#### ApplicationArea.RECYCLING
-
-#### ApplicationArea.ECO\_SUSTAINABILITY
-
-#### ApplicationArea.LARGE\_SCALE\_PROTOTYPING
-
-#### ApplicationArea.ROBOTICS
-
-#### ApplicationArea.DRONES
-
-#### ApplicationArea.HOBBY
-
-#### ApplicationArea.WEARABLES
-
-### PlateJobStatus
-
-#### PlateJobStatus.PENDING
-
-#### PlateJobStatus.RUNNING
-
-#### PlateJobStatus.SUCCEEDED
-
-#### PlateJobStatus.FAILED
-
-### OptimizationReductionStrategy
-
-#### OptimizationReductionStrategy.AUTOLINEAR
-
-#### OptimizationReductionStrategy.LINEAR
-
-#### OptimizationReductionStrategy.NO\_STRATEGY
-
-### InputProbeStatus
-
-#### InputProbeStatus.PENDING
-
-#### InputProbeStatus.SUCCEEDED
-
-#### InputProbeStatus.FAILED
-
-### NewsArticleTag
-
-#### NewsArticleTag.PRINTER
-
-#### NewsArticleTag.MATERIAL
-
-#### NewsArticleTag.GCODE
-
-#### NewsArticleTag.SIMULATION
-
-#### NewsArticleTag.COMPANY
-
-#### NewsArticleTag.UPDATES
-
-#### NewsArticleTag.MISC
+#### PrintOutcome.LIKELY\_FAIL
 
 ### GcodeStatus
 
@@ -7704,65 +8620,15 @@ Trial claimed from the user dashboard.
 
 #### GcodeStatus.RESTRICTED
 
-### PrintPriority
+### SlicerTokenLinkStatus
 
-#### PrintPriority.SPEED\_AND\_STRENGTH
+#### SlicerTokenLinkStatus.STARTED
 
-#### PrintPriority.PRESERVE\_SURFACE\_FINISH
+#### SlicerTokenLinkStatus.ALREADY\_LINKED
 
-#### PrintPriority.ENHANCE\_SURFACE\_GLOSS
+#### SlicerTokenLinkStatus.LINKED\_TO\_ANOTHER\_ACCOUNT
 
-#### PrintPriority.ENHANCE\_TRANSPARENCY
-
-### SimulationAssetType
-
-#### SimulationAssetType.PARQUET
-
-#### SimulationAssetType.JSON
-
-### FloatType
-
-#### FloatType.NEG\_INF
-
-#### FloatType.POS\_INF
-
-#### FloatType.NAN
-
-#### FloatType.VALUE
-
-### Optimizer
-
-#### Optimizer.FULL
-
-#### Optimizer.HYBRID
-
-### SimplifyLevel
-
-#### SimplifyLevel.EXTRA\_HIGH
-
-#### SimplifyLevel.HIGH
-
-#### SimplifyLevel.MEDIUM
-
-#### SimplifyLevel.LOW
-
-#### SimplifyLevel.EXTRA\_LOW
-
-### OptimizationImprovement
-
-#### OptimizationImprovement.LOW
-
-#### OptimizationImprovement.MEDIUM
-
-#### OptimizationImprovement.HIGH
-
-### SlicerEngine
-
-#### SlicerEngine.BAMBU
-
-#### SlicerEngine.ORCA
-
-#### SlicerEngine.SNAPMAKER
+#### SlicerTokenLinkStatus.INVALID\_TOKEN
 
 ### PublicStoreExperimentEventType
 
@@ -7782,219 +8648,53 @@ Trial claimed from the user dashboard.
 
 #### PublicStoreExperimentEventType.ENTERPRISE\_CONTACT\_CLICKED
 
-### LoginType
+### SliceListStatus
 
-The authentication method used for a login record.
+#### SliceListStatus.IN\_PROGRESS
 
-#### LoginType.USERNAME\_PASSWORD
+Includes queued, probing and running plate jobs.
 
-User logs in using a username and password combination.
+#### SliceListStatus.SUCCEEDED
 
-#### LoginType.AUTH\_0
+#### SliceListStatus.FAILED
 
-User logs in using Auth0.
+### McpArtifactKind
 
-### SliceArtifactState
+#### McpArtifactKind.MESH
 
-Availability state of a generated slice artifact.
+#### McpArtifactKind.EXTRA\_MESH
 
-#### SliceArtifactState.PENDING
+#### McpArtifactKind.CONTACTS
 
-#### SliceArtifactState.READY
+#### McpArtifactKind.EXTRUSION\_PATHS
 
-#### SliceArtifactState.ARCHIVING
+#### McpArtifactKind.COORDINATES
 
-#### SliceArtifactState.ARCHIVED
+#### McpArtifactKind.THERMAL\_HISTORY
 
-### AccountDeletionStatus
+### StoreExperimentPlanTab
 
-Receipt-only status exposed to the customer after their credentials have been revoked. It intentionally contains no account or provider data.
+#### StoreExperimentPlanTab.PERSONAL
 
-#### AccountDeletionStatus.PENDING
+#### StoreExperimentPlanTab.BUSINESS
 
-#### AccountDeletionStatus.COMPLETED
+### SlicingSortDirection
 
-#### AccountDeletionStatus.UNKNOWN
+#### SlicingSortDirection.ASCENDING
 
-### GcodeTimingStatus
+#### SlicingSortDirection.DESCENDING
 
-#### GcodeTimingStatus.PENDING
+### SimplifyLevel
 
-#### GcodeTimingStatus.SUCCEEDED
+#### SimplifyLevel.EXTRA\_HIGH
 
-#### GcodeTimingStatus.FAILED
+#### SimplifyLevel.HIGH
 
-### SliceJobStatus
+#### SimplifyLevel.MEDIUM
 
-Terminal state reported by the slicing worker.
+#### SimplifyLevel.LOW
 
-#### SliceJobStatus.SUCCEEDED
-
-#### SliceJobStatus.FAILED
-
-### LinkingEventType
-
-The type of account linking event.
-
-#### LinkingEventType.NEW\_ACCOUNT
-
-User created a new account and linked their PAT token for the first time.
-
-#### LinkingEventType.DEVICE\_RELINKED
-
-User linked a new PAT token (new device) to their existing account.
-
-### UserTrialStatus
-
-#### UserTrialStatus.ELIGIBLE
-
-#### UserTrialStatus.ACTIVE
-
-#### UserTrialStatus.USED
-
-#### UserTrialStatus.INELIGIBLE
-
-No prior trial, but account history or identity prevents claiming one.
-
-### TemperatureDirection
-
-#### TemperatureDirection.NONE
-
-#### TemperatureDirection.OVERCOOLING
-
-#### TemperatureDirection.OVERHEATING
-
-### PublicStoreExperimentKind
-
-#### PublicStoreExperimentKind.VISUAL
-
-#### PublicStoreExperimentKind.PRICING
-
-### NewsArticleStatus
-
-#### NewsArticleStatus.UNDER\_CONSIDERATION
-
-#### NewsArticleStatus.IN\_DEVELOPMENT
-
-#### NewsArticleStatus.RECENTLY\_RELEASED
-
-### FaqCategory
-
-Category of a FAQ entry.
-
-#### FaqCategory.PRINTER
-
-Printer-related FAQ.
-
-#### FaqCategory.MATERIAL
-
-Material-related FAQ.
-
-#### FaqCategory.GCODE
-
-G-code-related FAQ.
-
-#### FaqCategory.SIMULATION
-
-Simulation-related FAQ.
-
-### StoreExperimentPriceTargetKind
-
-#### StoreExperimentPriceTargetKind.SUBSCRIPTION
-
-#### StoreExperimentPriceTargetKind.ADD\_ON
-
-### PrinterField
-
-#### PrinterField.ID
-
-#### PrinterField.NAME
-
-#### PrinterField.BRAND\_NAME
-
-#### PrinterField.ALTERNATIVE\_NAME\_BAMBUSTUDIO
-
-#### PrinterField.ALTERNATIVE\_NAME\_PRUSASLICER
-
-#### PrinterField.ALTERNATIVE\_NAME\_CURASLICER
-
-#### PrinterField.ALTERNATIVE\_NAME\_CREALITYPRINT
-
-#### PrinterField.BRAND\_ID
-
-#### PrinterField.NOZZLE\_DIAMETER
-
-#### PrinterField.IS\_HEATED\_BED
-
-#### PrinterField.IS\_HEATED\_CHAMBER
-
-#### PrinterField.IS\_UNHEATED\_CHAMBER
-
-#### PrinterField.MAX\_EXTRUDER\_FLOW\_RATE
-
-#### PrinterField.MIN\_EXTRUDER\_FLOW\_RATE
-
-#### PrinterField.MAX\_HARDWARE\_PRINT\_SPEED
-
-#### PrinterField.MIN\_HARDWARE\_PRINT\_SPEED
-
-#### PrinterField.MAX\_HARDWARE\_EXTRUSION\_TEMP
-
-#### PrinterField.MIN\_HARDWARE\_EXTRUSION\_TEMP
-
-#### PrinterField.CHAMBER\_TYPE
-
-#### PrinterField.NUMBER\_OF\_NOZZLES
-
-#### PrinterField.N\_NODES
-
-### CaveatType
-
-#### CaveatType.OVERCOOLING\_WITH\_SEVERE\_OVERHEATED\_LAYERS
-
-#### CaveatType.OVERCOOLING\_WITH\_OVERHEATED\_LAYERS
-
-#### CaveatType.OVERHEATING\_WITH\_SEVERE\_OVERCOOLED\_LAYERS
-
-#### CaveatType.OVERHEATING\_WITH\_OVERCOOLED\_LAYERS
-
-#### CaveatType.OVERCOOLING\_WITH\_SEVERE\_OVERCOOLED\_LAYERS
-
-#### CaveatType.OVERCOOLING\_WITH\_OVERCOOLED\_LAYERS
-
-#### CaveatType.OVERHEATING\_WITH\_SEVERE\_OVERHEATED\_LAYERS
-
-#### CaveatType.OVERHEATING\_WITH\_OVERHEATED\_LAYERS
-
-#### CaveatType.OVERCOOLED\_LAYERS
-
-#### CaveatType.SEVERE\_OVERCOOLED\_LAYERS
-
-#### CaveatType.OVERHEATED\_LAYERS
-
-#### CaveatType.SEVERE\_OVERHEATED\_LAYERS
-
-### SliceInputType
-
-#### SliceInputType.STL
-
-#### SliceInputType.OBJ
-
-#### SliceInputType.AMF
-
-#### SliceInputType.STEP
-
-#### SliceInputType.THREE\_MF
-
-A 3MF using embedded profiles or explicit preset overrides.
-
-#### SliceInputType.GLTF
-
-#### SliceInputType.GLB
-
-#### SliceInputType.FBX
-
-#### SliceInputType.SVG
+#### SimplifyLevel.EXTRA\_LOW
 
 ### TransactionType
 
@@ -8006,49 +8706,35 @@ The type of a billing transaction.
 
 #### TransactionType.PAYMENT\_FAILED
 
-### StoreExperimentSurface
+### OptimizationResidualStrategy
 
-#### StoreExperimentSurface.STORE\_PRICING
+#### OptimizationResidualStrategy.LINEAR
 
-### UserAccountConsolidationStatus
+#### OptimizationResidualStrategy.EXPONENTIAL
 
-#### UserAccountConsolidationStatus.PENDING
+### StoreExperimentDecisionMode
 
-#### UserAccountConsolidationStatus.IN\_PROGRESS
+#### StoreExperimentDecisionMode.BASELINE
 
-#### UserAccountConsolidationStatus.RETRYABLE\_FAILURE
+#### StoreExperimentDecisionMode.ASSIGNED
 
-#### UserAccountConsolidationStatus.MANUAL\_REVIEW\_REQUIRED
+#### StoreExperimentDecisionMode.QA\_PREVIEW
 
-#### UserAccountConsolidationStatus.FAILED
+### McpConfirmation
 
-#### UserAccountConsolidationStatus.COMPLETED
+Stable confirmation identifiers used by mcp-public.
 
-### ChamberType
+#### McpConfirmation.INFILL\_COMBINATION
 
-#### ChamberType.HEATED\_CHAMBER
+#### McpConfirmation.REFERENCE\_PRINTER
 
-#### ChamberType.NO\_CHAMBER
-
-#### ChamberType.UNHEATED\_CHAMBER
-
-### FreeTrialClaimRetirementReason
-
-#### FreeTrialClaimRetirementReason.ACCOUNT\_CONSOLIDATION
-
-#### FreeTrialClaimRetirementReason.USER\_MISSING
-
-### SliceListStatus
-
-#### SliceListStatus.IN\_PROGRESS
-
-Includes queued, probing and running plate jobs.
-
-#### SliceListStatus.SUCCEEDED
-
-#### SliceListStatus.FAILED
+#### McpConfirmation.REFERENCE\_MATERIAL
 
 ## Scalars
+
+### JSON
+
+A scalar that can represent any JSON value.
 
 ### DateTime
 
