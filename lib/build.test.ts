@@ -9,8 +9,11 @@ const plugins = await loadPluginSpecs();
 // Each plugin is released on its own, so its spec.yaml version is the only source.
 test.each(plugins.map(({ spec, source }) => [spec.name, spec, source] as const))(
   "%s: every committed manifest carries the spec version", async (_name, spec, source) => {
-    const manifests = await Array.fromAsync(new Bun.Glob("**/*plugin.json")
-      .scan({ cwd: join(source, "_generated"), dot: true }));
+    // Only committed bundles: a local test build adds a Git-ignored `test/` bundle.
+    const committed: readonly string[] = providersFor();
+    const manifests = (await Array.fromAsync(new Bun.Glob("**/*plugin.json")
+      .scan({ cwd: join(source, "_generated"), dot: true })))
+      .filter((path) => committed.includes(path.split("/")[0]!));
     expect(manifests.length).toBe(providersFor().length);
     for (const path of manifests) {
       const { version } = JSON.parse(await readFile(join(source, "_generated", path), "utf8"));

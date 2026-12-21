@@ -35,4 +35,4 @@ jobs:
       - name: Upload release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$RELEASE_TAG" dist/releases/*-openai-submission-*.zip dist/releases/*-codex-desktop-*.zip --clobber
+        run: gh release upload "$RELEASE_TAG" dist/releases/*.zip --clobber
