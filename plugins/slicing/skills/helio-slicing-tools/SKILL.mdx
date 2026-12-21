@@ -11,6 +11,7 @@ Authentication is handled by the host when the plugin is installed; there is no 
 
 ## Tools
 
+- `get_presigned_url`: Get a short-lived HTTPS upload link, a `key` and a `mimeType` for a file on the user's disk; takes `file_name`. The host sends the file to the link with HTTP PUT, then passes the `key` as `inputKey`. `create-helio-slice` has the full procedure.
 - `list_uploaded_files`: Browse the user's retained uploads with names, file IDs and input types; filter by name or input type instead of asking for another upload.
 - `get_uploaded_file`: Retrieve an uploaded file and its probe details by exact file ID.
 - `list_slices`: Browse the user's slices; filter by name, `fileId`, or status (`IN_PROGRESS`, `SUCCEEDED`, `FAILED`). Use `get_slice` for detailed outcomes.
@@ -48,6 +49,6 @@ For detailed print configuration, use `configure-helio-slice-settings`.
 
 List tools use one-based `page` and `pageSize` (defaults 1 and 20; bounded to 50 pages and 100 rows per page). Follow `pageInfo.hasNextPage`, and use filters to narrow large histories rather than requesting pages beyond the cap. Both support `filter.name` with `equalTo`, `notEqualTo`, `contains`, `startsWith` or `endsWith`, plus `sortBy` (`NAME` or `INSERTED_AT`) and `sortDirection` (`ASCENDING` or `DESCENDING`). Default order is newest first. Names are not unique: show matching IDs and ask the user to disambiguate instead of guessing.
 
-Use `create-helio-slice` for explicitly requested job creation and `check-helio-slice` for status. Geometry-only `THREE_MF` inputs require explicit profiles. Upload a file with `get_presigned_url` when it is available, or use an existing file ID. Reuse the same file ID across plates, engines, presets, and settings; never request another upload just to slice another plate. Optional `input.name` labels a new slice or a newly registered file without changing its stored key.
+Use `create-helio-slice` for explicitly requested job creation and `check-helio-slice` for status. Geometry-only `THREE_MF` inputs require explicit profiles. To start from a file on the user's disk, upload it as `create-helio-slice` describes (`get_presigned_url`, an HTTP PUT of the file to the returned link, then the returned key as `inputKey`), or use an existing file ID. Reuse the same file ID across plates, engines, presets, and settings; never request another upload just to slice another plate. Optional `input.name` labels a new slice or a newly registered file without changing its stored key.
 
 For requested downloads, use `get-helio-slice-output` with a ready artifact's service-provided `downloadUrl`. Stream output to a local file; never open G-Code download URLs in a browser.
