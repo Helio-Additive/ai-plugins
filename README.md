@@ -96,7 +96,8 @@ one plugin at a time:
    regenerated output. Never edit `_generated/` by hand; `bun run test` fails if a
    generated manifest has a different version from its spec.
 2. Claude: merge `main` into `release/<plugin>` (for example `release/slicing`).
-3. Claude: write an appeal in the plugin directory (see the rules below).
+3. Claude: if the directory refuses the new version, appeal in the directory
+   (see the rules below).
 4. Publish a GitHub release tagged `<plugin>-v<version>` (for example
    `slicing-v0.1.2`). The release workflow fails unless the tag matches the spec
    version, then builds and attaches only that plugin's ZIPs.
@@ -109,13 +110,18 @@ one plugin at a time:
   `release/dragon` (`release/connect` later). It does not track `main`.
 - Push to a `release/*` branch only to release that plugin. Each move starts a
   directory scan, and a version that passes goes live by itself.
-- The directory refuses any text change, by policy, in a plugin that has
-  commands, code blocks or links ("Text changed in a plugin with commands"), and
-  in a plugin that has images ("Text changed in a plugin with images"). So every
-  release needs an appeal that says: the links are required policy, support and
-  documentation pages; the commands only upload the user's own file to, or
-  download a result from, an https link that our server returned; the icon is
-  the listing icon only. A refused version does not change the live version.
+- What we saw on 2026-12-21: the automated policy check refused every update
+  that changed skill text. The refusal text says a text change in a plugin with
+  commands or links ("Text changed in a plugin with commands") is not accepted
+  automatically, and in a plugin with images no text change is ("Text changed in
+  a plugin with images"). An update that changed no plugin text passed and went
+  live by itself. Expect a text change to be refused; this is not guaranteed
+  either way.
+- If a version is refused, appeal in the directory and say: the links are
+  required policy, support and documentation pages; the commands only upload
+  the user's own file to, or download a result from, an https link that our
+  server returned; the icon is the listing icon only. A refused version does
+  not change the live version.
 - Each plugin's Claude MCP URL must be the same as its directory connector URL,
   so users who have both get one set of tools.
 
