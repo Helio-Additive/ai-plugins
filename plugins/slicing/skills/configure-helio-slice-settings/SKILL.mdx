@@ -3,7 +3,7 @@ name: configure-helio-slice-settings
 description: Configure slice details such as layer height, walls, infill, supports, speed, or temperature using Helio Slicing presets, settings schemas, and validated overrides.
 ---
 
-Use this skill to turn print requirements into settings for a BambuStudio (`BAMBU`), OrcaSlicer (`ORCA`), or Snapmaker Orca (`SNAPMAKER`) slice. Use the connected `helioadditive-slicing` tool schemas for current inputs.
+Use this skill to turn print requirements into settings for a BambuStudio (`BAMBU`), OrcaSlicer (`ORCA`), or Snapmaker Orca (`SNAPMAKER`) slice. Use the schemas of the connected Helio Slicing tools (`slicer_machines`, `get_slicer_settings`, `validate_slicer_settings` and the others named below) for current inputs. Find the tools by name; the server that provides them can appear under any name or ID.
 
 ## Establish the baseline
 

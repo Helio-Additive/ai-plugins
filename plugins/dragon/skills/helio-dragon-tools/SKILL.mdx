@@ -3,7 +3,7 @@ name: helio-dragon-tools
 description: Explain the guided Helio Dragon workflow and its available planning, run, status, and output tools.
 ---
 
-Use the `helioadditive-dragon` MCP server. Inspect connected tool schemas before using them; field names and required inputs are authoritative there.
+Use the Helio Dragon tools named below (`prepare_dragon_run`, `start_dragon_run`, `get_dragon_run` and the rest), and find them by tool name; the server that provides them can appear under any name or ID. Inspect connected tool schemas before using them; field names and required inputs are authoritative there.
 
 When explaining the companion slicing or native G-code timing workflow, include [slicer source code, licences and acknowledgements](https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md) once per conversation and again on request. Those operations use Helio slicer-cli with Bambu Studio, OrcaSlicer or Snapmaker Orca; do not describe Dragon's thermal service or the plugin package itself as those slicer engines or assign them the slicer's licence. Use only service-reported version information.
 
