@@ -1,7 +1,7 @@
 {
   "endpoint": "https://api.helioadditive.com/graphql",
-  "retrievedAt": "2026-12-06T22:40:03.984Z",
-  "sha256": "6fbdfcd1bd2b6175905b56480c249b3ec92590cd8ef3322fc8a451f218f59ffd",
+  "retrievedAt": "2026-12-21T04:20:39.733Z",
+  "sha256": "906c6f0d4d0dc4f9ccf6705586fbcd7c418880921ff50d20d5acdd0edf870acc",
   "websiteRevision": "14212e931d64bca559a139b9f1c5f4217eda1757",
   "websiteFiles": {
     "src/lib/docs-graphql.ts": "981f6ceaf66961f8d5e78ca195e44f9a500384cae76cba238c233d085b342bd6",
