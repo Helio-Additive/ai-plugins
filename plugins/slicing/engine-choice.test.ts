@@ -22,6 +22,26 @@ test("check-slice tells the user the engine, why, and which apps made and open t
   const check = await skill("check-slice");
   for (const word of [...fields, ...values]) expect(check).toContain(`\`${word}\``);
   expect(check).toContain("do not refuse or ask for confirmation");
+  // A null field is never guessed: the skill says what to do for each one.
+  expect(check).toContain("is null on a finished slice");
+  expect(check).toContain("do not name or guess the app");
+});
+
+// What slicer-cli dev-29 added to the service: each skill names the codes, fields and options it must act on.
+const dev29: Record<string, string[]> = {
+  "check-slice": ["PROJECT_SETTINGS_NOT_READ", "plates_with_drawn_pictures", "plates_without_pictures", "noPlatePictures"],
+  "create-slice": ["PROJECT_PLATES_NOT_KEPT", "OMIT_PLATE_OR_SELECT_ANOTHER_ENGINE", "totalPlates", "switchProcess", "process_switch", "noPlatePictures"],
+  "helio-slicing-tools": ["PROJECT_SETTINGS_NOT_READ", "PROJECT_PLATES_NOT_KEPT", "totalPlates", "switchProcess", "noPlatePictures"],
+};
+
+test("the skills name the plate, picture and process-switch codes and options", async () => {
+  for (const [name, words] of Object.entries(dev29)) {
+    const text = await skill(name);
+    for (const word of words) expect(text).toContain(`\`${word}\``);
+    // The probe's plate count is the Bambu engine's, not every engine's.
+    expect(text).not.toContain("engine-independent");
+  }
+  expect(await skill("check-slice")).not.toContain("the slicer does not draw them");
 });
 
 test("create-slice and the tool guide name the engine-choice fields", async () => {
