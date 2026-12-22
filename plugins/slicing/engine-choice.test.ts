@@ -76,6 +76,9 @@ test("create-slice maps refused values to their equivalent before it lets the en
   // The engine refuses the file's own value even when settings holds the equivalent, so both are sent.
   expect(step).toContain("in `settings` together with `allowSubstitution: true`");
   expect(step).toContain("Do not invent one");
+  // A default is a different print from the one asked for, so the user agrees to it first.
+  expect(step).toContain("When any named value has no equivalent, ask first");
+  expect(step).toContain("slice only after the user agrees");
   expect(step).toContain("tell the user each setting that changed");
   expect(await skill("check-slice")).toContain("`create-helio-slice` step 11");
 });
