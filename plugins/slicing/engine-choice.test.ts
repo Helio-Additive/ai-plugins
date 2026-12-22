@@ -61,3 +61,21 @@ test("create-slice and the tool guide name the engine-choice fields", async () =
     for (const field of fields) expect(text).toContain(`\`${field}\``);
   }
 });
+
+// OrcaSlicer 2.5.4 values the Bambu engine refuses, and the same choice in that engine.
+const orcaToBambu = [
+  ["rectilinear", "zig-zag"],
+  ["ensure_all", "enabled"],
+  ["ensure_moderate", "partial"],
+  ["none", "disabled"],
+];
+
+test("create-slice maps refused values to their equivalent before it lets the engine use defaults", async () => {
+  const step = (await skill("create-slice")).match(/^11\. \*\*Values the engine does not have\.\*\*[\s\S]*?(?=^12\. )/m)?.[0] ?? "";
+  for (const [orca, bambu] of orcaToBambu) expect(step).toContain(`\`${orca}\` is \`${bambu}\``);
+  // The engine refuses the file's own value even when settings holds the equivalent, so both are sent.
+  expect(step).toContain("in `settings` together with `allowSubstitution: true`");
+  expect(step).toContain("Do not invent one");
+  expect(step).toContain("tell the user each setting that changed");
+  expect(await skill("check-slice")).toContain("`create-helio-slice` step 11");
+});
