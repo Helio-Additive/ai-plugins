@@ -30,11 +30,11 @@ test("check-slice tells the user the engine, why, and which apps made and open t
 // What slicer-cli dev-29 added to the service: each skill names the codes, fields and options it must act on.
 const dev29: Record<string, string[]> = {
   "check-slice": ["PROJECT_SETTINGS_NOT_READ", "plates_with_drawn_pictures", "plates_without_pictures", "noPlatePictures"],
-  "create-slice": ["PROJECT_PLATES_NOT_KEPT", "OMIT_PLATE_OR_SELECT_ANOTHER_ENGINE", "totalPlates", "switchProcess", "process_switch", "noPlatePictures"],
-  "helio-slicing-tools": ["PROJECT_SETTINGS_NOT_READ", "PROJECT_PLATES_NOT_KEPT", "totalPlates", "switchProcess", "noPlatePictures"],
+  "create-slice": ["PROJECT_PLATES_NOT_KEPT", "OMIT_PLATE_OR_SELECT_ANOTHER_ENGINE", "totalPlates", "noPlatePictures"],
+  "helio-slicing-tools": ["PROJECT_SETTINGS_NOT_READ", "PROJECT_PLATES_NOT_KEPT", "totalPlates", "noPlatePictures"],
 };
 
-test("the skills name the plate, picture and process-switch codes and options", async () => {
+test("the skills name the plate and picture codes and options", async () => {
   for (const [name, words] of Object.entries(dev29)) {
     const text = await skill(name);
     for (const word of words) expect(text).toContain(`\`${word}\``);
@@ -49,7 +49,6 @@ test("the skills name the plate, picture and process-switch codes and options", 
 test("the dev-29 behaviour is gated on what the service reports", async () => {
   const gate = "When the `create_slice` schema has `noPlatePictures`";
   expect((await skill("create-slice")).split(gate).length - 1).toBe(3);
-  expect(await skill("create-slice")).toContain("When the schema has `switchProcess`");
   expect(await skill("helio-slicing-tools")).toContain(gate);
   expect(await skill("check-slice")).toContain("If the document has `plates_with_drawn_pictures`");
   expect(await skill("check-slice")).toContain("If the document does not have it, the service draws no plate pictures");
@@ -81,4 +80,12 @@ test("create-slice maps refused values to their equivalent before it lets the en
   expect(step).toContain("slice only after the user agrees");
   expect(step).toContain("tell the user each setting that changed");
   expect(await skill("check-slice")).toContain("`create-helio-slice` step 11");
+});
+
+test("moving a project to another printer leaves the process to the engine", async () => {
+  const create = await skill("create-slice");
+  expect(create).toContain("leave the process out, unless the user asks for one");
+  expect(create).toContain("Do not pass the printer's `defaultProcessId` here");
+  // The option never switched anything, so the service does not offer it.
+  for (const name of ["create-slice", "helio-slicing-tools"]) expect(await skill(name)).not.toContain("switchProcess");
 });
