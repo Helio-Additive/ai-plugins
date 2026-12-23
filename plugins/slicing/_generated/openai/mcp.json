@@ -5,6 +5,7 @@
       "extensions": {
         "com.openai": {
           "auth": {
+            "authorizationUrl": "https://auth.helioadditive.com/oauth/authorize",
             "baseScopes": [
               "slicing"
             ],
@@ -13,6 +14,7 @@
               "mode": "provided",
               "tokenEndpointAuthMethod": "none"
             },
+            "tokenUrl": "https://auth.helioadditive.com/oauth/token",
             "type": "oauth"
           }
         }

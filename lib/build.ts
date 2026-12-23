@@ -270,6 +270,9 @@ export async function renderPlugin(spec: PluginSpec, source: string, options: Bu
         "com.openai": {
           auth: {
             type: "oauth",
+            // Only the submission bundle: a test bundle may sign in at another issuer.
+            ...(provider === "openai" && connection.authorizationUrl && connection.tokenUrl
+              ? { authorizationUrl: connection.authorizationUrl, tokenUrl: connection.tokenUrl } : {}),
             client: {
               mode: "provided",
               clientId: connection.clientId,

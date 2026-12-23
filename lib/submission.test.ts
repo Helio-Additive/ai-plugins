@@ -30,7 +30,10 @@ test.each([
   const server = config.mcpServers[manifest.name];
   expect(server.url).toBe(endpoint);
   expect(server.extensions["com.openai"].auth).toEqual({
-    type: "oauth", client: { mode: "provided", clientId: "openai-plugin", tokenEndpointAuthMethod: "none" },
+    type: "oauth",
+    authorizationUrl: "https://auth.helioadditive.com/oauth/authorize",
+    tokenUrl: "https://auth.helioadditive.com/oauth/token",
+    client: { mode: "provided", clientId: "openai-plugin", tokenEndpointAuthMethod: "none" },
     baseScopes: [plugin],
   });
   delete server.extensions;

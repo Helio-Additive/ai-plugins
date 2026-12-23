@@ -26,6 +26,8 @@ mcp:
     url: https://slicing.mcp.helioadditive.com/openai
     clientId: openai-plugin
     tokenEndpointAuthMethod: none
+    authorizationUrl: https://auth.helioadditive.com/oauth/authorize
+    tokenUrl: https://auth.helioadditive.com/oauth/token
     scopes:
       - slicing
   anthropic:
@@ -59,7 +61,7 @@ openaiSubmission:
   supportURL: https://www.helioadditive.com/contact
   privacyPolicyURL: https://www.helioadditive.com/en-us/policies/privacy
   termsOfServiceURL: https://www.helioadditive.com/en-us/policies/terms
-  releaseNotes: Initial public release of Helio Slicing. Prepare 3D models for printing, discover compatible printer and material profiles, configure and validate slicing settings, inspect model files, create and monitor slicing jobs, and retrieve print-ready outputs directly through ChatGPT. Supports Bambu Studio, OrcaSlicer and Snapmaker Orca slicing engines.
+  releaseNotes: Results say which engine sliced the file and why, and which app opens the output cleanly. Warnings are explained in plain words. Slice with your own printer, process and filament presets, move a project to another printer, compare the print time of two of your slices without an upload, and cancel a slice that has not finished.
   cases:
     positive:
       - description: Identify the compatible machine profile for a specified nozzle.
