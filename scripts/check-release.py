@@ -79,6 +79,9 @@ def check(plugin, layout, suffix):
                 auth = server["extensions"]["com.openai"]["auth"]
                 assert auth == {
                     "type": "oauth", "baseScopes": [plugin.name],
+                    # OpenAI's submission portal refuses a ZIP without these two.
+                    "authorizationUrl": "https://auth.helioadditive.com/oauth/authorize",
+                    "tokenUrl": "https://auth.helioadditive.com/oauth/token",
                     "client": {"mode": "provided", "clientId": "openai-plugin", "tokenEndpointAuthMethod": "none"},
                 }
             else:

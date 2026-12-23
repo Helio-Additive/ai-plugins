@@ -201,6 +201,16 @@
             "none"
           ],
           "description": "Explicit public-client authentication method when registered without a secret."
+        },
+        "authorizationUrl": {
+          "description": "OAuth authorization endpoint. OpenAI's submission portal requires it with tokenUrl, even when the server publishes discovery metadata.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "tokenUrl": {
+          "description": "OAuth token endpoint. Give it together with authorizationUrl.",
+          "type": "string",
+          "pattern": "^https://"
         }
       }
     },

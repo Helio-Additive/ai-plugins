@@ -96,6 +96,14 @@ export interface MCPConnection {
    * Explicit public-client authentication method when registered without a secret.
    */
   tokenEndpointAuthMethod?: "none";
+  /**
+   * OAuth authorization endpoint. OpenAI's submission portal requires it with tokenUrl, even when the server publishes discovery metadata.
+   */
+  authorizationUrl?: string;
+  /**
+   * OAuth token endpoint. Give it together with authorizationUrl.
+   */
+  tokenUrl?: string;
 }
 /**
  * Provider MCP endpoint for hosts whose plugin manifests cannot carry an OAuth client registration or scopes (Kimi Code CLI registers a public client dynamically and runs OAuth itself). Secrets must never be stored in a plugin spec.
