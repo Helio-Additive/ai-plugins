@@ -42,6 +42,18 @@ only replaced once all of its output rendered, so a rendering error leaves the
 last good output in place. If the build fails after that, rebuild with
 `just make` before you commit.
 
+## Dependency updates
+
+Run `bun audit` after a frozen install. The overrides in `package.json` keep
+the HTML selector libraries (`css-what`, `domutils`), MDX helpers (`toml`,
+`uuid`) and Hive's proxy dependency (`basic-ftp`) on patched releases.
+Remove each override once its parent resolves a patched version on its own.
+
+After changing the lockfile, repeat the build and tests above. Run
+`bun scripts/package-release.ts` and `python3 scripts/check-release.py` to
+verify the archives. For a dependency-only fix, check that the generated
+types and plugin bundles stay unchanged.
+
 ## Specs
 
 Each directory under `plugins/` holds a `spec.yaml`; the build finds them by
