@@ -1,11 +1,11 @@
 # Draft Connect Skills
 
-These drafts use the merged [Connect MCP contract](https://github.com/Helio-Additive/mcp-connect/pull/14). Keeping them here lets us review the instructions before packaging a Connect plugin.
+These drafts use the [Connect MCP tool profiles](https://github.com/Helio-Additive/mcp-connect/blob/87f44e2/docs/cloud.md). Keeping them here lets us review the instructions before packaging a Connect plugin.
 
 - [Select a printer](skills/select-printer/SKILL.mdx) finds printers and resolves the user's intended target.
 - [Check printer readiness](skills/check-printer-readiness/SKILL.mdx) checks reported state, capability, and status freshness for that target.
 
-The local MCP path currently exposes `list_printers`. Hosted sessions can offer additional tools. The drafts use the tool list from the active session so the same instructions can work through either path.
+Local Connect supports inventory through `list_printers`. The monitoring profile adds `get_printer_status` and omits raw messages. Only use scans and refreshes when advertised by the full server.
 
 On December 4, two clean starts on `connect/main` at `d8fac66` discovered an X2D through local MCP without a configured IP or access code. Both listed it as `UNKNOWN` with a pairing message. [X2D discovery evidence](https://github.com/Helio-Additive/connect/issues/38)
 
@@ -16,6 +16,10 @@ On December 4, two clean starts on `connect/main` at `d8fac66` discovered an X2D
 | A hosted client is online but the printer report is stale | Request a fresh report if possible. Otherwise say that readiness is unverified. |
 | Local MCP only exposes inventory tools | Re-list by exact ID and report the observed state. |
 | A printer reports `PAUSED` or has an active job | Keep the current job and report that the printer is occupied. |
+| A monitor response contains only an active job ID | Report occupied even when the last state says IDLE. |
+| A report is 40 seconds old but its age field says zero | Use the older age. Recheck once and withhold readiness if still stale. |
+| A status response returns a different ID | Stop without substituting the other printer. |
+| An idle printer lacks the print capability | Report that print support is unverified. |
 
 ## Print Skill Follow-Up
 
