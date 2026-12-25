@@ -36,10 +36,9 @@ fn bundle(dir: &Path) -> String {
     let mut entries = BTreeMap::new();
     for entry in fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())) {
         let entry = entry.unwrap();
-        assert!(
-            entry.file_type().unwrap().is_dir(),
-            "Expected skill directory: {entry:?}"
-        );
+        if !entry.path().is_dir() {
+            continue;
+        }
         let path = entry.path().join("SKILL.md");
         let source =
             fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
@@ -91,6 +90,9 @@ fn collect_files(root: &Path, dir: &Path, files: &mut BTreeMap<String, String>) 
             collect_files(root, &path, files);
         } else {
             assert!(kind.is_file(), "Expected regular file: {}", path.display());
+            if entry.file_name() == ".DS_Store" {
+                continue;
+            }
             let relative = path
                 .strip_prefix(root)
                 .unwrap()

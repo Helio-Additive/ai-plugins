@@ -36,8 +36,9 @@ fn exports_complete_rendered_trees_under_frontmatter_names() {
             let source = format!("plugins/{folder}/_generated/{platform}/skills");
             let entries = fs::read_dir(source)
                 .unwrap()
-                .collect::<Result<Vec<_>, _>>()
-                .unwrap();
+                .map(Result::unwrap)
+                .filter(|entry| entry.path().is_dir())
+                .collect::<Vec<_>>();
             assert_eq!(entries.len(), bundle.len());
             assert_eq!(fs::read_dir(output.path()).unwrap().count(), bundle.len());
             for entry in entries {
@@ -56,8 +57,10 @@ fn exports_complete_rendered_trees_under_frontmatter_names() {
                 assert_eq!(meta["description"].as_str(), Some(skill.description));
                 assert!(!skill.description.trim().is_empty());
                 assert!(!body.trim().is_empty());
+                let mut expected = files(&dir);
+                expected.retain(|path, _| path.file_name().unwrap() != ".DS_Store");
                 assert_eq!(
-                    files(&dir),
+                    expected,
                     files(&output.path().join(name)),
                     "{source_label}/{name}",
                     source_label = dir.display()
