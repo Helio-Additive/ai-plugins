@@ -5,11 +5,27 @@ on:
     branches: [main]
   push:
     branches: [main]
+    tags: ["ai-plugins-v*"]
 
 permissions:
   contents: read
 
 jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check crate tag against Cargo.toml
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          test "$GITHUB_REF_NAME" = "ai-plugins-v$version"
+      - run: cargo fmt --check
+      - run: cargo test --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Verify packaged crate builds from committed skills
+        run: cargo package --locked
+
   checks:
     runs-on: ubuntu-latest
     steps:

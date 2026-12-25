@@ -87,6 +87,52 @@ licences and acknowledgements are listed in
 [slicer-cli](https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md).
 Those licences cover the slicer software, not these plugins.
 
+## Embed rendered skills in Rust
+
+The root `ai-plugins` crate embeds the committed production files under
+`plugins/<plugin>/_generated/<target>/skills/`. Maintainers run `just make`
+after editing MDX. Cargo consumers need neither Bun nor a Git submodule.
+
+Choose a plugin (`Slicing`, `Dragon`, or `Scripting`) and a target
+(`Anthropic` for Claude, `OpenAi`, `Codex`, `KimiGlobal`, or `KimiChina`).
+For a build script, after the first crate tag is published, use
+
+```toml
+[build-dependencies]
+ai-plugins = { git = "https://github.com/Helio-Additive/ai-plugins", tag = "ai-plugins-v0.1.0", version = "0.1" }
+```
+
+In `build.rs`, write to a dedicated directory under Cargo's output directory.
+
+```rust
+fn main() -> std::io::Result<()> {
+    use ai_plugins::{Plugin, Target, skills, write_skills};
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+    let slicing = skills(Plugin::Slicing, Target::Anthropic);
+    write_skills(out.join("skills"), slicing)
+}
+```
+
+The server can then use
+`include_bytes!(concat!(env!("OUT_DIR"), "/skills/check-helio-slice/SKILL.md"))`.
+Each directory uses the frontmatter name, even when the source directory is
+`check-slice`. Nested files such as Scripting templates keep their relative paths.
+The writer overwrites matching files and leaves other files
+in place. Use a fresh directory when enumerating a changing selection.
+
+For direct access, put the same entry under `[dependencies]` and iterate
+`skills(Plugin::Slicing, Target::OpenAi)`. Each skill exposes `name`,
+`description`, the rendered `SKILL.md` in `bytes`, and `auxiliary` files
+with their relative paths and bytes.
+Pass a filtered iterator to `write_skills` to export a subset.
+
+Crate versions are independent of plugin versions. Bump `Cargo.toml`, refresh
+`Cargo.lock` with `cargo test`, and merge through a PR. To release, tag the
+reviewed main commit `ai-plugins-v<version>` and push that tag. CI checks the
+version and runs the tests. Crate tags skip the OpenAI ZIP release job.
+Cargo pins the Git tag and checks the version requirement. Update the tag
+explicitly to upgrade.
+
 ## Release one plugin
 
 Each plugin has its own version and is released on its own. Do these steps for

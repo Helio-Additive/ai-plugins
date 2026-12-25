@@ -23,3 +23,6 @@ coverage
 
 # Local Nix environment
 .devbox/
+
+# Rust build artifacts
+/target/
