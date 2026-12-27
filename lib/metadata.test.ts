@@ -193,7 +193,11 @@ describe("public plugin metadata", () => {
       for (const [provider, outputs] of bundles) {
         const claude = provider === "anthropic" || provider === "test";
         expect(outputs.has(".claude-plugin/icon.png")).toBe(claude);
-        if (!claude) continue;
+        for (const key of outputs.keys()) expect(key).not.toContain("\\");
+        if (!claude) {
+          expect(outputs.get("assets/icon.png")).toEqual(icon);
+          continue;
+        }
         // Claude's directory refuses images a plugin doesn't need, and reads only .claude-plugin/.
         expect(outputs.get(".claude-plugin/icon.png")).toEqual(icon);
         expect([...outputs.keys()].filter(path => /\.(png|jpe?g|gif|svg|webp|ico|woff2?|ttf|otf)$/i.test(path))).toEqual([".claude-plugin/icon.png"]);

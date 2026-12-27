@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import Ajv from "ajv";
 import { mdxToMd } from "./mdx";
 import pluginSpecSchema from "../schemas/plugin-spec.schema.json";
@@ -123,6 +123,11 @@ function json(value: unknown): string {
   }, 2) + "\n";
 }
 
+// Bundle keys use slashes on every host. Keep native paths for filesystem access.
+export function bundlePath(path: string): string {
+  return path.split(sep).join("/");
+}
+
 /** Assemble complete provider bundles in memory before writing any output. */
 export async function renderPlugin(spec: PluginSpec, source: string, options: BuildOptions = {}): Promise<Map<string, Outputs>> {
   const shared: Outputs = new Map();
@@ -132,12 +137,12 @@ export async function renderPlugin(spec: PluginSpec, source: string, options: Bu
     const contents = await readFile(path, "utf8");
     const frontmatter = contents.match(/^(?:\uFEFF)?---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/)?.[0] ?? "";
     const markdown = await mdxToMd(path);
-    shared.set(join("skills", relative(skillsDirectory, path).slice(0, -1)),
+    shared.set(bundlePath(relative(source, path)).slice(0, -1),
       `${frontmatter ? `${frontmatter.trimEnd()}\n\n` : ""}${markdown.trimEnd()}\n`);
   }
   const assetsDirectory = join(root, "assets");
   for (const path of await files(assetsDirectory)) {
-    shared.set(join("assets", relative(assetsDirectory, path)), await readFile(path));
+    shared.set(bundlePath(relative(root, path)), await readFile(path));
   }
   if (!shared.has("assets/icon.png") && shared.has("assets/logo.png")) {
     shared.set("assets/icon.png", shared.get("assets/logo.png")!);
@@ -213,7 +218,7 @@ export async function renderPlugin(spec: PluginSpec, source: string, options: Bu
       if ("cases" in submission) {
         for (const name of submission.bundledFixtures ?? []) {
           const fixture = await readFile(join(root, "docs/openai-review/fixtures", name));
-          outputs.set(join("assets/review", name), fixture);
+          outputs.set(bundlePath(join("assets/review", name)), fixture);
         }
       }
       const extension = manifest.extensions["com.openai"];
