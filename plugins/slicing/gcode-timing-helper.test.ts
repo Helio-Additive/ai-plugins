@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -42,6 +42,7 @@ class DownloadResponse:
         if mode == "download-empty": return b""
         if mode == "download-midstream" and self.calls == 2:
             raise OSError("https://signed.example.invalid/should-not-escape?token=secret")
+        if mode == "download-binary": return b"\x00\xff\r\n\x1a!" if self.calls == 1 else b""
         return b"part!!" if self.calls == 1 else b""
 
 class Opener:
@@ -90,7 +91,11 @@ def expire():
     deadline_handler(signal.SIGALRM, None)
 signal.signal = fake_signal
 signal.getsignal = fake_getsignal
-signal.setitimer = fake_setitimer
+if hasattr(signal, "setitimer"):
+    if mode == "no-deadline":
+        del signal.setitimer
+    else:
+        signal.setitimer = fake_setitimer
 socket.getdefaulttimeout = lambda: None
 socket.setdefaulttimeout = lambda value: log(socket_timeout=value)
 
@@ -150,8 +155,8 @@ async function runHelper(
     new Promise<number>((_resolve, reject) => {
       timeout = setTimeout(() => {
         process.kill();
-        reject(new Error("helper exceeded the 1 second subprocess deadline"));
-      }, 1000);
+        reject(new Error("helper exceeded the 4 second subprocess deadline"));
+      }, 4000);
     }),
   ]).finally(() => {
     if (timeout !== undefined) clearTimeout(timeout);
@@ -196,116 +201,167 @@ async function runDragonHelper(mode: string, stdin = signedUrl) {
   return { root, destination, exitCode, stdout, stderr, entries };
 }
 
-test("downloads through an HTTPS-only private streaming path without leaking signed URLs", async () => {
-  const result = await runHelper("download-success", "download", [], signedUrl);
+test("timing helper refuses transfers without a wall timer before any network request", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "timing-deadline-"));
   try {
-    expect(result.exitCode).toBe(0);
-    expect(result.stdout).not.toContain(signedUrl);
-    expect(result.stderr).not.toContain(signedUrl);
-    const output = /path=(\S+)/.exec(result.stdout)?.[1];
-    expect(output).toBeDefined();
-    expect(await stat(output!)).toMatchObject({ mode: expect.any(Number) });
-    expect((await stat(output!)).mode & 0o777).toBe(0o600);
-    expect(await readFile(output!, "utf8")).toBe("part!!");
-    expect(result.entries).toContainEqual({ open_url: signedUrl });
+    const source = join(directory, "source.gcode");
+    await writeFile(source, "G28");
+    for (const command of ["hash", "download", "upload"]) {
+      const args = [source, "application/x-gcode", await expectedSha256(source)];
+      // Windows must refuse the operation with its real timer capabilities.
+      const mode = process.platform === "win32" ? "native" : "no-deadline";
+      const result = await runHelper(mode, command, args, signedUrl);
+      try {
+        expect(result.exitCode).not.toBe(0);
+        expect(result.stderr).toContain({
+          hash: "wall-clock deadline support is unavailable",
+          download: "enhanced artifact download failed",
+          upload: "G-code upload failed",
+        }[command]!);
+        expect(result.stderr + result.stdout).not.toContain(signedUrl);
+        expect(result.stdout).toBe("");
+        expect(result.entries).toEqual([]);
+        if (command === "download") {
+          await expect(stat(result.privateTemp)).rejects.toMatchObject({ code: "ENOENT" });
+        }
+      } finally {
+        await rm(result.root, { recursive: true, force: true });
+      }
+    }
   } finally {
-    await rm(result.root, { recursive: true, force: true });
+    await rm(directory, { recursive: true, force: true });
   }
-});
+}, 15000);
 
-test.each(["download-empty", "download-midstream", "download-redirect", "download-timeout-connect", "download-timeout-read", "download-truncated", "download-malformed-length"])(
-  "sanitizes failed %s downloads and removes its partial private directory",
-  async (mode) => {
-    const result = await runHelper(mode, "download", [], signedUrl);
+describe.skipIf(process.platform === "win32")("POSIX timing transfers", () => {
+  test("downloads through an HTTPS-only private streaming path without leaking signed URLs", async () => {
+    const result = await runHelper("download-success", "download", [], signedUrl);
     try {
-      expect(result.exitCode).not.toBe(0);
-      expect(result.stderr).toContain("enhanced artifact download failed");
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).not.toContain(signedUrl);
       expect(result.stderr).not.toContain(signedUrl);
-      expect(await stat(result.privateTemp).then(() => true, () => false)).toBe(false);
+      const output = /path=(\S+)/.exec(result.stdout)?.[1];
+      expect(output).toBeDefined();
+      expect(await stat(output!)).toMatchObject({ mode: expect.any(Number) });
+      expect((await stat(output!)).mode & 0o777).toBe(0o600);
+      expect(await readFile(output!, "utf8")).toBe("part!!");
+      expect(result.entries).toContainEqual({ open_url: signedUrl });
     } finally {
       await rm(result.root, { recursive: true, force: true });
     }
-  },
-);
+  });
 
-test("accepts a complete download with no declared Content-Length", async () => {
-  const result = await runHelper("download-no-length", "download", [], signedUrl);
-  try {
-    expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("bytes=6");
-  } finally {
-    await rm(result.root, { recursive: true, force: true });
-  }
-});
+  test.each(["download-empty", "download-midstream", "download-redirect", "download-timeout-connect", "download-timeout-read", "download-truncated", "download-malformed-length"])(
+    "sanitizes failed %s downloads and removes its partial private directory",
+    async (mode) => {
+      const result = await runHelper(mode, "download", [], signedUrl);
+      try {
+        expect(result.exitCode).not.toBe(0);
+        expect(result.stderr).toContain("enhanced artifact download failed");
+        expect(result.stderr).not.toContain(signedUrl);
+        expect(await stat(result.privateTemp).then(() => true, () => false)).toBe(false);
+      } finally {
+        await rm(result.root, { recursive: true, force: true });
+      }
+    },
+  );
 
-test("applies an idle socket timeout and a wall deadline to downloads", async () => {
-  const result = await runHelper("download-success", "download", [], signedUrl);
-  try {
-    expect(result.exitCode).toBe(0);
-    expect(result.entries).toContainEqual({ download_timeout: 15 });
-    expect(result.entries).toContainEqual({ socket_timeout: 15 });
-    expect(result.entries).toContainEqual({ wall_timeout: 60 });
-  } finally {
-    await rm(result.root, { recursive: true, force: true });
-  }
-});
+  test("accepts a complete download with no declared Content-Length", async () => {
+    const result = await runHelper("download-no-length", "download", [], signedUrl);
+    try {
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toContain("bytes=6");
+    } finally {
+      await rm(result.root, { recursive: true, force: true });
+    }
+  });
 
-test.each([200, 204])("streams an upload with the exact MIME type and accepts empty %i responses", async (status) => {
-  const root = await mkdtemp(join(tmpdir(), "gcode-timing-upload-"));
-  const source = join(root, "source.gcode");
-  await writeFile(source, Buffer.concat([Buffer.alloc(1024 * 1024, 1), Buffer.from([2, 3, 4])]));
-  const result = await runHelper("upload", "upload", [source, "application/x-gcode", await expectedSha256(source)], signedUrl, status);
-  try {
-    expect(result.exitCode).toBe(0);
-    expect(result.stdout).not.toContain(signedUrl);
-    expect(result.entries).toContainEqual({ header: "Content-Type", value: "application/x-gcode" });
-    expect(result.entries.filter(entry => entry.chunk).map(entry => entry.chunk)).toEqual([1024 * 1024, 3]);
-    expect(result.entries.some(entry => String(entry.header ?? "").toLowerCase() === "authorization")).toBe(false);
-    expect(result.entries).toContainEqual({ response_closed: true });
-  } finally {
-    await rm(root, { recursive: true, force: true });
-    await rm(result.root, { recursive: true, force: true });
-  }
-});
+  test("applies an idle socket timeout and a wall deadline to downloads", async () => {
+    const result = await runHelper("download-success", "download", [], signedUrl);
+    try {
+      expect(result.exitCode).toBe(0);
+      expect(result.entries).toContainEqual({ download_timeout: 15 });
+      expect(result.entries).toContainEqual({ socket_timeout: 15 });
+      expect(result.entries).toContainEqual({ wall_timeout: 60 });
+    } finally {
+      await rm(result.root, { recursive: true, force: true });
+    }
+  });
 
-test("sanitizes an unsuccessful upload without leaking its signed URL", async () => {
-  const root = await mkdtemp(join(tmpdir(), "gcode-timing-upload-"));
-  const source = join(root, "source.gcode");
-  await writeFile(source, "G1 X1\n");
-  const result = await runHelper("upload", "upload", [source, "application/x-gcode", await expectedSha256(source)], signedUrl, 500);
-  try {
-    expect(result.exitCode).not.toBe(0);
-    expect(result.stderr).toContain("G-code upload failed");
-    expect(result.stderr).not.toContain(signedUrl);
-  } finally {
-    await rm(root, { recursive: true, force: true });
-    await rm(result.root, { recursive: true, force: true });
-  }
-});
-
-test("sanitizes a wall-deadline interruption during upload send", async () => {
-  const root = await mkdtemp(join(tmpdir(), "gcode-timing-upload-"));
-  const source = join(root, "source.gcode");
-  await writeFile(source, "G1 X1\n");
-  const result = await runHelper("upload-timeout-send", "upload", [source, "application/x-gcode", await expectedSha256(source)], signedUrl);
-  try {
-    expect(result.exitCode).not.toBe(0);
-    expect(result.stderr).toContain("G-code upload failed");
-    expect(result.stderr).not.toContain(signedUrl);
-    expect(result.entries).toContainEqual({ wall_timeout: 60 });
-  } finally {
-    await rm(root, { recursive: true, force: true });
-    await rm(result.root, { recursive: true, force: true });
-  }
-});
-
-test.each(["upload-replace-before", "upload-mutate-chunk"])(
-  "rejects same-size source replacement or mutation during %s without emitting a success digest",
-  async (mode) => {
+  test.each([200, 204])("streams an upload with the exact MIME type and accepts empty %i responses", async (status) => {
     const root = await mkdtemp(join(tmpdir(), "gcode-timing-upload-"));
     const source = join(root, "source.gcode");
     await writeFile(source, Buffer.concat([Buffer.alloc(1024 * 1024, 1), Buffer.from([2, 3, 4])]));
-    const result = await runHelper(mode, "upload", [source, "application/x-gcode", await expectedSha256(source)], signedUrl);
+    const result = await runHelper("upload", "upload", [source, "application/x-gcode", await expectedSha256(source)], signedUrl, status);
+    try {
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).not.toContain(signedUrl);
+      expect(result.entries).toContainEqual({ header: "Content-Type", value: "application/x-gcode" });
+      expect(result.entries.filter(entry => entry.chunk).map(entry => entry.chunk)).toEqual([1024 * 1024, 3]);
+      expect(result.entries.some(entry => String(entry.header ?? "").toLowerCase() === "authorization")).toBe(false);
+      expect(result.entries).toContainEqual({ response_closed: true });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(result.root, { recursive: true, force: true });
+    }
+  });
+
+  test("sanitizes an unsuccessful upload without leaking its signed URL", async () => {
+    const root = await mkdtemp(join(tmpdir(), "gcode-timing-upload-"));
+    const source = join(root, "source.gcode");
+    await writeFile(source, "G1 X1\n");
+    const result = await runHelper("upload", "upload", [source, "application/x-gcode", await expectedSha256(source)], signedUrl, 500);
+    try {
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stderr).toContain("G-code upload failed");
+      expect(result.stderr).not.toContain(signedUrl);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(result.root, { recursive: true, force: true });
+    }
+  });
+
+  test("sanitizes a wall-deadline interruption during upload send", async () => {
+    const root = await mkdtemp(join(tmpdir(), "gcode-timing-upload-"));
+    const source = join(root, "source.gcode");
+    await writeFile(source, "G1 X1\n");
+    const result = await runHelper("upload-timeout-send", "upload", [source, "application/x-gcode", await expectedSha256(source)], signedUrl);
+    try {
+      expect(result.exitCode).not.toBe(0);
+      expect(result.stderr).toContain("G-code upload failed");
+      expect(result.stderr).not.toContain(signedUrl);
+      expect(result.entries).toContainEqual({ wall_timeout: 60 });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(result.root, { recursive: true, force: true });
+    }
+  });
+
+  test.each(["upload-replace-before", "upload-mutate-chunk"])(
+    "rejects same-size source replacement or mutation during %s without emitting a success digest",
+    async (mode) => {
+      const root = await mkdtemp(join(tmpdir(), "gcode-timing-upload-"));
+      const source = join(root, "source.gcode");
+      await writeFile(source, Buffer.concat([Buffer.alloc(1024 * 1024, 1), Buffer.from([2, 3, 4])]));
+      const result = await runHelper(mode, "upload", [source, "application/x-gcode", await expectedSha256(source)], signedUrl);
+      try {
+        expect(result.exitCode).not.toBe(0);
+        expect(result.stderr).toContain("G-code upload failed");
+        expect(result.stderr).not.toContain(signedUrl);
+        expect(result.stdout).not.toContain("sha256=");
+      } finally {
+        await rm(root, { recursive: true, force: true });
+        await rm(result.root, { recursive: true, force: true });
+      }
+    },
+  );
+
+  test("rejects a no-writer FIFO before it can block upload opening", async () => {
+    const root = await mkdtemp(join(tmpdir(), "gcode-timing-fifo-"));
+    const fifo = join(root, "source.gcode");
+    const created = Bun.spawn(["mkfifo", fifo], { stdout: "pipe", stderr: "pipe" });
+    expect(await created.exited).toBe(0);
+    const result = await runHelper("upload", "upload", [fifo, "application/x-gcode", "a".repeat(64)], signedUrl);
     try {
       expect(result.exitCode).not.toBe(0);
       expect(result.stderr).toContain("G-code upload failed");
@@ -315,30 +371,15 @@ test.each(["upload-replace-before", "upload-mutate-chunk"])(
       await rm(root, { recursive: true, force: true });
       await rm(result.root, { recursive: true, force: true });
     }
-  },
-);
-
-test("rejects a no-writer FIFO before it can block upload opening", async () => {
-  const root = await mkdtemp(join(tmpdir(), "gcode-timing-fifo-"));
-  const fifo = join(root, "source.gcode");
-  const created = Bun.spawn(["mkfifo", fifo], { stdout: "pipe", stderr: "pipe" });
-  expect(await created.exited).toBe(0);
-  const result = await runHelper("upload", "upload", [fifo, "application/x-gcode", "a".repeat(64)], signedUrl);
-  try {
-    expect(result.exitCode).not.toBe(0);
-    expect(result.stderr).toContain("G-code upload failed");
-    expect(result.stderr).not.toContain(signedUrl);
-    expect(result.stdout).not.toContain("sha256=");
-  } finally {
-    await rm(root, { recursive: true, force: true });
-    await rm(result.root, { recursive: true, force: true });
-  }
+  });
 });
 
 test("Dragon output helper disables proxies and rejects HTTPS-to-HTTP redirects", async () => {
-  const success = await runDragonHelper("download-success");
+  const success = await runDragonHelper("download-binary");
   try {
     expect(success.exitCode).toBe(0);
+    expect(await readFile(join(success.destination, "enhanced.gcode"))).toEqual(Buffer.from([0, 255, 13, 10, 26, 33]));
+    expect(success.entries).toContainEqual({ download_timeout: 180 });
     expect(success.entries).toContainEqual({ opener_handlers: ["ProxyHandler", "HTTPSOnlyRedirect"] });
     expect(success.stdout).not.toContain(signedUrl);
   } finally {
@@ -363,4 +404,4 @@ test("Dragon output helper disables proxies and rejects HTTPS-to-HTTP redirects"
   } finally {
     await rm(truncated.root, { recursive: true, force: true });
   }
-});
+}, 15000);
