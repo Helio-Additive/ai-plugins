@@ -27,6 +27,13 @@ contribution and give Helio the right to use and relicense it.
 
 ## Build
 
+Use forward slashes for paths inside bundles on every platform. Use native paths
+for files on disk and for marketplace installer arguments. On Windows, run
+`bun run build` and `bun test lib scripts` from a clean checkout. Check that
+all generated files match Git, including the file list. Claude bundles should
+contain only `.claude-plugin/icon.png` for branding. Other hosts use
+`assets/icon.png`.
+
 Install Nix and Devbox and run `devbox shell`; `devbox.json` pins Bun, Just,
 Node and Make. Then:
 

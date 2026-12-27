@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { buildPlugin, loadPluginSpecs, providersFor, readBuildOptions, renderPlugin } from "./build";
+import { buildPlugin, bundlePath, loadPluginSpecs, providersFor, readBuildOptions, renderPlugin } from "./build";
 
 const plugins = await loadPluginSpecs();
 
@@ -13,7 +13,7 @@ test.each(plugins.map(({ spec, source }) => [spec.name, spec, source] as const))
     const committed: readonly string[] = providersFor();
     const manifests = (await Array.fromAsync(new Bun.Glob("**/*plugin.json")
       .scan({ cwd: join(source, "_generated"), dot: true })))
-      .filter((path) => committed.includes(path.split("/")[0]!));
+      .filter((path) => committed.includes(bundlePath(path).split("/")[0]!));
     expect(manifests.length).toBe(providersFor().length);
     for (const path of manifests) {
       const { version } = JSON.parse(await readFile(join(source, "_generated", path), "utf8"));
