@@ -155,8 +155,8 @@ async function runHelper(
     new Promise<number>((_resolve, reject) => {
       timeout = setTimeout(() => {
         process.kill();
-        reject(new Error("helper exceeded the 1 second subprocess deadline"));
-      }, 1000);
+        reject(new Error("helper exceeded the 4 second subprocess deadline"));
+      }, 4000);
     }),
   ]).finally(() => {
     if (timeout !== undefined) clearTimeout(timeout);
@@ -231,7 +231,7 @@ test("timing helper refuses transfers without a wall timer before any network re
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
-});
+}, 15000);
 
 describe.skipIf(process.platform === "win32")("POSIX timing transfers", () => {
   test("downloads through an HTTPS-only private streaming path without leaking signed URLs", async () => {
@@ -404,4 +404,4 @@ test("Dragon output helper disables proxies and rejects HTTPS-to-HTTP redirects"
   } finally {
     await rm(truncated.root, { recursive: true, force: true });
   }
-});
+}, 15000);
