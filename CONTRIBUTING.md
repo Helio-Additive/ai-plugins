@@ -49,6 +49,21 @@ only replaced once all of its output rendered, so a rendering error leaves the
 last good output in place. If the build fails after that, rebuild with
 `just make` before you commit.
 
+## G-code transfer checks
+
+Run `bun test plugins/slicing/gcode-timing-helper.test.ts` with Python 3
+available as `python3`. The tests use local fixtures and synthetic URLs.
+
+- On Linux, macOS or Ubuntu in WSL, run the full suite. The timing helper
+  needs a POSIX shell, nonblocking file opens and a Python interval timer
+  to enforce the 60-second deadline. Keep the FIFO test enabled here.
+- Native Windows Python lacks that timer. Use WSL for timing transfers.
+  The Windows suite checks that hashing, uploading and downloading stop
+  before network access and that a failed download leaves no temporary
+  directory. The POSIX cases appear as skipped. Run them separately in WSL.
+- The Dragon output helper runs on both platforms. Its tests check binary
+  output, timeout configuration, redirect rejection and partial file cleanup.
+
 ## Dependency updates
 
 Run `bun audit` after a frozen install. The overrides in `package.json` keep
