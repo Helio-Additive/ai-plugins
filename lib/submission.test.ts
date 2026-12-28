@@ -64,3 +64,23 @@ test.each(["openai", "codex", "anthropic", "kimi-global", "kimi-china"])(
     }
   },
 );
+
+test.each(["openai", "codex", "anthropic", "kimi-global", "kimi-china"])(
+  "Dragon explains optional warping predictions on %s", async (host) => {
+    const path = join(root, "plugins/dragon/_generated", host, "skills/check-dragon-run/SKILL.md");
+    const text = await Bun.file(path).text();
+    for (const field of [
+      "include_warping_summary", "displacementP99Mm", "hullShrinkageIndexP99",
+      "displacementThresholdMm", "displacementAboveThresholdRatio",
+      "residualStressIndexP95", "residualStressIndexP99", "zMm", "heightMm",
+      "hullShrinkageMm", "hullShrinkageIndexMax", "displacementMaxMm", "zDisplacementMaxMm",
+    ]) {
+      expect(text).toContain(field);
+    }
+    expect(text).toContain("experimental predictions");
+    expect(text).toContain("Keep zero values");
+    expect(text).toContain("Preserve the sign");
+    expect(text).toContain("Never download the preview to fill gaps");
+    expect(text).not.toContain("no per-layer values");
+  },
+);

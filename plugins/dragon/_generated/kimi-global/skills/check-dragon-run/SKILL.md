@@ -22,7 +22,16 @@ Use the experimental `warping` summary under `latest.simulation` for Assess or `
 * `maxDisplacementMm` and `displacementP95Mm` give the maximum and 95th percentile displacement in millimetres. `maxHullShrinkageUm` gives maximum hull shrinkage in micrometres.
 * `hullShrinkageIndexP95` is the 95th percentile of the Hull Shrinkage Index on a 0–1 scale. Higher values indicate greater likelihood of a hull line.
 
-The summary describes the whole file. It has no per-layer values, no 99th percentile and no Residual Stress Index, so it cannot locate affected layers. Never substitute displacement for stress, infer layer maxima, or download the preview to fill gaps.
+Explain that these are experimental predictions. A physical measurement is needed to confirm a defect. Never change a print on this evidence alone. Mention warnings about a degraded solve. Keep zero values, including a zero ratio. Older runs can have only file statistics. If `layers` is null or missing, say the affected height is unknown. Never download the preview to fill gaps.
+
+* `displacementP99Mm` and `hullShrinkageIndexP99` describe the 99th percentile. P99 can highlight a small bulge that P95 misses, but even P99 can miss a local peak. Compare with the maximum when available.
+* `displacementAboveThresholdRatio` is the fraction of evaluated deposited volume with displacement strictly above `displacementThresholdMm`. For example, 0.02 at 0.5 mm means 2% of that volume exceeds 0.5 mm. Do not count layers or assume a fixed threshold.
+* `residualStressIndexP95` and `residualStressIndexP99` summarize the whole part on a unitless 0–1 scale. Keep them separate from displacement and the Hull Shrinkage Index. They cannot locate stress on a layer or give stress in MPa.
+
+When asked where to inspect the print, use the returned `layers`. Keep each original `layer` ID, including rafts and gaps. Report `zMm`, the highest extrusion endpoint above the printer origin, and `heightMm`, the median extrusion thickness, both in millimetres. Never multiply the layer number by a nominal thickness.
+
+* For a hull line, compare `hullShrinkageIndexMax` and `hullShrinkageIndexP99` (0–1) with `hullShrinkageMm`, the layer average in millimetres. The file maximum uses micrometres.
+* For movement, compare `displacementMaxMm` and `displacementP99Mm`, which give 3D distances in millimetres. Preserve the sign of `zDisplacementMaxMm`, the maximum vertical displacement in millimetres. A negative value is valid.
 
 Use `stop_dragon_run` only after an explicit user request to stop the identified active run.
 
