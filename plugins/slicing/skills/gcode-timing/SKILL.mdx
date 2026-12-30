@@ -12,7 +12,17 @@ For a file that one of the user's own slices made, give `create_gcode_timing` it
 1. Compare the two existing, native G-code files. Do not re-slice either file and do not infer time from headers, speed factors, quality claims, or another engine.
 2. Select the exact known producer engine: `BAMBU`, `ORCA`, or `SNAPMAKER`. Do not use a fuzzy filename/profile parser or guess. For `ORCA` and `SNAPMAKER`, require the original printer's `printerVendorBbl` context; omit that field for `BAMBU`.
 3. For a Dragon result, accept an original only when it is the exact local file retained from preparation: stream-hash it first and require the known preparation SHA-256 and source identity to match. If that evidence is absent, ask for the exact original or report comparison unavailable. Never construct a source URL, substitute a same-name file, or use the enhanced file twice. A completed full-result request authorizes a temporary internal download of the ready enhanced artifact without separate download consent; otherwise download only when the user requests it.
-4. Use this HTTPS-only streaming helper for an internal enhanced download, a local SHA-256 check, or an upload. Pass a signed URL on standard input only, never as an argument, in history, or in output. It sends no authorization header, disables proxy-derived credentials, rejects any redirect that is not HTTPS, keeps G-code out of chat and memory, creates a private exclusive temporary file for downloads, writes it through the same open descriptor, and removes only its own partial output. `hash` prints only file metadata; compare the original digest before upload. Every `upload` requires `expected_sha256`: use the preparation-recorded original digest for the original and the verified download digest for enhanced G-code. It holds one source descriptor, compares streamed bytes to that expected digest before accepting success, and rejects mutation/replacement. Use the exact `mimeType` returned by `get_presigned_url`; a successful empty `200` or `204` response body is valid, while the source G-code must be nonempty.
+4. For an internal enhanced download, a local SHA-256 check or an upload, use the streaming helper in "Transfer helper" below. Use each returned normalized `tmp/<opaque-id>.gcode` key, optional version ID, and lowercase SHA-256 with `create_gcode_timing`.
+5. Reuse an already-uploaded original/optimized pair. Generate one canonical UUID `identity` and retain it. If creation is ambiguous, retry only with that same identity and unchanged input keys, versions, checksums, engine, and printer context; never automatically create a replacement comparison.
+6. Poll `get_gcode_timing` only while its status is `PENDING`, with a bounded wait. On `SUCCEEDED`, report `originalSeconds`, `optimizedSeconds`, and `deltaSeconds` where delta is optimized minus original (negative is shorter). On `FAILED`, report available service error details; do not fabricate a saving.
+
+After an internal comparison, delete only the temporary directory that the download helper created, after its enhanced file is no longer needed.
+
+Helio Slicing authenticates separately from Dragon. If the slicing tools are not connected, explain that the user needs to connect Helio Slicing; do not request, reuse, or fall back to Dragon credentials.
+
+## Transfer helper
+
+Use this HTTPS-only streaming helper for an internal enhanced download, a local SHA-256 check, or an upload. Pass a signed URL on standard input only, never as an argument, in history, or in output. It sends no authorization header, disables proxy-derived credentials, rejects any redirect that is not HTTPS, keeps G-code out of chat and memory, creates a private exclusive temporary file for downloads, writes it through the same open descriptor, and removes only its own partial output. `hash` prints only file metadata; compare the original digest before upload. Every `upload` requires `expected_sha256`: use the preparation-recorded original digest for the original and the verified download digest for enhanced G-code. It holds one source descriptor, compares streamed bytes to that expected digest before accepting success, and rejects mutation/replacement. Use the exact `mimeType` returned by `get_presigned_url`; a successful empty `200` or `204` response body is valid, while the source G-code must be nonempty.
 
 ```sh
 helio_gcode_transfer() {
@@ -196,9 +206,3 @@ printf '%s' "$download_url" | helio_gcode_transfer download
 # the MIME type returned by get_presigned_url.
 printf '%s' "$upload_url" | helio_gcode_transfer upload /path/to/input.gcode "$mime_type" "$expected_sha256"
 ```
-
-After an internal comparison, delete only the temporary directory that the download helper created, after its enhanced file is no longer needed. Use each returned normalized `tmp/<opaque-id>.gcode` key, optional version ID, and lowercase SHA-256 with `create_gcode_timing`.
-5. Reuse an already-uploaded original/optimized pair. Generate one canonical UUID `identity` and retain it. If creation is ambiguous, retry only with that same identity and unchanged input keys, versions, checksums, engine, and printer context; never automatically create a replacement comparison.
-6. Poll `get_gcode_timing` only while its status is `PENDING`, with a bounded wait. On `SUCCEEDED`, report `originalSeconds`, `optimizedSeconds`, and `deltaSeconds` where delta is optimized minus original (negative is shorter). On `FAILED`, report available service error details; do not fabricate a saving.
-
-The slicing plugin authenticates separately. If the slicing tools are not connected, explain that the user needs to connect Helio Slicing; do not request, reuse, or fall back to Dragon credentials.
